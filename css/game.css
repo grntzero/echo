@@ -944,3 +944,68 @@ body.pzRes #pzDun { font-size: calc(19px * var(--s)); padding: calc(6px * var(--
   #pzPanel { left: 4vw; right: 4vw; width: auto; top: auto; bottom: max(env(safe-area-inset-bottom, 0px), 2vh); align-items: center; }
   #pzPanel .pzBub::before { display: none; }
 }
+
+/* ── 11-30 능력 별 화면 · 보스 톱니 줍기 (능력별_20261130) ── */
+#starPick { z-index: 23; }
+#starPick .starPanel { width: min(96vw, calc(760px * var(--s))); max-height: 94vh; max-height: 94dvh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); grid-template-areas: "t t" "side grid" "btn btn"; column-gap: calc(10px * var(--s)); padding: calc(6px * var(--s)) calc(14px * var(--s)) calc(10px * var(--s)); }
+#starPick .ptitle { grid-area: t; margin: calc(6px * var(--s)) auto calc(2px * var(--s)); }
+#starPick .stSide { grid-area: side; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(8px * var(--s)); min-width: 0; }
+#stTop { display: flex; flex-direction: column; align-items: center; gap: calc(2px * var(--s)); text-align: center; }
+#stTop .stBigStar svg { width: calc(54px * var(--s)); height: calc(54px * var(--s)); display: block; }
+#stTop.has .stBigStar { animation: stBob 1.1s ease-in-out infinite; }
+#stTop b { font-size: calc(19px * var(--s)); color: #ffd23f; line-height: 1.15; word-break: keep-all; }
+#stSsel { display: flex; align-items: flex-end; gap: calc(4px * var(--s)); }
+#stSsel .sselImg { height: min(calc(66px * var(--s)), 17vh); }
+#stSsel .gtxt { padding: calc(4px * var(--s)) calc(8px * var(--s)); max-width: calc(150px * var(--s)); }
+#stSsel .gtxt span { font-size: calc(13px * var(--s)); word-break: keep-all; }
+#stGrid { grid-area: grid; display: grid; grid-template-columns: 1fr 1fr; gap: calc(8px * var(--s)); min-width: 0; }
+.stCell { position: relative; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ico tx minus" "dots dots dots"; align-items: center; gap: calc(2px * var(--s)) calc(6px * var(--s)); min-height: 56px; padding: calc(6px * var(--s)) calc(8px * var(--s)); background: #fff; border: 3px solid var(--ink); border-radius: calc(16px * var(--s)); box-shadow: 0 4px 0 var(--ink); cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+.stCell:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.stCell.off { background: #f4efe4; }
+.stCell.full { background: linear-gradient(#fff7cf, #ffe68a); }
+.stCell.hit { animation: stHit 0.35s ease-out; }
+.stCell.no { animation: stNo 0.3s ease-in-out; }
+.stCell .stIco { grid-area: ico; width: calc(40px * var(--s)); height: calc(40px * var(--s)); }
+.stCell .stIco svg { width: 100%; height: 100%; display: block; }
+.stCell .stTx { grid-area: tx; display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.stCell .stTx b { font-size: calc(16px * var(--s)); white-space: nowrap; }
+.stCell .stTx i { font-style: normal; font-size: calc(12px * var(--s)); color: #b8241b; opacity: 0.9; }
+.stCell .stMinus { grid-area: minus; width: calc(34px * var(--s)); height: calc(34px * var(--s)); min-width: 40px; min-height: 40px; border: 3px solid var(--ink); border-radius: 50%; background: #e9e2d2; font-size: calc(20px * var(--s)); line-height: 1; color: var(--ink); font-weight: 900; padding: 0; cursor: pointer; }
+.stCell .stMinus.off { opacity: 0.35; }
+.stCell .stDots { grid-area: dots; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); align-items: center; justify-items: center; row-gap: calc(2px * var(--s)); min-width: 0; } /* 두 줄: 위 = 큰 10개, 아래 = 중간 10 + 작은 5 — 작은 폰에서도 칸 안에 크게 */
+.stCell .stDots i.b { grid-column: span 3; }
+.stCell .stDots i.m, .stCell .stDots i.s { grid-column: span 2; }
+.stCell .stDots i { display: block; border-radius: 50%; border: 2px solid var(--ink); background: #e7dfcd; box-sizing: border-box; max-width: 100%; aspect-ratio: 1; height: auto !important; }
+.stCell .stDots i.b { width: calc(14px * var(--s)); height: calc(14px * var(--s)); }
+.stCell .stDots i.m { width: calc(10px * var(--s)); height: calc(10px * var(--s)); }
+.stCell .stDots i.s { width: calc(7px * var(--s)); height: calc(7px * var(--s)); border-width: 1.5px; }
+.stCell .stDots i.on { background: #ffd23f; }
+.stCell .stDots i.new { animation: stDot 0.5s cubic-bezier(.2,1.6,.4,1); }
+.stCell .stCrown { position: absolute; right: calc(-6px * var(--s)); top: calc(-14px * var(--s)); width: calc(32px * var(--s)); display: none; transform: rotate(14deg); animation: stBob 1.2s ease-in-out infinite; pointer-events: none; }
+.stCell.full .stCrown { display: block; }
+.stCell .stCrown svg { width: 100%; display: block; }
+.stCell .stFly { position: absolute; left: 50%; top: 30%; font-size: calc(18px * var(--s)); color: #ffd23f; pointer-events: none; opacity: 0; transform: translate(-50%, 0); }
+.stCell .stFly.go { animation: stFly 0.8s ease-out; }
+.stCell .stHand { position: absolute; left: 44%; bottom: calc(-22px * var(--s)); width: calc(30px * var(--s)); pointer-events: none; animation: stTap 0.9s ease-in-out infinite; z-index: 2; }
+.stCell .stHand svg { width: 100%; display: block; }
+.stCell .stHand::after { content: attr(data-say); position: absolute; left: 100%; top: 30%; white-space: nowrap; font-size: calc(13px * var(--s)); background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 0 calc(6px * var(--s)); }
+#starPick .stBtns { grid-area: btn; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(8px * var(--s)); margin-top: calc(8px * var(--s)); }
+#starPick .stBtns .bub { min-height: 44px; padding: calc(6px * var(--s)) calc(14px * var(--s)); font-size: calc(15px * var(--s)); }
+#starPick .stBtns #stClear { background: linear-gradient(#ffffff, #efe6d2); }
+#walStarBtn { min-height: 40px; padding: calc(4px * var(--s)) calc(12px * var(--s)); font-size: calc(15px * var(--s)); }
+#walStarBtn.bounce .ol, #walBtn.starNew span { display: inline-block; animation: stBob 0.9s ease-in-out infinite; } /* 단추 자리는 그대로(누르기 쉽게), 글만 통통 */
+#walAb .wab .wv i.wst { opacity: 0.6; font-size: calc(10px * var(--s)); margin-left: calc(3px * var(--s)); color: #7a5a10; }
+@keyframes stBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes stHit { 0% { transform: scale(1); } 40% { transform: scale(1.05); background: #fff3b0; } 100% { transform: scale(1); } }
+@keyframes stNo { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes stDot { 0% { transform: scale(2.2); } 100% { transform: scale(1); } }
+@keyframes stFly { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -34px); } }
+@keyframes stTap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+/* 톱니 줍기: 위 가운데 숫자 + 「다 모으기」, 소리·큰 소리 단추는 숨김(스틱만) */
+#lootBar { position: absolute; left: 50%; top: max(calc(56px * var(--s)), calc(env(safe-area-inset-top) + 48px)); transform: translateX(-50%); z-index: 12; display: flex; flex-direction: column; align-items: center; gap: calc(6px * var(--s)); pointer-events: none; }
+#lootBar .lbBox { display: flex; align-items: center; gap: calc(6px * var(--s)); background: rgba(255,246,224,0.95); border: 3px solid var(--ink); border-radius: 999px; padding: calc(2px * var(--s)) calc(14px * var(--s)) calc(2px * var(--s)) calc(6px * var(--s)); box-shadow: 0 3px 0 var(--ink); }
+#lootBar .lbIco svg { display: block; }
+#lootBar .lbN { font-size: calc(20px * var(--s)); color: #ffd23f; white-space: nowrap; }
+#lootBar.done .lbBox { animation: stHit 0.4s ease-out; }
+#lootBar #lootAll { pointer-events: auto; min-height: 44px; padding: calc(4px * var(--s)) calc(16px * var(--s)); font-size: calc(16px * var(--s)); }
+body.loot #btnBig, body.loot #btnSnd, body.loot #btnStar, body.loot #combo, body.loot #overPips, body.loot #hint { display: none !important; }

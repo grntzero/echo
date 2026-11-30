@@ -25,7 +25,7 @@
     { budget: 120, cap: 28, iv: [1.15, 0.8], grp: [4, 7], clump: 5, echo: 0, tick: 0, spd: 1.65, split: 2, cocoonAt: 0.45, title: '2층 · 안개 뭉치가 굴러와요!', sub: '터지면 둘로 나뉘어요' },
     { budget: 150, cap: 36, iv: [1.0, 0.7], grp: [5, 8], clump: 6, echo: 4, tick: 8, spd: 1.85, split: 3, cocoonAt: 0.45, title: '3층 · 메아리 안개 등장!', sub: '한 번은 통! 튕겨요. 두 번째에 퐁' },
   ];
-  const REC_V = 8;                  // 입력 기록 판 번호(11-27 던전 개선: 걸음 7종·보스 행동 3종·모쉬 깜깜 안개 뭉치 슬롯 → 8, v7 이하 재생 안 함. 11-18 리믹스 카드 28종·전용 최대 1장 뽑기 → 7. 11-17 3차: 고함 둘레 2.0·보스 0.95·세포체조 층 전체·보스 16·충전 0.85 → 6. 11-16 오후 밸런스 개편 → 4, 11-17 필살기·평타 개편(세포체조 길이·모쉬/허조교 평타·쎄니 구역) → 5: v4 이하는 재생 안 함)
+  const REC_V = 9;                  // 입력 기록 판 번호(11-30 능력 별·보스 톱니 줍기: 기록에 넣은 별 칸 st · 결과(시간·해시·음표·퐁 수)는 보스 퐁 순간에 찍음 · 퐁 뒤 걸음은 기록·해시에 안 넣음 → 9, v8 이하 재생 안 함. 11-27 던전 개선: 걸음 7종·보스 행동 3종·모쉬 깜깜 안개 뭉치 슬롯 → 8, v7 이하 재생 안 함. 11-18 리믹스 카드 28종·전용 최대 1장 뽑기 → 7. 11-17 3차: 고함 둘레 2.0·보스 0.95·세포체조 층 전체·보스 16·충전 0.85 → 6. 11-16 오후 밸런스 개편 → 4, 11-17 필살기·평타 개편(세포체조 길이·모쉬/허조교 평타·쎄니 구역) → 5: v4 이하는 재생 안 함)
   const XP0 = 10, XP_STEP = 24;      // 레벨업 필요 음표: XP0 + XP_STEP × (레벨 − 1)
   const REROLL_MAX = 2;             // 11-18 대표: 리믹스 카드 「다시 뽑기」 한 판에 2번(모두 같은 조건 — 순위 공정). 기록 cards 에 −1 로 들어가 재현 때 같은 순서로 다시 뽑음
   const REST_HEAL = 2;              // 쉼터 「소리 회복」: 2칸 (전에는 가득)
@@ -50,7 +50,7 @@
   // 11-24 던전 끝 확대 연출(계획 v8 12쪽): 카메라 + 캐릭터 동작 틀. 일반 약 3초 · 끝까지 모드 1.5초 + 건너뛰기(대표 11-20). 걸음은 길이 비율(0~1)
   //  동작: cheer = 두 팔 번쩍(「야호!」) · jump = 제자리 점프(착지 반짝) · pose = 마무리 포즈(victory 클립, 확성기 번쩍)
   //  다른 캐릭터는 그 던전 날에 CHEER.<id> 한 줄만 더함(없으면 def). 홈 던전이면 쎌이 옆에서 같이(말풍선), 아니면 주인 주민이 손 흔듦
-  const CU_DUR = { normal: 3.0, rank: 1.5 };
+  const CU_DUR = { normal: 3.0, rank: 1.5, pose: 1.25 }; // 11-30 pose = 톱니 줍기 뒤 끝 포즈(1.25 + 0.25 = 1.5초) — 줍기 없는 판(연습·봇·재생·톱니 없는 판)은 지금처럼 normal 3초, 끝까지 모드 1.5초
   const CHEER = {
     def: [[0, 'cheer'], [0.42, 'jump'], [0.78, 'pose']],
     sefo: [[0, 'cheer'], [0.3, 'jump'], [0.57, 'jump'], [0.8, 'pose']], // 세포: 체조 마무리 포즈(두 손 머리 위 → 확성기 번쩍) + 제자리 점프 2번
@@ -62,6 +62,8 @@
   const tutDone = () => { try { return localStorage.getItem(TUT_KEY) === '1'; } catch (e) { return false; } };
   G.tutDone = tutDone;
   const SSEL = (face, text, dur, delay) => { try { TG.H.gruntSay(text, dur || 2.6, face, delay); } catch (e) { /* 무시 */ } };
+  // 11-30 능력 별 → 이번 판 4능력(js/wallet.js W.abilityStars). 쓰는 곳(wave.js 소리 세기·간격 · cards.js 이동 · player.js 보호)은 그대로 G.gear.power 등
+  function gearOf(st, lvl) { const s = { power: (st && st.power) | 0, guard: (st && st.guard) | 0, move: (st && st.move) | 0, rate: (st && st.rate) | 0 }, a = TG.W.abilityStars(s); a.lvl = lvl | 0 || 1; a.st = s; return a; }
 
   // ── 저장된 설정 ──
   try { Object.assign(G.settings, JSON.parse(localStorage.getItem('tg_slice_set') || '{}')); } catch (e) { /* 없음 */ }
@@ -176,6 +178,7 @@
     G.spawnT = 1.0; G.clumpT = 4; G.echoT = 3; G.tickT = 5; G.autoCd = 0.3; G.stillT = 0; G.faceDir = 0; G.fireOn = false; G.fireDir = 0; G.shots = 0; G.aimShots = 0; G.lined = 0; G.hintT = 0; G.hurts = 0; G.guards = 0; G.testIn = null; G.endT = 0; G.clear = false; G.cheered = false; G.freeze = 0; G.hash = 0; G.hsCd = 0;
     G.gaugeLock = 0; G.hintStage = 0; G.moved = 0; G.afters.length = 0; G.inBig = false; G.inPick = -1; G.inCard = -1; G.botW = 0; G.botStuck = 0; G.botSideT = 0; G.botSideS = 1; G.botLx = 0; G.botLz = 0; G.botCocT = 0; G.machSlow = false; G.camFocusK = 0.45;
     G.autoTicks = 0; G.playTicks = 0; G.autoShots = 0; G.autoOn = false;
+    G.snap = null; G.paid = null; G.loot = null; G.lootInfo = null; if (TG.LOOT) TG.LOOT.clear(); if (TG.H.lootShow) TG.H.lootShow(false); // 11-30 보스 퐁 순간 결과·지급·톱니 줍기
     G.lastPopT = 0; G.arrowU = null; G.arrowSaid = false; G.danceN = 0; G.dancePops = 0; G.flyN = 0; G.beamN = 0; G.paintN = 0; G.slowN = G.shrinkN = G.tileN = G.seedN = G.seedPops = G.nudgeN = G.decoN = G.cuStars = G.cuPetals = G.cuSpin = 0; G.decoWordT = null; G.slowSeq = 0; G.mirrorSeq = 0; G.bubSeq = 0; G.res = resInit(); G.mirrorN = G.mirrorChains = G.darkN = G.darkPops = G.lineN = 0; G.friendWord = null; // 11-27 거울 재생: mirrorSeq(거울 안개 차례)가 판마다 0부터 — 안 비우면 한 페이지에서 2판째부터 거울 자리가 밀려 기록 재생이 어긋남(fresh 재생과 다름) G.danceMusicAt = G.danceVoiceAt = G.danceBoomAt = null; G.hurtBy = {}; // 11-16: 남은 안개 화살표·큰 소리 셈
     G.denyT = -9; G.shelterT = 0; G.shelterPick = -1; G.covT = 0; G.biT = 0; G.biStage = 0; G.lid = null; G.countAt = null; G.lastCount = -1;
     TG.F.reset(); TG.WV.reset(); if (!keepFx) TG.FX.clear(); TG.PL.reset(); TG.PL.setRest(false); TG.C.reset(); TG.FL.reset(); TG.AS.reset();
@@ -252,8 +255,8 @@
     resetRun(!skipIntro);
     { const rp0 = G.replay;
       // 11-27 카드 2단계: 기록 재생은 기록에 적힌 장착 능력치(eq, %)·톱니 레벨(gl)로 — 없으면 표준 수치(옛 기록·끝까지 모드 그대로). 서버 끝까지 모드 판(G.netRun)은 카드 능력치 O(합계 상한) · 레벨 효과 X(v8 13-4 A안 「표준 수치 + 카드 +15% 상한」). 이 기기만의 ?rank=1 은 둘 다 X(전과 같음)
-      if (rp0) { G.eq = rp0.eq && TG.K ? (() => { const o = {}; let t = 0; TG.K.EFFECTS.forEach((e) => { o[e.id] = (+rp0.eq[e.id] || 0) / 100; t += +rp0.eq[e.id] || 0; }); o.total = +(t / 100).toFixed(4); return o; })() : null; G.gear = rp0.gl > 1 && TG.W ? TG.W.ability(rp0.gl) : null; }
-      else { G.eq = (!G.rankMode || (G.netRun && G.netRun.mode === 'rank')) && TG.K ? TG.K.bonus() : null; G.gear = (!G.rankMode && TG.W) ? TG.W.ability(TG.W.data.lvl) : null; } }
+      if (rp0) { G.eq = rp0.eq && TG.K ? (() => { const o = {}; let t = 0; TG.K.EFFECTS.forEach((e) => { o[e.id] = (+rp0.eq[e.id] || 0) / 100; t += +rp0.eq[e.id] || 0; }); o.total = +(t / 100).toFixed(4); return o; })() : null; G.gear = Array.isArray(rp0.st) && TG.W ? gearOf({ power: rp0.st[0], guard: rp0.st[1], move: rp0.st[2], rate: rp0.st[3] }, rp0.gl || 1) : null; G.starAuto = 0; }
+      else { G.eq = (!G.rankMode || (G.netRun && G.netRun.mode === 'rank')) && TG.K ? TG.K.bonus() : null; G.starAuto = (!G.rankMode && !G.bot && TG.W) ? TG.W.starAuto() : 0; G.gear = (!G.rankMode && TG.W) ? gearOf(TG.W.data.st, TG.W.data.lvl) : null; } } // 11-30 능력 별: 남은 별은 판 시작 때 골고루 자동(일반 판·사람만, 쎌 한 줄 — 안 골라도 손해 없음). 끝까지 모드·서버 순위 판 = null(별 효과 0). 재생 = 기록의 st 칸
     P().guardAcc = 0; // 11-25 톱니 레벨 4능력(js/wallet.js W.ability — 레벨 1 = 전부 0 = 표준). 끝까지 모드·기록 재생은 null(랭킹 공정 A안). 소리 세기·간격 = wave.js stat, 이동 = cards.js recalc, 보호 = player.js hurt
     if (TG.C && TG.C.recalc) TG.C.recalc(); // 11-25 카드 1단계: 장착 카드 능력치(일반 판만). 끝까지 모드(?rank=1)·기록 재생은 표준 수치(v8 13-4 A안) — 기록(REC_V 7)·시드엔 안 들어감
     if (TG.U) TG.U.setup(); // 11-25 유니크 ★ 1판 1번(js/unique.js): 유니크 카드를 끼고 그 캐릭이면 별 버튼. 끝까지 모드도 가진 사람은 그대로(대표: 유니크 수치 랭킹 유지) · 재생은 기록 깃발이 정함
@@ -276,10 +279,12 @@
     if (!rp) { // 11-27 카드 2단계: 장착 능력치(%)·톱니 레벨을 기록에 같이(REC_V 8 그대로, 선택 칸 — 둘 다 0 이면 칸 없음 = 옛 기록과 같은 꼴). 서버는 「서버가 아는 카드」와 같은지 보고, 재생은 이 값으로 같은 수치
       if (G.eq && G.eq.total > 0 && TG.K) { const b = TG.K.bonusPct(), o = {}; TG.K.EFFECTS.forEach((e) => { o[e.id] = b[e.id]; }); G.rec.eq = o; }
       if (G.gear && TG.W && TG.W.data.lvl > 1) G.rec.gl = TG.W.data.lvl;
+      if (G.gear && G.gear.stars > 0) G.rec.st = [G.gear.st.power, G.gear.st.guard, G.gear.st.move, G.gear.st.rate]; // 11-30 넣은 별(소리 세기·보호·이동·소리 간격) — 재생은 이 칸으로 같은 능력
       if (G.rankMode) G.rec.rank = 1; } // 끝까지 모드 판 표시(재생 때 같은 모드) — 일반 판은 칸 없음
     G.rpI = 0; G.rpN = 0; G.replayDone = false;
     TG.A.bgm(DUNGEON.music.floor || 'bgm_battle', 0.8); // 던전별 음악 자리(js/dungeons.js music.floor)
     startFloor(1);
+    if (G.starAuto > 0 && TG.W) { const said = TG.W.autoMsg(G.starAuto); setTimeout(() => { if (isPlay() && !G.replay) SSEL('wink', said, 2.4); }, 5800); } // 11-30 남은 별 자동 골고루 — 한 판에 한 번(쎌 반말). 1층 첫 안내(2.4초 뒤 3.2초) 다음에
   }
 
   function updateIntro(dt) {
@@ -728,10 +733,7 @@
       else { for (let i = 0; i < 60; i++) { const a = TG.fr() * 6.283, r = TG.fra(0.5, 6); FX.emit(i % 3 ? FX.CELL.sparkle : FX.CELL.star, b.x + Math.cos(a) * r, by + TG.fra(-1, 3), b.z + Math.sin(a) * r, { vy: TG.fra(0.5, 2.5), life: TG.fra(0.8, 1.6), size: 0.6, size1: 0, color: i % 2 ? [2.4, 2.3, 2.5] : [1.9, 1.3, 2.7], rot: 0, vrot: 5 }); } } // 미러볼 켜짐 반짝
       TG.F.list.forEach((u, i) => { if (u.kind === 'tick') { if (u.state === 'live') { u.state = 'dance'; u.danceT = 0; } return; } if (u.state === 'live' && u.kind !== 'cocoon') { u.byBig = true; G.after(6 + i * 2, () => { if (u.state === 'live') { u.state = 'dying'; u.dieT = 0; } }); } });
       TG.F.zone.on = false;
-      TG.F.dropNotes(b.x, b.z, 16, 2, true);
-      G.phase = 'bossEnd'; G.endT = 0; G.clear = true;
-      G.hemiT = 1.5;
-      startCloseup();
+      endBoss(b); // 11-30 퐁 순간 결과 찍기·톱니 지급 → 톱니 줍기(또는 지금처럼 음표 + 확대 연출)
       try { localStorage.setItem('tg_slice_boss', '1'); } catch (e) { /* 무시 */ }
       return;
     }
@@ -753,19 +755,82 @@
       if (u.state === 'live' && u.kind !== 'cocoon') { u.byBig = true; G.after(6 + i * 2, () => { if (u.state === 'live') { u.state = 'dying'; u.dieT = 0; } }); }
     });
     TG.F.zone.on = false;
-    TG.F.dropNotes(b.x, b.z, 16, 2, true);
-    G.phase = 'bossEnd'; G.endT = 0; G.clear = true;
-    G.hemiT = 1.5;
-    startCloseup();
+    endBoss(b); // 11-30 퐁 순간 결과 찍기·톱니 지급 → 톱니 줍기(또는 지금처럼 음표 + 확대 연출)
     try { localStorage.setItem('tg_slice_boss', '1'); } catch (e) { /* 무시 */ }
   };
 
+  // ── 11-30 보스 톱니 줍기(능력별_20261130 회의 안건 2, 대표 「추천대로」) ──
+  //  ① 퐁 순간 결과(시간·해시·음표·퐁 수…)를 G.snap 에 찍음 → 그 뒤 걸음은 기록·해시에 안 넣음(줍는 움직임이 아이마다 달라도 같은 결과·같은 기록)
+  //  ② 같은 순간 톱니·도장·카드 지급(지갑 저장) → 앱을 닫아도 안 잃음. 받는 양은 지금과 똑같음(W.payout 그대로)
+  //  ③ 받은 개수만큼 톱니 조각을 뿌림(음표 16개 대신, js/loot.js) → loot 단계: 게임 시간 4초 또는 실제 시계 5초 중 먼저 · 다 주우면 끝 · 톡 = 다 모으기 → 끝 포즈 1.5초 → 결과
+  //  줍기 없음: 끝까지 모드(톱니 안 주는 모드라 뿌리면 가짜)·연습 첫 판·봇·기록 재생(바로 건너뜀)·단계 없는 던전 → 지금처럼 음표 + 확대 연출(끝까지 모드 1.5초)
+  const NO_LOOT = new URLSearchParams(location.search).get('loot') === '0';
+  function endBoss(b) {
+    G.clear = true; G.endT = 0; G.hemiT = 1.5;
+    G.snap = { time: G.time, tick: G.tick, hash: G.hash, notes: G.notes, popped: G.popped, combo: G.maxCombo, level: G.level, hurts: G.hurts, cards: G.cardN, rescued: G.rescued, floor: G.floor };
+    const pay = payClear();
+    if (pay && TG.LOOT && !NO_LOOT && TG.LOOT.spawn(pay, b.x, b.z) > 0) { startLoot(); return; } // ?loot=0 = 줍기 연출만 끔(시험용 — 지급은 그대로 퐁 순간)
+    TG.F.dropNotes(b.x, b.z, 16, 2, true);
+    G.phase = 'bossEnd';
+    startCloseup();
+  }
+  // 깬 판 지급(전에 finish 에 있던 것을 퐁 순간으로). 돌려줌 = 뿌릴 등급별 개수(없으면 null)
+  function payClear() {
+    G.paid = null;
+    if (G.replay || G.bot || G.tutRun || G.rankMode || !TG.DN.hasLevels(DUNGEON.id)) return null;
+    const net = G.netRun && TG.net && TG.net.active() ? G.netRun : null;
+    if (net) { // 서버 판(보통 모드): 톱니는 서버가 검산 뒤 줌 → 같은 표로 계산한 예상 개수만 뿌림(지갑 그대로, 결과 화면은 지금처럼 「확인 중」)
+      if (!TG.W || !TG.LOOT) return null;
+      return TG.LOOT.fromPayout(TG.W.payout({ lv: LV, dun: DUNGEON.id, box: false }, true));
+    }
+    const ci = TG.DN.markClear(DUNGEON.id, LV); G.clearInfo = ci;
+    const stamp = { first: ci.first, next: ci.next, nextName: ci.next ? TG.LEVELS[ci.next].name : null, box: ci.boxNew ? TG.LEVELS[LV].box : null, gear: TG.LEVELS[LV].gear };
+    const gear = TG.W ? TG.W.payout({ lv: LV, dun: DUNGEON.id, box: ci.boxNew }) : null;
+    const card = TG.K ? TG.K.award({ dun: DUNGEON.id, lv: LV, box: ci.boxNew && !!TG.LEVELS[LV].boxCard }) : null;
+    G.paid = { stamp, gear, card };
+    return gear && TG.LOOT ? TG.LOOT.fromPayout(gear) : null;
+  }
+  function startLoot() {
+    const L = TG.LOOT;
+    G.phase = 'loot'; G.loot = { t: 0, r0: performance.now(), vac: false, tap: false, sndT: 0, n0: L.list.length, total: L.total, why: null };
+    G.after(14, () => { TG.FX.trauma = 0; });
+    if (DUNGEON.music.end) G.after(12, () => { if (G.phase === 'loot' || G.cu) TG.A.play(DUNGEON.music.end, { gain: 0.8 }); });
+    else G.after(12, () => { if (G.phase === 'loot' || G.cu) TG.A.bgm('bgm_win', 0.25, false); });
+    vib('rescue'); // 진동은 쏟아질 때 한 번만(조각마다 X)
+    SSEL('cheer', '톱니가 쏟아졌어! 주워 봐~ 안 주워도 다 네 거야!', 3.4);
+    if (TG.H.lootShow) TG.H.lootShow(true, 0, L.total);
+  }
+  G.lootTap = function () { if (G.phase === 'loot' && G.loot) G.loot.tap = true; }; // 화면 톡·「다 모으기」·Enter/Space = 0.6초에 전부 빨려옴
+  G.lootClock = () => performance.now(); // 실제 시계(시험에서 바꿔 끼울 수 있음)
+  function updateLoot(dt) {
+    const c = G.loot, L = TG.LOOT, p = P(); if (!c) return;
+    c.t += dt; p.noHurt = 9;
+    const real = (G.lootClock() - c.r0) / 1000;
+    if (!c.vac && (c.tap || c.t >= L.DUR || real >= L.REAL)) { c.vac = true; c.vacT = c.t; c.vacReal = real; c.why = c.tap ? 'tap' : c.t >= L.DUR ? 'game' : 'real'; }
+    let got = L.sim(dt, p.x, p.z, c.vac);
+    if (c.vac && L.list.length && real >= L.REAL + 1) { got = got.concat(L.list.slice()); for (const n of L.list) { L.got += n.v; L.gotV[n.g] = (L.gotV[n.g] || 0) + n.v; } L.list.length = 0; } // 아주 느린 폰: 5초 + 1초 넘으면 남은 것 바로
+    if (got.length) {
+      for (const n of got) for (let i = 0; i < (n.v > 1 ? 6 : 3); i++) TG.FX.emit(TG.FX.CELL.sparkle, p.x + TG.fra(-0.4, 0.4), 1.2 + TG.fra(0, 0.8), p.z + TG.fra(-0.4, 0.4), { vy: TG.fra(1, 3), life: 0.4, size: 0.4, size1: 0, color: [2.4, 2.0, 0.7] });
+      if (c.sndT <= 0) { TG.A.play('sfx_pick', { rate: 1.2 + Math.min(0.6, (L.got / Math.max(1, L.total)) * 0.6), gain: 0.55 }); c.sndT = 0.12; } // 줍는 소리는 묶어서(0.12초에 한 번)
+      if (TG.H.lootShow) TG.H.lootShow(true, L.got, L.total);
+    }
+    c.sndT -= dt;
+    if (!L.list.length) { // 다 모음 → 끝 포즈 1.5초 → 결과
+      G.lootInfo = { t: +c.t.toFixed(3), real: +real.toFixed(3), why: c.why || 'all', vacT: c.vacT == null ? null : +c.vacT.toFixed(3), vacReal: c.vacReal == null ? null : +c.vacReal.toFixed(3), pieces: c.n0, total: c.total, got: L.got };
+      G.loot = null; L.clear();
+      if (TG.H.lootShow) TG.H.lootShow(true, G.lootInfo.got, G.lootInfo.total, true);
+      G.phase = 'bossEnd'; G.endT = 0;
+      startCloseup(CU_DUR.pose, true);
+    }
+  }
+
   // ── 11-24 던전 끝 확대 연출(공통 틀): 카메라가 내 캐릭터로 다가감(updateCamera) + CHEER 걸음 + 쎌/주민 + 건너뛰기 → finish(true) ──
-  function startCloseup() {
+  function startCloseup(durOv, afterLoot) { // 11-30 afterLoot = 톱니 줍기 뒤 끝 포즈(음악은 쏟아질 때 이미 나옴)
     const home = DUNGEON.owner === TG.heroId;
-    G.cu = { t: 0, dur: G.rankMode ? CU_DUR.rank : CU_DUR.normal, skip: false, steps: CHEER[TG.heroId] || CHEER.def, done: 0, home, yaw: 0.35 };
+    G.cu = { t: 0, dur: durOv || (G.rankMode ? CU_DUR.rank : CU_DUR.normal), skip: false, steps: CHEER[TG.heroId] || CHEER.def, done: 0, home, yaw: 0.35, loot: !!afterLoot };
     G.after(14, () => { TG.FX.trauma = 0; }); // 퐁 순간 흔들림만 두고 확대 중엔 카메라만 움직임(흔들림 0)
-    if (DUNGEON.music.end) G.after(12, () => { if (G.cu) TG.A.play(DUNGEON.music.end, { gain: 0.8 }); }); // 세포: 체조 음악 끝 2박(sfx_gym 토막)
+    if (afterLoot) { /* 음악은 startLoot 에서 */ }
+    else if (DUNGEON.music.end) G.after(12, () => { if (G.cu) TG.A.play(DUNGEON.music.end, { gain: 0.8 }); }); // 세포: 체조 음악 끝 2박(sfx_gym 토막)
     else G.after(12, () => { if (G.cu) TG.A.bgm('bgm_win', 0.25, false); });
     if (home) SSEL('cheer', (DUNGEON.owner === 'sseni' || DUNGEON.owner === 'berri' ? '꼬마 쎌도 ' : '쎌도 ') + '같이 춤! 야호!', G.cu.dur + 0.3); // 홈 던전: 쎌(아이 던전은 꼬마 쎌)이 옆에서 같이 춤
     else SSEL('cheer', DUNGEON.owner ? DUNGEON.ownerName + ' 던전 주민들이 손을 흔들어!' : '해냈다! 너 최고야!', G.cu.dur + 0.3);
@@ -1228,6 +1293,7 @@
       if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
       if (e.code === 'Enter' && G.phase === 'title') { if (pzOn() && TG.PZ2.zoomed()) pzCall('go'); else startIntro(); } // 11-30 광장 새 설계: 확대 중이면 그 캐릭터로 시작
       if ((e.code === 'Enter' || e.code === 'Space') && G.phase === 'bossEnd' && G.cu) G.skipCloseup(); // 11-24 확대 연출 건너뛰기
+      if ((e.code === 'Enter' || e.code === 'Space') && G.phase === 'loot') G.lootTap(); // 11-30 톱니 다 모으기
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
     window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouse.down = false; fire.id = null; if (isPlay() && !G.bot) setPause(true); });
@@ -1240,6 +1306,12 @@
     window.addEventListener('pointerdown', (e) => {
       const tgt = e.target;
       if (tgt.closest && tgt.closest('button, input, .panel, #face')) return; // 11-18 얼굴 칸은 스틱 안 잡음
+      if (G.phase === 'loot') { // 11-30 톱니 줍기: 이동 쪽(왼쪽 절반, 왼손잡이면 오른쪽) = 스틱 · 그 밖 톡/마우스 = 다 모으기
+        const left = e.clientX < innerWidth / 2;
+        if (e.pointerType !== 'mouse' && (left !== !!G.settings.lefty) && stick.id == null) { stick.id = e.pointerId; stick.ox = e.clientX; stick.oy = e.clientY; stick.x = 0; stick.y = 0; }
+        else G.lootTap();
+        return;
+      }
       if (!isPlay() || G.paused || G.cardOpen) return;
       if (tgt.closest && tgt.closest('#btnStar')) { G.pressStar(); btnStar.classList.add('press'); setTimeout(() => btnStar.classList.remove('press'), 140); return; } // 11-25 유니크 ★
       if (tgt.closest && tgt.closest('#btnBig')) { pressBig(); btnBig.classList.add('press'); setTimeout(() => btnBig.classList.remove('press'), 140); return; }
@@ -1661,7 +1733,7 @@
     if (G.freeze > 0) { if (G.fast) G.freeze = 0; else { G.freeze--; G.hsFrames = (G.hsFrames || 0) + 1; return; } } // 11-25 타격감: 히트 스톱은 연출(그림·실제 시간)만 — 빠른 시험(api.run)에선 건너뜀 → 시험 결과·재현 해시가 히트 스톱 길이와 무관. hsFrames = 멈춘 걸음 수(시험용)
     step(nextInput());
     G.tick++;
-    if (G.tick % 30 === 0) {
+    if (G.tick % 30 === 0 && !G.snap) { // 11-30 보스 퐁 뒤(G.snap)는 해시에 안 넣음 — 줍는 움직임이 달라도 같은 판 확인값
       const p = P();
       const q = (Math.round(p.x * 1000) * 73856093) ^ (Math.round(p.z * 1000) * 19349663) ^ (G.notes * 83492791) ^ (G.popped << 8) ^ TG.F.list.length ^ (Math.round(G.gauge * 10) << 16) ^ (p.hp << 24);
       G.hash = (Math.imul(G.hash, 31) + q) | 0;
@@ -1680,7 +1752,8 @@
       } else G.replayDone = true;
     } else {
       let m = { x: 0, z: 0 }, f = { on: false, a: null };
-      if (isPlay() && !P().resting) {
+      if (G.phase === 'loot' && !P().resting) { m = readMove(); if (G.testIn) m = { x: G.testIn.x || 0, z: G.testIn.z || 0 }; } // 11-30 톱니 줍기: 이동만(소리·큰 소리 X)
+      else if (isPlay() && !P().resting) {
         m = G.bot ? botInput(DT) : readMove();
         f = readFire();
         if (G.bot) { const h = readMove(); if (h.x || h.z) m = h; }
@@ -1694,7 +1767,7 @@
       fl = (G.inBig ? 1 : 0) | ((G.inPick + 1) << 1) | (f.on ? 8 : 0) | ((f.on ? aimCode(f.a) : 0) << 4) | (isAuto() ? 8192 : 0) | (G.inStar ? 16384 : 0) | (G.inSkipStar ? 32768 : 0); // 11-25 유니크 ★ 누름 16384 · 연출 건너뛰기 32768(사람 입력만 — 봇·자동은 0)
     }
     G.inBig = false; G.inPick = -1; G.inStar = false; G.inSkipStar = false;
-    if (G.rec && G.phase !== 'title' && G.phase !== 'intro' && G.phase !== 'result') {
+    if (G.rec && !G.snap && G.phase !== 'title' && G.phase !== 'intro' && G.phase !== 'result') { // 11-30 보스 퐁 뒤 걸음(줍기·끝 포즈)은 기록 안 함
       const t = G.rec.ticks, n = t.length;
       if (n && t[n - 4] === ix && t[n - 3] === iz && t[n - 2] === fl) t[n - 1]++; else t.push(ix, iz, fl, 1);
     }
@@ -1706,8 +1779,9 @@
     G.realT += dt;
     runAfters();
     if (G.phase === 'intro') updateIntro(dt);
-    const play = isPlay();
-    const input = play && !p.resting ? inp : { x: 0, z: 0 };
+    const play = isPlay(), lootOn = G.phase === 'loot'; // 11-30 loot = 톱니 줍기(G.time 은 안 흐름 = 기록·순위 시간에 0초)
+    const input = (play || lootOn) && !p.resting ? inp : { x: 0, z: 0 };
+    if (lootOn) updateLoot(dt);
     if (play) {
       G.time += dt;
       if (G.phase === 'floor') updateSpawns(dt);
@@ -1730,7 +1804,7 @@
     if (G.phase === 'covered') updateCovered(dt);
 
     if (TG.U) TG.U.sim(dt); // 11-25 유니크 ★ 연출·보너스 시계(C.sim 이 되돌린 slowK 뒤·F.update 앞 — 보라 세상 느려짐)
-    p.sim(dt, input, play || G.phase === 'intro');
+    p.sim(dt, input, play || G.phase === 'intro' || lootOn);
     { // 층 난이도: 새로 나온 안개의 이동 속도에 그 층 배율을 한 번 곱함 (보스전에 나오는 것은 그대로)
       const fk = G.phase === 'floor' ? FL(G.floor).spd : LK.spd, L = TG.F.list;
       for (let i = 0; i < L.length; i++) { const u = L[i]; if (!u.gk) { u.gk = 1; u.spd *= fk; u.gx = u.x; u.gz = u.z; u.gs = 1; if (LK.hp !== 1 && u.kind !== 'cocoon') { u.hp = u.maxHp = Math.max(1, Math.round(u.maxHp * LK.hp)); } } } // 11-24 단계 배율: 튼튼함(hp)·빠르기
@@ -1833,6 +1907,7 @@
     }
     p.draw(vis, al);
     TG.F.draw(vis, G.drawT, p, al);
+    if (TG.LOOT) TG.LOOT.draw(G.drawT, al); // 11-30 톱니 조각
     TG.WV.draw(al, vis, G.drawT);
     TG.C.draw(vis, G.drawT, p);
     TG.FL.draw(G.drawT);
@@ -1868,6 +1943,7 @@
       else { const l = Math.hypot(stick.x, stick.y), k = l > 1 ? 1 / l : 1; TG.H.stickAt(stick.ox, stick.oy, stick.x * k * R, stick.y * k * R, true); }
     }
     document.body.classList.toggle('ended', G.phase === 'result' || G.phase === 'bossEnd' || G.phase === 'covered');
+    document.body.classList.toggle('loot', G.phase === 'loot'); // 11-30 톱니 줍기: 스틱만 보이고 소리·큰 소리 단추는 숨김
     document.body.classList.toggle('cine', G.phase === 'bossIntro');                 // 보스 등장 확대 동안 HUD 숨김
     document.body.classList.toggle('panelOpen', G.phase === 'result' || G.paused);   // 결과·쉬어가기·멈춤 패널 뒤로 HUD 가 비치지 않게
     if (TG.H.hud && !TG.H.hud.classList.contains('hide')) TG.H.update(rdt, G);
@@ -1886,11 +1962,16 @@
     TG.H.hintSet(null); TG.H.hideCards(); TG.H.hideShelter(); TG.H.gruntHide();
     if (!clear) { TG.A.stopBgm(0.3); G.after(8, () => TG.A.bgm('bgm_win', 0.1, false)); p.setRest(true); }
     else { TG.A.bgm('bgm_win', 0.25, false); p.stopSpecial(); p.playSpecial('victory'); }
-    G.result = { clear, time: G.time, fogs: G.popped, combo: G.maxCombo, notes: G.notes, stars, tick: G.tick, hash: G.hash, level: G.level, rescued: G.rescued, floor: G.floor, boss: !!G.bossStarted, hurts: G.hurts, cards: G.cardN,
+    if (TG.H.lootShow) TG.H.lootShow(false);
+    const S = G.snap || { time: G.time, tick: G.tick, hash: G.hash, notes: G.notes, popped: G.popped, combo: G.maxCombo, level: G.level, hurts: G.hurts, cards: G.cardN, rescued: G.rescued, floor: G.floor }; // 11-30 깬 판은 보스 퐁 순간 찍은 값(줍기·끝 포즈 동안 바뀐 것 X)
+    G.result = { clear, time: S.time, fogs: S.popped, combo: S.combo, notes: S.notes, stars, tick: S.tick, hash: S.hash, level: S.level, rescued: S.rescued, floor: S.floor, boss: !!G.bossStarted, hurts: S.hurts, cards: S.cards,
       atk: G.autoTicks <= 0 ? 'manual' : G.autoTicks >= G.playTicks ? 'auto' : 'mixed', autoShots: G.autoShots, dungeon: DUNGEON.id, dungeonName: DUNGEON.name, lv: LV, lvName: TG.LEVELS[LV].name, tut: !!G.tutRun, rank: !!G.rankMode };
+    if (G.lootInfo) G.result.loot = G.lootInfo; // 11-30 줍기 기록(시험·베타 측정용 — 시간·해시엔 안 들어감)
     const net = G.netRun && !G.replay && TG.net && TG.net.active() ? G.netRun : null; // 11-27 카드 2단계: 서버 판 = 톱니·카드·점수는 서버가 검산 뒤 지급(js/net.js submit) — 기기 지급 X
     if (net) { G.result.net = { runId: net.id, mode: net.mode, status: 'pending' }; if (clear && !G.tutRun && !G.rankMode && TG.DN.hasLevels(DUNGEON.id)) { const ci = TG.DN.markClear(DUNGEON.id, LV); G.clearInfo = ci; G.result.stamp = { first: ci.first, next: ci.next, nextName: ci.next ? TG.LEVELS[ci.next].name : null, box: null, gear: TG.LEVELS[LV].gear }; } TG.net.submit(net, G.rec, G.result); }
-    else if (clear && !G.replay && !G.bot && !G.tutRun && !G.rankMode && TG.DN.hasLevels(DUNGEON.id)) { // 11-28 대표: 끝까지 모드(서버 판·?rank=1)는 도장·단계 열림 안 찍음(톱니·카드도 원래 안 줌) // 11-24 단계 도장(베타 깃발이면 연습 던전도 단계 있음): 깬 최고 단계 저장 → 다음 단계 열림, 첫 클리어 상자(글만 — 톱니 지갑은 다음 일)
+    else if (clear && G.paid) { // 11-30 보스 퐁 순간 이미 지급(도장·톱니·카드) → 결과 화면에 그대로
+      G.result.stamp = G.paid.stamp; if (G.paid.gear) G.result.gear = G.paid.gear; if (G.paid.card) G.result.card = G.paid.card;
+    } else if (clear && !G.replay && !G.bot && !G.tutRun && !G.rankMode && TG.DN.hasLevels(DUNGEON.id)) { // 11-28 대표: 끝까지 모드(서버 판·?rank=1)는 도장·단계 열림 안 찍음(톱니·카드도 원래 안 줌) // 11-24 단계 도장(베타 깃발이면 연습 던전도 단계 있음): 깬 최고 단계 저장 → 다음 단계 열림, 첫 클리어 상자(글만 — 톱니 지갑은 다음 일)
       const ci = TG.DN.markClear(DUNGEON.id, LV); G.clearInfo = ci;
       G.result.stamp = { first: ci.first, next: ci.next, nextName: ci.next ? TG.LEVELS[ci.next].name : null, box: ci.boxNew ? TG.LEVELS[LV].box : null, gear: TG.LEVELS[LV].gear };
       // 11-24 톱니 지갑(js/wallet.js): 깬 판 톱니 + 첫 클리어 상자를 실제로 지급(기기 저장). 하루 8판까지 100%, 그 뒤 30% + 쎌 휴식 안내(v8 ㉝). 끝까지 모드(?rank=1)는 순위 보상(서버 몫 12/3)이라 여기선 안 줌 [대표 확인]
@@ -1956,6 +2037,7 @@
         headSpin: +(TG.PL.headSpin || 0).toFixed(3), bodySpin: !!TG.PL.spin, hurtBy: Object.assign({}, G.hurtBy || {}), cardMax: Object.fromEntries(TG.C.DEFS.map((d) => [d.id, TG.C.maxOf(d.id)])),
         eq: G.eq || null, collect: TG.K ? TG.K.snap() : null, colShown: !!(TG.H.colPick && !TG.H.colPick.classList.contains('hide')), cardShown: !!(TG.H.cardView && !TG.H.cardView.classList.contains('hide')), // 11-25 카드 1단계
         wallet: TG.W ? TG.W.snap() : null, walShown: !!(TG.H.walPick && !TG.H.walPick.classList.contains('hide')), // 11-24 톱니 지갑
+        starAuto: G.starAuto | 0, lootOn: G.phase === 'loot', snapTick: G.snap ? G.snap.tick : null, // 11-30 능력 별·톱니 줍기
         gear: G.gear || null, guardAcc: +((P().guardAcc || 0).toFixed(4)), guards: G.guards | 0, spdMul: +((P().spdMul || 1).toFixed(4)), jumpShown: !!(TG.H.walJump && !TG.H.walJump.classList.contains('hide')), // 11-25 톱니 레벨 4능력(일반 판만)
         uq: TG.U ? TG.U.state() : null, // 11-25 유니크 ★
         remix: TG.C.state ? TG.C.state() : null, rank: !!G.rankMode, netRun: G.netRun ? { id: G.netRun.id, mode: G.netRun.mode, seed: G.netRun.seed } : null, recEq: G.rec && G.rec.eq ? G.rec.eq : null, recGl: G.rec ? (G.rec.gl | 0) : 0, // 11-27 카드 2단계 서버 판·기록 칸 bossShoutT: F.boss ? +(F.boss.shoutT || 0).toFixed(2) : 0, // 11-18 리믹스 카드 상태
@@ -1996,10 +2078,22 @@
     walletDay(d) { if (TG.W) { TG.W._today = d || null; } return TG.W ? TG.W.today() : null; }, // 11-24 시험: 「오늘」 날짜 덮어쓰기(null 이면 기기 날짜)
     walletMerge(g) { const ok = TG.W ? TG.W.merge(g) : false; if (TG.H.walRender && TG.H.walPick && !TG.H.walPick.classList.contains('hide')) TG.H.walRender(); return ok; },
     // 11-25 톱니 레벨 시험 훅: 레벨 두기 · 톱니 넣기 · 레벨 올리기(지갑 버튼과 같은 길) · 지금 판 능력 · 안개에 닿음 한 번(보호 시험)
-    walletLevel(n) { if (TG.W && n != null) { TG.W.data.lvl = Math.max(1, Math.min(TG.W.LV_MAX, n | 0)); TG.W.save(); if (G.phase === 'title') TG.H.hubRefresh(true, false); } return TG.W ? TG.W.data.lvl : null; },
+    walletLevel(n) { if (TG.W && n != null) { TG.W.data.lvl = Math.max(1, Math.min(TG.W.LV_MAX, n | 0)); TG.W.starFix(); TG.W.save(); if (G.phase === 'title') TG.H.hubRefresh(true, false); } return TG.W ? TG.W.data.lvl : null; },
     walletGive(g, n) { if (TG.W) { TG.W.data.g[g | 0] = Math.max(0, (TG.W.data.g[g | 0] | 0) + (n | 0)); TG.W.save(); if (TG.H.walRender && TG.H.walPick && !TG.H.walPick.classList.contains('hide')) TG.H.walRender(); } return TG.W ? TG.W.snap() : null; },
     walletUp() { return TG.H.walUp_ ? TG.H.walUp_() : (TG.W ? TG.W.levelUp() : null); },
     gear() { return G.gear || null; },
+    // 11-30 능력 별 시험 훅(별 화면 칸과 같은 길): 넣기·빼기·골고루·다 꺼내기·바로 두기 · 별 화면 열기
+    starPut(id) { const r = TG.W ? TG.W.starPut(id) : null; if (TG.H.starRender && TG.H.starShown && TG.H.starShown()) TG.H.starRender(); return r; },
+    starTake(id) { return TG.W ? TG.W.starTake(id) : false; },
+    starEven() { return TG.W ? TG.W.starEven() : 0; },
+    starClear() { return TG.W ? TG.W.starClear() : 0; },
+    starSet(o) { if (TG.W) { TG.W.data.st = Object.assign({ power: 0, guard: 0, move: 0, rate: 0 }, o || {}); TG.W.starFix(); TG.W.save(); } return TG.W ? TG.W.snap() : null; },
+    starOpen() { return TG.H.starOpen ? TG.H.starOpen() : false; },
+    // 11-30 톱니 줍기 시험 훅: 상태 · 다 모으기(톡과 같은 길) · 실제 시계 바꿔 끼우기(느린 폰 흉내: f = () => ms)
+    loot() { const c = G.loot, L = TG.LOOT; return { phase: G.phase, on: !!c, t: c ? +c.t.toFixed(3) : null, vac: c ? c.vac : null, why: c ? c.why : null, left: L ? L.list.length : 0, got: L ? L.got : 0, total: L ? L.total : 0, info: G.lootInfo || null, snap: G.snap ? Object.assign({}, G.snap) : null, paid: !!G.paid, cu: G.cu ? { dur: G.cu.dur, loot: !!G.cu.loot, t: +G.cu.t.toFixed(2) } : null, magR: L ? L.magR() : null, pieces: L ? L.list.map((n) => n.v) : [] }; },
+    lootTap() { G.lootTap(); return !!(G.loot && G.loot.tap); },
+    lootClock(f) { G.lootClock = typeof f === 'function' ? f : () => performance.now(); return true; },
+    lootPieces(o) { return TG.LOOT ? TG.LOOT.pieces(o) : null; },
     hurt() { const p = P(); const h = p.hurt(p.x + 1, p.z); if (h) G.onHurt({ kind: 'test' }, h); return { res: h, hp: p.hp, acc: +((p.guardAcc || 0).toFixed(4)) }; },
     // 11-25 카드 1단계 시험 훅(js/collect.js)
     cards() { return TG.K ? TG.K.snap() : null; },

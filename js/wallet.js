@@ -44,6 +44,50 @@
     o.lvl = l; return o;
   };
   W.abilityPct = function (l) { const a = W.ability(l), o = {}; for (const id in W.MAXP) o[id] = Math.round(a[id] * 100); return o; };
+  // ── 11-30 능력 별(대표 「추천대로」 OK, 게임팀 능력별_20261130 기획 1장·회의록 안건 1) ──
+  //   레벨이 오를 때마다 별 1개(레벨 99 = 98개) → 4능력 중 골라 넣기. 위 W.ability(레벨 자동 상승)는 비교·옛 시험용으로만 남김(게임은 W.abilityStars).
+  //   계단: 능력마다 1~10번째 별 무게 1.0 · 11~20번째 0.7 · 21~25번째 0.4, 한 능력 최대 25개. 「골고루 24.5개씩 = 지금 레벨 99 값(MAXP)」 이 되게 무게 1 의 값을 맞춤
+  //   → 별 1개: 소리 세기 +4.79% · 보호 +4.26% · 이동 +1.33% · 소리 간격 +1.86% (1~10번째), 25개 = +91/+81/+25/+35%. 숫자는 계산/stars.py(상한 25)와 같음
+  //   다시 나누기 공짜·별은 팔지 않음·펫이 별을 주거나 바꾸지 않음. 끝까지 모드·서버 순위 판은 game.js 가 G.gear = null(별 효과 0)
+  W.STAR = { cap: 25, tiers: [[10, 1.0], [20, 0.7], [25, 0.4]], even: (99 - 1) / 4 };
+  W.STAR_IDS = ['power', 'guard', 'move', 'rate'];
+  W.STAR_ORDER = ['power', 'guard', 'rate', 'move']; // 골고루 넣기·옛 저장 옮기기 순서(소리 세기 → 보호 → 소리 간격 → 이동)
+  W.STAR_NOTE = { power: '안개가 더 빨리 퐁!', guard: '안개에 닿아도 가끔 막아 줘!', move: '더 빨리 슝슝 달려!', rate: '소리가 더 자주 나가!' }; // 칸 누를 때 쎌 한 줄(게임 안 쎌 반말)
+  const starUnits = (s) => { let u = 0, prev = 0; for (const [upto, w] of W.STAR.tiers) { const take = Math.max(0, Math.min(s, upto) - prev); u += take * w; prev = upto; if (s <= upto) break; } return u; };
+  const STAR_UNIT_EVEN = starUnits(W.STAR.even);
+  W.starVal = function (id, s) { s = Math.max(0, Math.min(W.STAR.cap, +s || 0)); return W.MAXP[id] * starUnits(s) / STAR_UNIT_EVEN; };
+  W.starStep = function (id, k) { return W.starVal(id, k) - W.starVal(id, k - 1); };                 // k번째 별 하나가 올리는 양(비율)
+  W.abilityStars = function (st) { const o = {}; let n = 0; for (const id of W.STAR_IDS) { const s = st ? (st[id] | 0) : 0; n += s; o[id] = +W.starVal(id, s).toFixed(4); } o.stars = n; return o; };
+  W.starPct = function (st) { const a = W.abilityStars(st), o = {}; for (const id of W.STAR_IDS) o[id] = Math.round(a[id] * 100); return o; };
+  W.starsAll = function () { return Math.max(0, (W.data.lvl | 0) - 1); };
+  W.starsUsed = function () { let n = 0; for (const id of W.STAR_IDS) n += W.data.st[id] | 0; return n; };
+  W.starsLeft = function () { return Math.max(0, W.starsAll() - W.starsUsed()); };
+  W.starFix = function () { // 저장값 정리: 정수 0~25, 합 ≤ 레벨−1 (넘치면 많은 칸부터 뺌)
+    const s = W.data.st = Object.assign({ power: 0, guard: 0, move: 0, rate: 0 }, W.data.st && typeof W.data.st === 'object' ? W.data.st : {});
+    for (const id of W.STAR_IDS) s[id] = Math.max(0, Math.min(W.STAR.cap, s[id] | 0));
+    for (const k of Object.keys(s)) if (W.STAR_IDS.indexOf(k) < 0) delete s[k];
+    let over = W.starsUsed() - W.starsAll();
+    while (over > 0) { let big = W.STAR_IDS[0]; for (const id of W.STAR_IDS) if (s[id] > s[big]) big = id; s[big]--; over--; }
+  };
+  const evenFill = (n) => { // 남은 별 n개를 「가장 적은 칸 먼저(같으면 소리 세기 → 보호 → 소리 간격 → 이동)」로 — 0에서 시작하면 순서대로 돌아가며 넣는 것과 같음
+    let put = 0; const s = W.data.st;
+    for (let j = 0; j < n; j++) { let best = null; for (const id of W.STAR_ORDER) if (s[id] < W.STAR.cap && (best == null || s[id] < s[best])) best = id; if (!best) break; s[best]++; put++; }
+    return put;
+  };
+  W.starPut = function (id) { // 칸 톡 = 별 1개 넣기. 돌려줌 { ok, id, n(그 칸 별 수), gain(이번 별 %p), full, left, why }
+    if (W.STAR_IDS.indexOf(id) < 0) return { ok: false, why: 'id' };
+    const s = W.data.st; if (s[id] >= W.STAR.cap) return { ok: false, id, n: s[id], full: true, why: 'full', left: W.starsLeft() }; // 꽉 찬 칸이 먼저(「여긴 꽉 찼어!」)
+    if (W.starsLeft() <= 0) return { ok: false, id, n: s[id], why: 'none', left: 0 };
+    s[id]++; W.save();
+    return { ok: true, id, n: s[id], gain: +(W.starStep(id, s[id]) * 100).toFixed(1), full: s[id] >= W.STAR.cap, left: W.starsLeft() };
+  };
+  W.starTake = function (id) { const s = W.data.st; if (W.STAR_IDS.indexOf(id) < 0 || !(s[id] > 0)) return false; s[id]--; W.save(); return true; }; // 칸 옆 「−」 = 1개 빼기(공짜)
+  W.starEven = function () { const n = evenFill(W.starsLeft()); if (n) W.save(); return n; };                   // 「골고루 넣기」
+  W.starClear = function () { const n = W.starsUsed(); for (const id of W.STAR_IDS) W.data.st[id] = 0; W.save(); return n; }; // 「별 다 꺼내기(공짜)」
+  W.starAuto = function () { return W.starsLeft() > 0 ? W.starEven() : 0; };                                     // 판 시작 때 남은 별 자동 골고루(game.js, 일반 판만) — 넣은 개수
+  W.starIntroDone = function () { if (!(W.data.sIntro | 0)) { W.data.sIntro = 1; W.save(); } };
+  W.migMsg = function (n) { return '지금까지 모은 별 ' + n + '개를 골고루 넣어 뒀어! 바꾸고 싶으면 눌러 봐~'; };   // 옮겨 온 아이 첫 화면(쎌 반말 = 정본)
+  W.autoMsg = function (n) { return '남은 별 ' + n + '개, 골고루 넣었어!'; };
   // 올릴 레벨(2~99)에 쓰는 톱니 등급(회의 2-3 구간 조건: 레벨 45 → 46 은 반짝반짝 톱니)
   W.gradeFor = function (to) { to |= 0; for (let g = 1; g <= W.GRADE_MAX; g++) if (to >= W.GRADES[g].from && to <= W.GRADES[g].to) return g; return to >= 93 ? 6 : 1; };
   // 레벨 곡선(회의 2-4 표 [추정]) — 표에 있는 레벨은 그대로, 사이는 같은 등급 구간 안에서 직선으로 이어 반올림. 92 는 표에 없어 90 의 기울기로 이음(49)
@@ -67,7 +111,7 @@
     const from = W.data.lvl, to = from + 1;
     W.data.g[nd.g] -= nd.n; W.data.lvl = to; W.data.ups = (W.data.ups | 0) + 1; W.data.spent = (W.data.spent | 0) + nd.n; W.save();
     const nn = W.needFor(to + 1);
-    return { ok: true, from, to, spent: { g: nd.g, n: nd.n }, jump: to % 10 === 0 || to === W.LV_MAX, newGrade: !!(nn && nn.g !== nd.g), max: to === W.LV_MAX, need: nn, ab: W.ability(to) };
+    return { ok: true, from, to, spent: { g: nd.g, n: nd.n }, jump: to % 10 === 0 || to === W.LV_MAX, newGrade: !!(nn && nn.g !== nd.g), max: to === W.LV_MAX, need: nn, ab: W.abilityStars(W.data.st), star: 1, firstStar: to === 2, left: W.starsLeft() }; // 11-30 레벨 1 = 능력 별 1개(firstStar = 첫 별 → 쎌 안내·별 화면)
   };
   // 10 단위 도약 쎌 한마디(게임 안 쎌 반말 — 세계관 정본). 99 는 최고 레벨
   W.jumpMsg = function (lv) {
@@ -77,20 +121,27 @@
   };
 
   // ── 저장 ──  v2(11-25): ups(레벨 올린 횟수)·falls(쓰러져도 챙긴 판)·firsts(오늘의 첫 던전 받은 날 수) 추가. v1 저장(11-24)은 그대로 읽고 v2 로 올림(보유분 손실 X)
-  const blank = () => ({ v: 2, g: [0, 0, 0, 0, 0, 0, 0], lvl: 1, day: '', runs: 0, got: [0, 0, 0, 0, 0, 0, 0], merges: 0, cards: 0, gold: 0, spent: 0, ups: 0, falls: 0, firsts: 0, gift: 0, updated: 0 });
+  // v3(11-30 능력 별): st = 넣은 별 수 {power, guard, move, rate}(남은 별 = (레벨−1) − 합, 따로 저장 X) · sIntro = 첫 별 쎌 안내 봤음 · sMig = 옮겨 온 별 수(광장 쎌 안내 한 번 뒤 0). v1·v2 는 레벨 L → 별 L−1개를 골고루 넣어 v3 으로(톱니·레벨 손실 0)
+  const blank = () => ({ v: 3, g: [0, 0, 0, 0, 0, 0, 0], lvl: 1, day: '', runs: 0, got: [0, 0, 0, 0, 0, 0, 0], merges: 0, cards: 0, gold: 0, spent: 0, ups: 0, falls: 0, firsts: 0, gift: 0, st: { power: 0, guard: 0, move: 0, rate: 0 }, sIntro: 0, sMig: 0, updated: 0 });
   W.LEGACY_FRAG_KEYS = ['ez_w1_frag', 'ez_frag', 'ez_w1_shards', 'ez_shards']; // 혹시 남아 있을 옛 「톱니 조각」 저장 — 있으면 1등급 톱니로 합침(회의 2-6, 보유분 손실 X). 지금 코드엔 없던 키(안전망)
   W.BETA_GIFT = 500; W.GIFT_KEY = 'ez_beta_gift';
   W.data = blank();
   W.load = function () {
     let d = null; try { d = JSON.parse(localStorage.getItem(W.KEY) || 'null'); } catch (e) { d = null; }
     W.data = blank(); W.migrated = null;
-    if (d && typeof d === 'object' && (d.v === 1 || d.v === 2)) {
+    let oldV = 0;
+    if (d && typeof d === 'object' && (d.v === 1 || d.v === 2 || d.v === 3)) {
       for (const k of Object.keys(W.data)) if (d[k] != null && k !== 'v') W.data[k] = d[k];
       if (!Array.isArray(W.data.g) || W.data.g.length !== 7) W.data.g = blank().g; if (!Array.isArray(W.data.got) || W.data.got.length !== 7) W.data.got = blank().got;
-      if (d.v === 1) W.migrated = { from: 1, to: 2 };
+      if (d.v === 1) W.migrated = { from: 1, to: 3 }; else if (d.v === 2) W.migrated = { from: 2, to: 3 };
+      oldV = d.v;
     }
     for (let i = 1; i <= 6; i++) { W.data.g[i] = Math.max(0, (W.data.g[i] | 0)); W.data.got[i] = Math.max(0, (W.data.got[i] | 0)); }
     W.data.lvl = Math.max(1, Math.min(W.LV_MAX, W.data.lvl | 0 || 1));
+    W.data.v = 3; W.starFix();
+    if (oldV === 1 || oldV === 2) { // 11-30 능력 별 옮기기: 레벨 L → 별 L−1개 골고루(소리 세기 → 보호 → 소리 간격 → 이동). 쎌이 광장에서 한 번 안내(sMig)
+      const n = evenFill(W.starsLeft()); W.data.sMig = n; if (n > 0) W.data.sIntro = 1; W.migrated.stars = n;
+    }
     // 옛 「톱니 조각」 키 → 1등급 톱니
     let frag = 0; try { for (const k of W.LEGACY_FRAG_KEYS) { const v = localStorage.getItem(k); if (v != null) { frag += Math.max(0, parseInt(v, 10) || 0); localStorage.removeItem(k); } } } catch (e) { /* 무시 */ }
     if (frag > 0) { W.data.g[1] += frag; W.data.got[1] += frag; W.migrated = Object.assign(W.migrated || {}, { frag }); }
@@ -116,7 +167,9 @@
   const scale = (obj, rate) => { const o = {}; for (const k of Object.keys(obj)) { const n = obj[k] | 0; o[k] = rate >= 1 ? Math.round(n * rate) : Math.max(n > 0 ? 1 : 0, Math.round(n * rate)); } return o; };
   const addTo = (obj) => { for (const k of Object.keys(obj)) { const g = k | 0; if (g >= 1 && g <= 6) { W.data.g[g] += obj[k] | 0; W.data.got[g] += obj[k] | 0; } } };
   // 한 판 깨면 지급. o = { lv, dun, box(첫 클리어 상자 처음 열림) }. 돌려줌 = 결과 화면용
-  W.payout = function (o) {
+  //   11-30 보스 톱니 줍기: game.js 가 보스 퐁 「순간」에 부름(앱을 닫아도 안 잃음) → 돌려준 개수를 바닥에 뿌림. dry = true 면 계산만(서버 판 예상 개수, 지갑·판 수 그대로)
+  W.payout = function (o, dry) {
+    if (dry) { const keep = JSON.stringify(W.data), ss = W.save; W.save = function () {}; try { return W.payout(o, false); } finally { W.save = ss; W.data = JSON.parse(keep); } }
     const lv = Math.max(1, Math.min(TG.LEVEL_MAX, o.lv | 0 || 1)), rw = W.reward(lv);
     const before = W.runsToday(), over = before >= W.DAY_FULL, rate = over ? W.OVER_RATE : 1;
     const run = scale(rw.run, rate);
@@ -179,6 +232,6 @@
   // 글·HTML 도우미: { '1': 12, '2': 2 } → 「톱니 ×12 · 잘 만들어진 톱니 ×2」 / 아이콘 + ×N
   W.text = function (obj) { const a = []; for (let g = 1; g <= 6; g++) if (obj && obj[g] > 0) a.push(W.GRADES[g].name + ' ×' + obj[g]); return a.join(' · '); };
   W.html = function (obj, size) { const a = []; for (let g = 1; g <= 6; g++) if (obj && obj[g] > 0) a.push('<span class="gw">' + W.icon(g, size || 22) + '<b>×' + obj[g] + '</b></span>'); return a.join(''); };
-  W.snap = function () { return { g: W.data.g.slice(1), lvl: W.data.lvl, total: W.total(), day: W.data.day, runs: W.runsToday(), got: W.data.got.slice(1), merges: W.data.merges, cards: W.data.cards, gold: W.data.gold, ups: W.data.ups | 0, falls: W.data.falls | 0, firsts: W.data.firsts | 0, need: W.nextNeed(), canUp: W.canLevelUp(), ab: W.abilityPct(W.data.lvl), abNext: W.data.lvl < W.LV_MAX ? W.abilityPct(W.data.lvl + 1) : null, v: W.data.v, migrated: W.migrated || null, today: W.today(), key: W.KEY }; };
+  W.snap = function () { return { g: W.data.g.slice(1), lvl: W.data.lvl, total: W.total(), day: W.data.day, runs: W.runsToday(), got: W.data.got.slice(1), merges: W.data.merges, cards: W.data.cards, gold: W.data.gold, ups: W.data.ups | 0, falls: W.data.falls | 0, firsts: W.data.firsts | 0, need: W.nextNeed(), canUp: W.canLevelUp(), ab: W.starPct(W.data.st), abNext: null, st: Object.assign({}, W.data.st), stars: { all: W.starsAll(), used: W.starsUsed(), left: W.starsLeft() }, sIntro: W.data.sIntro | 0, sMig: W.data.sMig | 0, v: W.data.v, migrated: W.migrated || null, today: W.today(), key: W.KEY }; };
   W.load();
 })();
