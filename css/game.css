@@ -1009,3 +1009,49 @@ body.pzRes #pzDun { font-size: calc(19px * var(--s)); padding: calc(6px * var(--
 #lootBar.done .lbBox { animation: stHit 0.4s ease-out; }
 #lootBar #lootAll { pointer-events: auto; min-height: 44px; padding: calc(4px * var(--s)) calc(16px * var(--s)); font-size: calc(16px * var(--s)); }
 body.loot #btnBig, body.loot #btnSnd, body.loot #btnStar, body.loot #combo, body.loot #overPips, body.loot #hint { display: none !important; }
+
+/* ── 11-30 펫(쎌·꼬마 쎌) — js/pet.js (펫구독_20261130) ── */
+#petBub { position: absolute; left: 0; top: 0; z-index: 11; transform: translate(-50%, -100%); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: calc(14px * var(--s)); padding: calc(4px * var(--s)) calc(11px * var(--s)); font-size: calc(15px * var(--s)); font-weight: 700; white-space: nowrap; box-shadow: 0 3px 0 var(--ink); pointer-events: none; }
+#petBub.pet_ssel { background: #e9fff8; border-color: #1b6b56; box-shadow: 0 3px 0 #1b6b56; }
+#petBub.pet_kkoma { background: #fff0f7; border-color: #a33a6c; box-shadow: 0 3px 0 #a33a6c; }
+#petBub.in { animation: popIn 0.3s cubic-bezier(.2,1.6,.4,1); }
+#petBub.hide { display: none; }
+body.panelOpen #petBub, body.cardsOpen #petBub, body.cine #petBub { display: none; }
+#walPetBtn { min-height: 40px; padding: calc(4px * var(--s)) calc(12px * var(--s)); font-size: calc(15px * var(--s)); background: linear-gradient(#ffffff, #e9fff8); }
+#walPetBtn.has { background: linear-gradient(#ffffff, var(--pc)); }
+#petPick { z-index: 23; }
+#petPick .petPanel { width: min(96vw, calc(720px * var(--s))); max-height: 94vh; max-height: 94dvh; overflow-y: auto; padding: calc(6px * var(--s)) calc(12px * var(--s)) calc(10px * var(--s)); }
+#petPick .ptitle { margin: calc(2px * var(--s)) auto calc(4px * var(--s)); text-align: center; }
+#petPick .petPanel { padding-top: calc(18px * var(--s)); } /* 11-30 손질: 위 금색 띠(.panel::before 16px)에 제목이 가리던 것 — 띠 아래로 내림 */
+#petPick .petPanel::before { z-index: 0; } #petPick .ptitle { position: relative; z-index: 1; }
+#petPick .petRow { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--s)); }
+#petPick .petCard { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "img tx" "st st" "go go"; align-items: center; gap: calc(2px * var(--s)) calc(8px * var(--s)); background: #fff; border: 3px solid var(--ink); border-radius: calc(16px * var(--s)); padding: calc(6px * var(--s)) calc(8px * var(--s)); box-shadow: 0 3px 0 var(--ink); }
+#petPick .petCard.on { background: linear-gradient(#fff, color-mix(in srgb, var(--pc) 35%, #fff)); outline: 3px solid var(--pc); }
+#petPick .petCard.off { opacity: 0.62; }
+#petPick .petCard.hit { animation: stHit 0.4s ease-out; }
+#petPick .petCard.no { animation: bigDeny 0.35s; }
+#petPick .petImg { grid-area: img; width: calc(68px * var(--s)); height: calc(68px * var(--s)); object-fit: contain; }
+#petPick .petTx { grid-area: tx; min-width: 0; }
+#petPick .petTx b { display: block; font-size: calc(19px * var(--s)); color: var(--pc); }
+#petPick .petTx small { display: block; font-size: calc(12px * var(--s)); opacity: 0.85; }
+#petPick .petTx ul { margin: calc(2px * var(--s)) 0 0; padding-left: calc(16px * var(--s)); font-size: calc(12.5px * var(--s)); line-height: 1.3; }
+#petPick .petSt { grid-area: st; justify-self: center; font-size: calc(12.5px * var(--s)); padding: 0 calc(10px * var(--s)); border-radius: 99px; background: #ffe9a8; }
+#petPick .petSt.own { background: #d8ffe9; } #petPick .petSt.today, #petPick .petSt.over { background: #eee; }
+#petPick .petGo { grid-area: go; justify-self: center; min-height: 44px; padding: calc(4px * var(--s)) calc(16px * var(--s)); font-size: calc(15px * var(--s)); }
+#petPick .petGo.off { filter: grayscale(0.8); opacity: 0.7; }
+#petPick .petBoth { margin: calc(6px * var(--s)) 0 0; text-align: center; font-size: calc(13.5px * var(--s)); }
+#petPick .petBoth b { background: #ffd23f; border-radius: 99px; padding: 0 calc(8px * var(--s)); margin-right: calc(4px * var(--s)); }
+#petPick .petNote { margin-top: calc(3px * var(--s)); text-align: center; font-size: calc(11.5px * var(--s)); opacity: 0.8; }
+#petPick .petBtns { display: flex; justify-content: center; gap: calc(10px * var(--s)); margin-top: calc(6px * var(--s)); }
+#petPick .petBtns .bub { min-height: 44px; padding: calc(4px * var(--s)) calc(16px * var(--s)); font-size: calc(15px * var(--s)); }
+#petPick #petNone.on { outline: 3px solid var(--ink); }
+#lootBar .lbPet { font-size: calc(16px * var(--s)); color: var(--pc, #5ff2c8); white-space: nowrap; }
+#rGear .gl.petGl { background: color-mix(in srgb, var(--pc) 30%, #fff6e0); border-color: var(--pc); }
+#rGear .gl.petGl .gk { color: var(--ink); }
+.gtag.tagPet { background: var(--pc, #5ff2c8); }
+@media (max-height: 420px) {
+  #petPick .petImg { width: calc(52px * var(--s)); height: calc(52px * var(--s)); }
+  #petPick .petTx ul { font-size: calc(11.5px * var(--s)); }
+}
+#rGear .gl.petGl { padding-top: 1px; padding-bottom: 1px; }
+.rcTx.rcDup { flex-basis: 100%; align-items: center; text-align: center; } .rcTx.rcDup b { color: #b3317a; } .rcTx.rcDup svg { vertical-align: -2px; } /* 11-30 꼬마 쎌: 80칸 다 채운 뒤 같은 카드 → 1등급 톱니 2개 한 줄 */

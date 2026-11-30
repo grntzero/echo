@@ -13,6 +13,7 @@
   K.KEY = 'ez_w1_cards';
   K.PER = 80; K.N_OUT = 4; K.N_PLACE = 4; K.N_EFF = 5;
   K.DAY_MAX = 6;                       // 하루 던전 카드 상한(v8 ⑦ 6+6 — 임무 카드 6은 임무가 생기면)
+  K.DUP_GEAR = 2;                      // 11-30 대표: 꼬마 쎌 펫 — 그 아티스트 80칸을 다 채운 뒤 나온 같은 카드 1장 = 1등급 톱니 2개(회의록 v1 3번 · v2 「+」 줄)
   K.SWAP_N = 3;                        // 같은 카드 3장 → 새 카드 1장(여분 2장 소비, 가진 1장은 그대로)
   K.UP_COST = [null, 3, 6, 12];        // 1→2단 3 · 2→3단 6 · 3→4단 12 (1등급 톱니, 「톱니 조각」은 없앰 — v8 ⑤)
   K.PROB = [59.9, 25, 12, 3, 0.1];     // 1·2·3·4단·유니크 (%) — 화면에 그대로 공개
@@ -67,7 +68,7 @@
   K.effOf = (id) => { const s = K.split(id); if (s.idx === 'U') return K.EFFECTS.findIndex((e) => e.id === K.byId[s.artist].set.eff); return K.parts(s.idx).eff; }; // 유니크 능력치 = 그 아티스트 응원 종류 [대표 확인]
 
   // ── 저장 ──
-  const blank = () => ({ v: 1, c: {}, u: {}, eq: [null, null, null], day: '', dayN: 0, got: 0, boxSeen: 0, swaps: 0, ups: 0, updated: 0, alt: {}, betaGift: 0 }); // 11-26 alt: 유니크 연출 고르기(세포 { sefo: 'kids' } = 「세포키즈 출동!」, 없으면 1번 「필승 모드!」) — js/unique.js U.altOf/U.pick
+  const blank = () => ({ v: 1, c: {}, u: {}, eq: [null, null, null], day: '', dayN: 0, got: 0, boxSeen: 0, swaps: 0, ups: 0, dupG: 0, updated: 0, alt: {}, betaGift: 0 }); // 11-26 alt: 유니크 연출 고르기(세포 { sefo: 'kids' } = 「세포키즈 출동!」, 없으면 1번 「필승 모드!」) — js/unique.js U.altOf/U.pick
   K.data = blank();
   K.load = function () {
     let d = null; try { d = JSON.parse(localStorage.getItem(K.KEY) || 'null'); } catch (e) { d = null; }
@@ -109,7 +110,8 @@
     return (K.rng() * K.PER) | 0;
   };
   // 카드 1장 넣기. idx null = 무작위 칸, g = 1~4 또는 'U'. 돌려줌 = 결과 화면용
-  K.give = function (artist, idx, g, preferMissing) {
+  //   dupGear(11-30 꼬마 쎌 펫 효능 켜진 판만 — game.js 가 PET.dupTag()로 넘김): 그 아티스트 80칸이 이미 다 찼고 이 카드가 새 칸도·틀 색 오름도 아니면 → 카드 대신 1등급 톱니 2개(지갑 W.gain)
+  K.give = function (artist, idx, g, preferMissing, dupGear) {
     const a = K.byId[artist]; if (!a) return null;
     if (g === 'U') {
       if (!K.data.u[artist]) { K.data.u[artist] = 1; K.data.got++; K.save(); return { id: K.uid(artist), artist, idx: 'U', g: 5, unique: true, isNew: true, up: false, n: 1 }; }
@@ -117,21 +119,26 @@
     }
     if (idx == null) idx = K.pickCell(artist, !!preferMissing);
     const id = K.cid(artist, idx); let c = K.data.c[id]; const isNew = !c;
+    if (dupGear && !isNew && !(g > c.g) && K.count(artist) >= K.PER && TG.W && TG.W.gain) { // 끝까지 모드·서버 판·재생·봇은 이 길을 안 탐(카드 지급 자체가 없거나 펫 효능 0)
+      TG.W.gain(1, K.DUP_GEAR); K.data.dupG = (K.data.dupG | 0) + K.DUP_GEAR; K.data.got++; K.save();
+      return { id, artist, idx, g: c.g, got: g, unique: false, isNew: false, up: false, n: c.n, dupGear: K.DUP_GEAR };
+    }
     if (!c) c = K.data.c[id] = { g: g, n: 1 }; else { c.n += 1; }
     const up = !isNew && g > c.g; if (up) c.g = g;
     K.data.got++; K.save();
     return { id, artist, idx, g: c.g, got: g, unique: false, isNew, up, n: c.n };
   };
   // 한 판 깨면(game.js finish, 지갑 payout 뒤). o = { dun, lv, box(첫 클리어 상자 카드 +1 있음) }
+  //   o.dupGear = 꼬마 쎌 펫(80칸 다 채운 뒤 같은 카드 → 1등급 톱니 2개) — 결과 gearN = 이번 판에 바뀐 톱니 합
   K.award = function (o) {
     const owner = K.ownerOf(o.dun), artist = owner || K.ARTISTS[(K.rng() * K.ARTISTS.length) | 0].id; // 주인 없는 연습 던전 = 13명 중 무작위 [대표 확인]
     const before = K.dayN(), capped = before >= K.DAY_MAX, cards = [];
-    if (!capped) { cards.push(K.give(artist, null, K.roll(!!owner))); K.data.day = K.today(); K.data.dayN = before + 1; }
+    if (!capped) { cards.push(K.give(artist, null, K.roll(!!owner), false, !!o.dupGear)); K.data.day = K.today(); K.data.dayN = before + 1; }
     let boxCard = null;
-    if (o.box) { boxCard = K.give(artist, null, K.roll(!!owner)); cards.push(boxCard); boxCard.box = true; }
+    if (o.box) { boxCard = K.give(artist, null, K.roll(!!owner), false, !!o.dupGear); cards.push(boxCard); boxCard.box = true; }
     if (TG.W) K.data.boxSeen = TG.W.data.cards | 0; // 상자 몫은 여기서 바로 실제 카드로 줬으니 지갑 누적 숫자와 맞춤
     K.save();
-    return { artist, artistName: K.byId[artist].name, cards, capped, dayN: K.dayN(), dayMax: K.DAY_MAX, box: !!o.box, set: K.setInfo(artist) };
+    return { artist, artistName: K.byId[artist].name, cards, capped, dayN: K.dayN(), dayMax: K.DAY_MAX, box: !!o.box, set: K.setInfo(artist), dupGear: cards.reduce((t, c) => t + ((c && c.dupGear) | 0), 0) };
   };
   // 같은 카드 3장 → 새 카드 1장(같은 아티스트, 없는 칸 우선 — v8 ⑧). 가진 1장은 그대로, 여분 2장 소비
   K.canSwap = (id) => { const c = K.data.c[id]; return !!c && c.n >= K.SWAP_N; };
@@ -175,7 +182,7 @@
   K.bonus = function () { const b = K.bonusPct(); const o = {}; K.EFFECTS.forEach((e) => (o[e.id] = b[e.id] / 100)); o.total = b.total / 100; return o; }; // game.js G.eq (비율)
   K.snap = function () {
     const owned = {}; K.ARTISTS.forEach((a) => (owned[a.id] = K.count(a.id)));
-    return { total: K.total(), max: K.TOTAL, owned, uniques: Object.keys(K.data.u), eq: K.data.eq.slice(), bonus: K.bonusPct(), dayN: K.dayN(), dayMax: K.DAY_MAX, got: K.data.got, swaps: K.data.swaps, ups: K.data.ups, boxSeen: K.data.boxSeen, key: K.KEY, cards: Object.keys(K.data.c).length };
+    return { total: K.total(), max: K.TOTAL, owned, uniques: Object.keys(K.data.u), eq: K.data.eq.slice(), bonus: K.bonusPct(), dayN: K.dayN(), dayMax: K.DAY_MAX, got: K.data.got, swaps: K.data.swaps, ups: K.data.ups, dupG: K.data.dupG | 0, boxSeen: K.data.boxSeen, key: K.KEY, cards: Object.keys(K.data.c).length };
   };
   K.card = (id) => { if (!K.has(id)) return null; const s = K.split(id); if (s.idx === 'U') return { id, artist: s.artist, idx: 'U', g: 5, n: 1, unique: true }; const c = K.data.c[id]; return { id, artist: s.artist, idx: s.idx, g: c.g, n: c.n, unique: false }; };
 

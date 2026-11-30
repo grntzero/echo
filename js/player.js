@@ -276,7 +276,7 @@
     const ax = input ? input.x : 0, az = input ? input.z : 0;
     const mag = Math.min(1, Math.hypot(ax, az));
     const cheering = PL.cheerT >= 0;
-    const maxs = PL.MAXSPD * PL.spdMul * (TG.AS ? TG.AS.spdMul() : 1) * PL.slow * (cheering ? 0.35 : 1) * (PL.resting ? 0 : 1) * (PL.special === 'arise' ? 0.2 : 1); // AS.spdMul = 쎄니 「퍼플팡팡」 뒤 잠깐 빨라짐(규칙 쪽)
+    const maxs = PL.MAXSPD * PL.spdMul * (TG.AS ? TG.AS.spdMul() : 1) * (TG.PET ? TG.PET.spdMul() : 1) * PL.slow * (cheering ? 0.35 : 1) * (PL.resting ? 0 : 1) * (PL.special === 'arise' ? 0.2 : 1); // AS.spdMul = 쎄니 「퍼플팡팡」 뒤 잠깐 빨라짐(규칙 쪽) · 11-30 PET.spdMul = 꼬마 쎌 펫 하트 1칸 「힘내!」 2초 +10%(규칙 — 기록 rec.pet)
     if (simOn && !PL.introFly) {
       const tx = ax * maxs, tz = az * maxs;
       PL.vx = TG.damp(PL.vx, tx, mag > 0.05 ? 16 : 20, dt);

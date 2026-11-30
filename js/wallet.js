@@ -16,6 +16,8 @@
   W.CRUMB = { from: 4, n: 5 };       // v8 13-2: 4단계부터 판 톱니에 1등급 부스러기 +5 덤(카드 올리기 재료)
   W.BOX_FULL = true;                 // 첫 클리어 상자(던전·단계 1회)는 상한과 무관하게 100% [대표 확인]
   W.FIRST_BONUS = 2;                 // 11-25 회의 1-4·2-5: 하루 첫 판(깸) 「오늘의 첫 던전」 = 판 톱니 +2판 몫 [추정]
+  W.PET_END = 0.25;                  // 11-30 펫(쎌·꼬마 쎌) 공통: 깬 판 「판 톱니」 +25% — 하루 8판 안만 · 상자·덤·오늘의 첫 던전엔 안 붙음 · 소수 몫은 pf 칸에 모았다가 1개가 차면 줌(펫구독_20261130 회의록_v2 1절)
+  W.PET_FALL = 0.7;                  // 11-30 꼬마 쎌 펫 「위로 톱니」: 쓰러져도 최대 60% → 70%
   W.FALL_MAX = 0.6;                  // 11-25 회의 1-4: 쓰러져도 도달 층 비율 × 판 톱니의 최대 60% [추정]. 층 = 1·2·3층 + 보스 = 4칸(1층에서 쓰러짐 = 1/4 × 60% = 15%)
   // 6등급 (v8 ㉜ 이름 그대로, 톱니골 말로). lv = 레벨 구간(13-3쪽), from~to = 그 등급으로 올리는 레벨(올릴 레벨 기준: 2~20 = 1등급 … 93~99 = 6등급), teeth = 아이콘 이빨 수(코드 도형)
   W.GRADES = [null,
@@ -122,7 +124,7 @@
 
   // ── 저장 ──  v2(11-25): ups(레벨 올린 횟수)·falls(쓰러져도 챙긴 판)·firsts(오늘의 첫 던전 받은 날 수) 추가. v1 저장(11-24)은 그대로 읽고 v2 로 올림(보유분 손실 X)
   // v3(11-30 능력 별): st = 넣은 별 수 {power, guard, move, rate}(남은 별 = (레벨−1) − 합, 따로 저장 X) · sIntro = 첫 별 쎌 안내 봤음 · sMig = 옮겨 온 별 수(광장 쎌 안내 한 번 뒤 0). v1·v2 는 레벨 L → 별 L−1개를 골고루 넣어 v3 으로(톱니·레벨 손실 0)
-  const blank = () => ({ v: 3, g: [0, 0, 0, 0, 0, 0, 0], lvl: 1, day: '', runs: 0, got: [0, 0, 0, 0, 0, 0, 0], merges: 0, cards: 0, gold: 0, spent: 0, ups: 0, falls: 0, firsts: 0, gift: 0, st: { power: 0, guard: 0, move: 0, rate: 0 }, sIntro: 0, sMig: 0, updated: 0 });
+  const blank = () => ({ v: 3, g: [0, 0, 0, 0, 0, 0, 0], lvl: 1, day: '', runs: 0, got: [0, 0, 0, 0, 0, 0, 0], merges: 0, cards: 0, gold: 0, spent: 0, ups: 0, falls: 0, firsts: 0, gift: 0, st: { power: 0, guard: 0, move: 0, rate: 0 }, sIntro: 0, sMig: 0, pf: [0, 0, 0, 0, 0, 0, 0], pb: 0, updated: 0 }); // 11-30 pf = 펫 +25% 소수 몫(등급별, 0~1 미만) · pb = 펫이 더 챙겨 온 톱니 합계 — 칸만 더함(v3 그대로, 옛 저장엔 0)
   W.LEGACY_FRAG_KEYS = ['ez_w1_frag', 'ez_frag', 'ez_w1_shards', 'ez_shards']; // 혹시 남아 있을 옛 「톱니 조각」 저장 — 있으면 1등급 톱니로 합침(회의 2-6, 보유분 손실 X). 지금 코드엔 없던 키(안전망)
   W.BETA_GIFT = 500; W.GIFT_KEY = 'ez_beta_gift';
   W.data = blank();
@@ -138,6 +140,7 @@
     }
     for (let i = 1; i <= 6; i++) { W.data.g[i] = Math.max(0, (W.data.g[i] | 0)); W.data.got[i] = Math.max(0, (W.data.got[i] | 0)); }
     W.data.lvl = Math.max(1, Math.min(W.LV_MAX, W.data.lvl | 0 || 1));
+    if (!Array.isArray(W.data.pf) || W.data.pf.length !== 7) W.data.pf = blank().pf; for (let i = 0; i < 7; i++) { const f = +W.data.pf[i]; W.data.pf[i] = f > 0 && f < 1 ? f : 0; } W.data.pb = Math.max(0, W.data.pb | 0); // 11-30 펫 소수 몫
     W.data.v = 3; W.starFix();
     if (oldV === 1 || oldV === 2) { // 11-30 능력 별 옮기기: 레벨 L → 별 L−1개 골고루(소리 세기 → 보호 → 소리 간격 → 이동). 쎌이 광장에서 한 번 안내(sMig)
       const n = evenFill(W.starsLeft()); W.data.sMig = n; if (n > 0) W.data.sIntro = 1; W.migrated.stars = n;
@@ -177,21 +180,24 @@
     const box = o.box ? (W.BOX_FULL ? rw.box : scale(rw.box, rate)) : null;
     const first = before === 0 && W.FIRST_BONUS > 0 ? scale(rw.run, W.FIRST_BONUS) : null; // 11-25 오늘의 첫 던전(하루 첫 깸): 판 톱니 +2판 몫
     addTo(run); if (crumb) { W.data.g[1] += crumb; W.data.got[1] += crumb; } if (box) addTo(box); if (first) { addTo(first); W.data.firsts = (W.data.firsts | 0) + 1; }
+    let pet = null, petN = 0; // 11-30 펫 +25%: 판 톱니(run)에만 · 8판 안만 · 소수 몫 모으기(pf) — 판마다 반올림하면 6등급 1개 ×1.25 = 1개라 효과 0 이 되는 것 막음
+    if (o.pet && !over && W.PET_END > 0) { pet = {}; for (const k of Object.keys(run)) { const g = k | 0; if (g < 1 || g > 6) continue; const f = (+W.data.pf[g] || 0) + (run[k] | 0) * W.PET_END, b = Math.floor(f + 1e-9); W.data.pf[g] = +(f - b).toFixed(4); if (b > 0) { pet[g] = b; petN += b; } } if (petN) { addTo(pet); W.data.pb = (W.data.pb | 0) + petN; } }
     if (o.box && rw.card) W.data.cards += 1; // 카드 실제 지급은 「카드 1단계」(다음) — 받을 몫만 셈
     if (o.box && rw.gold) W.data.gold += 1;
     W.data.day = W.today(); W.data.runs = before + 1;
     W.save();
     const runs = W.data.runs;
-    return { lv, dun: o.dun || null, run, crumb, box, first, card: !!(o.box && rw.card), gold: !!(o.box && rw.gold), rate, over, runs, full: W.DAY_FULL, rest: W.restMsg(runs, over), total: W.total() };
+    return { lv, dun: o.dun || null, run, crumb, box, first, card: !!(o.box && rw.card), gold: !!(o.box && rw.gold), rate, over, runs, full: W.DAY_FULL, rest: W.restMsg(runs, over), total: W.total(), pet: petN ? pet : null, petN, petId: o.pet || null };
   };
   // 11-25 쓰러져도 성장(회의 1-4): 도달 층 비율 × 판 톱니 × 최대 60%. o = { lv, dun, reached(1~4: 1·2·3층·보스), of(4) }. 하루 판 수엔 안 셈(깬 판만 셈) · 이미 8판 넘었으면 30% 도 같이 [대표 확인]
   W.payoutFall = function (o) {
     const lv = Math.max(1, Math.min(TG.LEVEL_MAX, o.lv | 0 || 1)), rw = W.reward(lv);
     const of = o.of || 4, reached = Math.max(1, Math.min(of, o.reached | 0 || 1)), ratio = reached / of;
-    const over = W.runsToday() >= W.DAY_FULL, rate = over ? W.OVER_RATE : 1, k = W.FALL_MAX * ratio * rate;
+    const fm = o.pet === 'kkoma' ? W.PET_FALL : W.FALL_MAX; // 11-30 꼬마 쎌 펫 위로 톱니 70%
+    const over = W.runsToday() >= W.DAY_FULL, rate = over ? W.OVER_RATE : 1, k = fm * ratio * rate;
     const run = scale(rw.run, k);
     addTo(run); W.data.falls = (W.data.falls | 0) + 1; W.save();
-    return { lv, dun: o.dun || null, run, reached, of, ratio, pct: Math.round(W.FALL_MAX * ratio * 100), rate, over, fall: true, total: W.total(), say: '조금만 더! 톱니는 챙겼어!' };
+    return { lv, dun: o.dun || null, run, reached, of, ratio, pct: Math.round(fm * ratio * 100), rate, over, fall: true, total: W.total(), say: '조금만 더! 톱니는 챙겼어!', pet: o.pet === 'kkoma' ? 'kkoma' : null, max: fm };
   };
   // 쎌 휴식 안내 (v8 ㉝) — 8판째 끝나면 「쉬었다 하자」, 9판째부터 「30%만」. 말투 = 정본(게임 안 쎌 반말)
   W.restMsg = function (runs, over) {
@@ -203,6 +209,7 @@
   W.canMerge = function (g) { g |= 0; return g >= 1 && g < W.GRADE_MAX && W.data.g[g] >= W.MERGE_N; };
   W.merge = function (g) { if (!W.canMerge(g)) return false; g |= 0; W.data.g[g] -= W.MERGE_N; W.data.g[g + 1] += 1; W.data.merges += 1; W.save(); return true; };
   // 11-25 카드 1단계: 카드 올리기 재료(1등급 톱니 3/6/12개, js/collect.js K.upgrade) — 모자라면 false
+  W.gain = function (g, n) { g |= 0; n |= 0; if (g < 1 || g > W.GRADE_MAX || n <= 0) return false; W.data.g[g] += n; W.data.got[g] += n; W.save(); return true; }; // 11-30 꼬마 쎌 펫: 80칸 다 채운 뒤 같은 카드 → 1등급 톱니 2개(js/collect.js K.give)
   W.spend = function (g, n) { g |= 0; n |= 0; if (g < 1 || g > W.GRADE_MAX || n <= 0 || W.data.g[g] < n) return false; W.data.g[g] -= n; W.data.spent = (W.data.spent | 0) + n; W.save(); return true; };
 
   // ── 아이콘 (코드 도형 SVG, 크레딧 0): 이빨 수·색이 등급마다 다름, 3등급 반짝 별, 5등급 박동 고리, 6등급 메아리 고리 ──
@@ -232,6 +239,6 @@
   // 글·HTML 도우미: { '1': 12, '2': 2 } → 「톱니 ×12 · 잘 만들어진 톱니 ×2」 / 아이콘 + ×N
   W.text = function (obj) { const a = []; for (let g = 1; g <= 6; g++) if (obj && obj[g] > 0) a.push(W.GRADES[g].name + ' ×' + obj[g]); return a.join(' · '); };
   W.html = function (obj, size) { const a = []; for (let g = 1; g <= 6; g++) if (obj && obj[g] > 0) a.push('<span class="gw">' + W.icon(g, size || 22) + '<b>×' + obj[g] + '</b></span>'); return a.join(''); };
-  W.snap = function () { return { g: W.data.g.slice(1), lvl: W.data.lvl, total: W.total(), day: W.data.day, runs: W.runsToday(), got: W.data.got.slice(1), merges: W.data.merges, cards: W.data.cards, gold: W.data.gold, ups: W.data.ups | 0, falls: W.data.falls | 0, firsts: W.data.firsts | 0, need: W.nextNeed(), canUp: W.canLevelUp(), ab: W.starPct(W.data.st), abNext: null, st: Object.assign({}, W.data.st), stars: { all: W.starsAll(), used: W.starsUsed(), left: W.starsLeft() }, sIntro: W.data.sIntro | 0, sMig: W.data.sMig | 0, v: W.data.v, migrated: W.migrated || null, today: W.today(), key: W.KEY }; };
+  W.snap = function () { return { g: W.data.g.slice(1), lvl: W.data.lvl, total: W.total(), day: W.data.day, runs: W.runsToday(), got: W.data.got.slice(1), merges: W.data.merges, cards: W.data.cards, gold: W.data.gold, ups: W.data.ups | 0, falls: W.data.falls | 0, firsts: W.data.firsts | 0, need: W.nextNeed(), canUp: W.canLevelUp(), ab: W.starPct(W.data.st), abNext: null, st: Object.assign({}, W.data.st), stars: { all: W.starsAll(), used: W.starsUsed(), left: W.starsLeft() }, sIntro: W.data.sIntro | 0, sMig: W.data.sMig | 0, v: W.data.v, migrated: W.migrated || null, today: W.today(), key: W.KEY, pf: W.data.pf.slice(), pb: W.data.pb | 0 }; };
   W.load();
 })();

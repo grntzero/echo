@@ -158,6 +158,7 @@
     const a0 = W.starPct(W.data.st); // 11-30 능력 = 넣은 별(레벨이 오르면 별 1개 → 「★ 능력 별」에서 골라 넣기)
     H.walAb.innerHTML = W.ABIL.map((ab) => '<span class="wab"><b>' + ab.name + '</b><span class="wv">' + pct(a0[ab.id]) + '<i class="wst">★' + (W.data.st[ab.id] | 0) + '</i></span></span>').join('');
     starBtnRender();
+    if (TG.PET && TG.PET.walBtn) TG.PET.walBtn(); // 11-30 「펫」 단추(js/pet.js)
   };
   H.walUp_ = function () {
     const W = TG.W; if (!W) return null;
@@ -280,7 +281,7 @@
   }
   // ── 11-30 보스 톱니 줍기 칸(js/loot.js · game.js loot 단계): 위 가운데 「톱니 12 / 56」 + 「다 모으기」 단추 ──
   let lootEl = null;
-  H.lootShow = function (on, got, total, done) {
+  H.lootShow = function (on, got, total, done, pet) { // 11-30 pet = { got, total, name, col } → 아래 줄 「쎌이 챙겨 온 +N」(펫 색)
     if (!on) { if (lootEl) H.show(lootEl, false); return; }
     if (!lootEl) {
       lootEl = document.createElement('div'); lootEl.id = 'lootBar'; lootEl.className = 'hide';
@@ -290,6 +291,9 @@
       if (TG.W) lootEl.querySelector('.lbIco').innerHTML = TG.W.icon(1, 30);
     }
     lootEl.querySelector('.lbN').textContent = done ? '다 모았다! 톱니 ×' + total : '톱니 ' + (got | 0) + ' / ' + (total | 0);
+    { let pe = lootEl.querySelector('.lbPet'); if (!pe) { pe = document.createElement('div'); pe.className = 'lbPet ol'; lootEl.insertBefore(pe, lootEl.querySelector('#lootAll')); }
+      const pv = pet ? (done ? pet.total : (pet.got | 0)) : 0; // 11-30 손질: 펫 몫이 0이면 숨김(「+0」 안 보임) — 1개 이상 주웠을 때 나타남
+      if (pet && pet.total > 0 && pv >= 1) { pe.textContent = pet.name + '이 챙겨 온 +' + (done ? pet.total : (pet.got | 0)); pe.style.setProperty('--pc', pet.col || '#5ff2c8'); H.show(pe, true); } else H.show(pe, false); }
     lootEl.classList.toggle('done', !!done); H.show(lootEl.querySelector('#lootAll'), !done);
     H.show(lootEl, true);
   };
@@ -848,8 +852,9 @@
   H.renderReward = function (r) {
     if (H.rGear) { // 11-24 받은 톱니(js/wallet.js payout): 판 톱니(+덤) · 첫 클리어 상자 · 오늘 판 수(8판 뒤 30%)
       const pg = r.clear ? r.gear : r.fall; H.show(H.rGear, !!pg); document.body.classList.toggle('hasGear', !!pg); // 11-25 쓰러져도 챙긴 톱니(r.fall)도 같은 줄
-      if (pg && pg.fall) { const W = TG.W; H.rGear.innerHTML = '<div class="gl"><span class="gk">챙긴 톱니</span>' + W.html(pg.run) + '<span class="gtag tagFall">' + pg.reached + ' / ' + pg.of + '층 · ' + pg.pct + '%</span>' + (pg.over ? '<span class="gtag">30%</span>' : '') + '</div>'; }
+      if (pg && pg.fall) { const W = TG.W; H.rGear.innerHTML = '<div class="gl"><span class="gk">챙긴 톱니</span>' + W.html(pg.run) + '<span class="gtag tagFall">' + pg.reached + ' / ' + pg.of + '층 · ' + pg.pct + '%</span>' + (pg.over ? '<span class="gtag">30%</span>' : '') + '</div>' + (pg.pet === 'kkoma' && TG.PET ? '<div class="gl petGl" style="--pc:' + TG.PET.INFO.kkoma.col + '"><span class="gk">꼬마 쎌이 위로 톱니를 더 챙겼어!</span><span class="gtag tagPet">최대 ' + Math.round(W.PET_FALL * 100) + '%</span></div>' : ''); } // 11-30 꼬마 쎌 펫 위로 톱니
       else if (pg) { const W = TG.W; let h = '<div class="gl"><span class="gk">받은 톱니</span>' + W.html(pg.run) + (pg.crumb ? '<span class="gw crumb">+ 덤 ' + W.icon(1, 18) + '<b>×' + pg.crumb + '</b></span>' : '') + (pg.over ? '<span class="gtag">30%</span>' : '') + '<span class="gday' + (pg.over ? ' over' : '') + '">' + (pg.over ? '오늘 ' + pg.runs + '판째' : '오늘 ' + pg.runs + ' / ' + pg.full + '판') + '</span></div>';
+        if (pg.pet && pg.petN > 0 && TG.PET) { const pi = TG.PET.INFO[pg.petId] || TG.PET.INFO.ssel; h += '<div class="gl petGl" style="--pc:' + pi.col + '"><span class="gk">' + pi.name + '이 +' + pg.petN + '개 더 챙겨 왔어!</span>' + W.html(pg.pet) + '<span class="gtag tagPet">펫 +' + Math.round(TG.W.PET_END * 100) + '%</span></div>'; } // 11-30 펫 +25%(소수 몫 모으기라 0개인 판은 줄 없음)
         if (pg.first) h += '<div class="gl"><span class="gk">오늘의 첫 던전</span>' + W.html(pg.first) + '<span class="gtag tagFirst">+' + TG.W.FIRST_BONUS + '판 몫</span></div>'; // 11-25 하루 첫 깸 보너스
         if (pg.box) h += '<div class="gl"><span class="gk">첫 클리어 상자</span>' + W.html(pg.box) + (pg.card ? '<span class="gtag tagCard">카드 1 · 곧</span>' : '') + (pg.gold ? '<span class="gtag tagGold">금 도장</span>' : '') + '</div>';
         H.rGear.innerHTML = h; }
@@ -857,7 +862,8 @@
     if (H.rCard) { // 11-25 카드 1단계(js/collect.js award): 받은 카드(던전 주인 카드 · 상자 카드) 뒤집히며 등장 · 오늘 N/6장 · 상한이면 안내
       const pc = r.clear && r.card; H.show(H.rCard, !!pc); document.body.classList.toggle('hasCard', !!pc);
       if (pc) { const K = TG.K; let h = '<span class="gk">받은 카드</span>';
-        pc.cards.forEach((cd) => { h += '<span class="rcOne' + (cd.isNew ? ' isNew' : '') + '"><span class="rcFlip">' + K.art(cd.id, cd.g, 22) + '</span><span class="rcTx"><b>' + K.name(cd.id) + '</b><small>' + (cd.unique ? '★ 유니크!' : cd.isNew ? '새 카드! · ' + K.GRADES[cd.g].name : cd.up ? '같은 카드 · 틀 색 ' + K.GRADES[cd.g].name + '으로!' : '같은 카드 ×' + cd.n + (cd.n >= K.SWAP_N ? ' · 바꾸기 가능' : '')) + (cd.box ? ' · 상자' : '') + '</small></span></span>'; });
+        pc.cards.forEach((cd) => { h += '<span class="rcOne' + (cd.isNew ? ' isNew' : '') + '"><span class="rcFlip">' + K.art(cd.id, cd.g, 22) + '</span><span class="rcTx"><b>' + K.name(cd.id) + '</b><small>' + (cd.unique ? '★ 유니크!' : cd.isNew ? '새 카드! · ' + K.GRADES[cd.g].name : cd.dupGear ? '같은 카드 → 톱니로' : cd.up ? '같은 카드 · 틀 색 ' + K.GRADES[cd.g].name + '으로!' : '같은 카드 ×' + cd.n + (cd.n >= K.SWAP_N ? ' · 바꾸기 가능' : '')) + (cd.box ? ' · 상자' : '') + '</small></span></span>'; });
+        if (pc.dupGear > 0 && TG.W) h += '<span class="rcTx rcDup"><b>꼬마 쎌: 도감 80칸 다 모아서 같은 카드 → ' + TG.W.icon(1, 14) + ' 1등급 톱니 ×' + pc.dupGear + '!</b></span>'; // 11-30 꼬마 쎌 펫(80칸 다 채운 뒤 같은 카드 → 1등급 톱니 2개) 한 줄
         if (pc.capped) h += '<span class="rcTx capped"><b>오늘 카드 ' + pc.dayMax + '장 다 받았어요</b><small>내일 또 받아요 · 상자 카드는 따로</small></span>';
         h += '<span class="gday">' + ((r.atk === 'auto' || r.atk === 'mixed') ? '<i class="rcMode">' + (r.atk === 'mixed' ? '자동 (일부)' : '자동') + '</i> · ' : '') + '오늘 ' + pc.dayN + ' / ' + pc.dayMax + '장</span>'; // 카드 줄이 있으면 「자동」 꼬리표(#rMode)는 CSS 로 숨기고 여기 한 줄에
         H.rCard.innerHTML = h; }

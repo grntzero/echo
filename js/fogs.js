@@ -701,7 +701,8 @@
     }
 
     // 음표 방울: 튀어나온 뒤 자석처럼 빨려옴
-    const magR = (4.2 + (G.mod ? G.mod.magnet : 0)) * (G.eq && G.eq.note ? 1 + G.eq.note : 1); // 11-25 카드 1단계 🎵줍기 자석(장착 능력치, js/collect.js)
+    const petK = TG.PET ? TG.PET.magK() : 1, pullK = TG.PET ? TG.PET.pullK() : 1, petMag = petK > 1; // 11-30 쎌 펫(js/pet.js): 둘레 4.2 → 5.5(×5.5/4.2) · 끌려오는 힘 1.5배 — 기록 rec.pet 칸으로 재생 같음
+    const magR = (4.2 + (G.mod ? G.mod.magnet : 0)) * (G.eq && G.eq.note ? 1 + G.eq.note : 1) * petK; // 11-25 카드 1단계 🎵줍기 자석(장착 능력치, js/collect.js)
     for (let i = 0; i < F.notes.length; i++) {
       const n = F.notes[i];
       n.px = n.x; n.pz = n.z; n.py = n.y;
@@ -709,10 +710,10 @@
       const dx = P.x - n.x, dz = P.z - n.z, dy = 1.0 - n.y, d = Math.hypot(dx, dz);
       if (!n.mag && n.t > 0.35 && (d < magR || n.t > 7)) n.mag = true;
       if (n.mag && !P.resting) {
-        const acc = 40 + n.t * 10;
+        const acc = (40 + n.t * 10) * pullK;
         n.vx += (dx / (d || 1)) * acc * dt; n.vz += (dz / (d || 1)) * acc * dt; n.vy += dy * 20 * dt;
         n.vx *= Math.exp(-3 * dt); n.vz *= Math.exp(-3 * dt); n.vy *= Math.exp(-4 * dt);
-        if (TG.fr() < 0.6) TG.FX.emit(TG.FX.CELL.sparkle, n.x, n.y, n.z, { life: 0.28, size: 0.35, size1: 0, color: [2.4, 2.0, 0.7] });
+        if (TG.fr() < (petMag ? 0.9 : 0.6)) TG.FX.emit(TG.FX.CELL.sparkle, n.x, n.y, n.z, { life: petMag ? 0.4 : 0.28, size: 0.35, size1: 0, color: petMag ? [1.2, 2.4, 2.0] : [2.4, 2.0, 0.7] }); // 쎌 펫: 민트 빛 줄(그림만)
         if (d < 0.75) { G.onPick(n); F.notes.splice(i, 1); i--; continue; }
       } else {
         n.vy -= 18 * dt; n.vx *= Math.exp(-2.5 * dt); n.vz *= Math.exp(-2.5 * dt);
@@ -829,6 +830,7 @@
     }
   }
 
+  F.bossNext = function () { const b = F.boss; if (!b) return null; const ord = (b.order || BOSS_ORDER)[Math.min(2, b.phase)]; return ord[b.seq % ord.length]; }; // 11-30 쎌 펫 위험 알림용(읽기만 — 다음 행동 이름)
   function updateBoss(dt, t, P, G) {
     const b = F.boss; if (!b) return;
     b.px = b.x; b.pz = b.z; b.py = b.y;
