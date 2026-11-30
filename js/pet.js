@@ -9,7 +9,10 @@
    · 가지기: 결제·가격·스토어 없음(이번엔 안 만듦). 무료 체험 3판(하루 1판까지, 두 펫 같이 셈 — 판 시작 순간 바로 저장 → 새로고침해도 다시 안 생김) + 시험용 켜기 스위치 ?petown=ssel|kkoma|all(그 탭에서만, 저장 X).
    · 아이 화면 규칙(회의 v1 안전 권고): 구매 버튼·가격·「사자」 말·남은 시간 막대 없음. 펫은 판매원이 아님 — 사라고 권하는 말 없음. 쎌 말은 게임 안 반말, 꼬마 쎌도 게임 안이라 반말(말투_꼬마쎌.md 2번).
      꼬마 쎌은 녹음 목소리가 없어 글만(기존 코드와 같음 — 쎌 목소리 엔진 TG.SV 에 안 넣음). 쎌 새 줄도 녹음 없음(SV 는 녹음 있는 줄만 소리).
-   · 그림 = 기존 2D 표정(쎌 assets/img/assistant/ssel · 꼬마 쎌 assets/img/assistant/kkoma — 붐붐 세포런 것 그대로 복사) 판(빌보드) + 코드 도형(화살표·빨간 원). 크레딧 0. */
+   · 그림 = 기존 2D 표정(쎌 assets/img/assistant/ssel · 꼬마 쎌 assets/img/assistant/kkoma — 붐붐 세포런 것 그대로 복사) 판(빌보드) + 코드 도형(화살표·빨간 원). 크레딧 0.
+   · 11-30 밤 펫 3D(펫3D_20261130): 판 안 따라다니기는 3D 모델(assets/models/pet_ssel·pet_kkoma.glb → js/pack_hero_pet_*.js, 고른 펫 것만 받음)·툰+외곽선(resident.js 방식).
+     받는 중·실패·?pet3d=0 이면 지금 2D 판 그대로. 키(월드) 쎌 1.4·꼬마 쎌 1.2(12-01 그런트 검수 「콩알만 함」 → 1.0·0.85 에서 올림), 몸 가운데 높이 약 2.5(주인공 머리 높이쯤), 주인공에서 옆으로 2.2. 몸짓 = 둥실·기울기·바라보기·통통·폴짝 빙글·위험 쪽 돌아보기(그림만 — 규칙·기록 무관).
+     말풍선·화살표·빨간 원·표정(펫 화면 카드)은 2D 쪽 그대로. */
 (function () {
   'use strict';
   const TG = window.TG, T = THREE;
@@ -32,10 +35,10 @@
     dupGear: 2,                // 꼬마 쎌: 그 아티스트 80칸 다 채운 뒤 같은 카드 1장 → 1등급 톱니 2개(js/collect.js K.DUP_GEAR 와 같아야 함)
   };
   PET.INFO = {
-    ssel: { name: '쎌', role: '쓸어 담는 안내 비서', dir: 'assets/img/assistant/ssel/', col: '#5ff2c8', colHex: 0x5ff2c8, scale: 1.55,
+    ssel: { name: '쎌', role: '쓸어 담는 안내 비서', dir: 'assets/img/assistant/ssel/', col: '#5ff2c8', colHex: 0x5ff2c8, scale: 1.55, model: 'pet_ssel', h3d: 1.4,
       perks: ['음표 자석 +30%', '위험 1초 전 알려 줌', '남은 음표 화살표', '큰 소리 「같이!」 음표 6개'],
       hi: '같이 가자! 음표는 내가 쓸어 올게~' },
-    kkoma: { name: '꼬마 쎌', role: '신나는 응원단 동생', dir: 'assets/img/assistant/kkoma/', col: '#ff8fc4', colHex: 0xff8fc4, scale: 1.35,
+    kkoma: { name: '꼬마 쎌', role: '신나는 응원단 동생', dir: 'assets/img/assistant/kkoma/', col: '#ff8fc4', colHex: 0xff8fc4, scale: 1.35, model: 'pet_kkoma', h3d: 1.2,
       perks: ['콤보 10마다 게이지 +3', '「거의 다 찼어!」 알려 줌', '하트 1칸 「힘내!」 2초 빨리', '쓰러져도 톱니 70%', '80칸 다 모은 뒤 같은 카드 → 톱니 2개'],
       hi: '꼬마 쎌도 간다! 신나게 응원할게~' },
   };
@@ -127,9 +130,27 @@
     const k = id + ':' + face; if (texCache[k]) return texCache[k];
     const t = new T.TextureLoader().load(PET.INFO[id].dir + face + '.webp'); t.colorSpace = T.SRGBColorSpace; return (texCache[k] = t);
   }
+  // ── 3D 모델(11-30 밤 펫3D) — 고른 펫 것만 받음(M.ensure → js/pack_hero_pet_*.js). 받는 중·실패면 2D 판 ──
+  const SPIN = 0.6; // 폴짝 빙글 시간(초)
+  const D3 = PET.d3 = { on: qs.get('pet3d') !== '0', g: {} }; // g[id] = { st: 'load'|'ok'|'fail', root, model, err }
+  PET.load3d = function (id) {
+    const inf = PET.INFO[id]; if (!inf || !D3.on || !TG.M || !TG.M.ensure) return Promise.resolve(null);
+    const cur = D3.g[id]; if (cur) return cur.p;
+    const e = (D3.g[id] = { st: 'load', root: null, model: null, err: null });
+    e.p = TG.M.ensure(inf.model).then(() => TG.M.parse(inf.model)).then((gltf) => {
+      if (!TG.R || !TG.R.scene) throw new Error('장면 없음');
+      const root = new T.Group(), model = gltf.scene; root.visible = false; root.add(model); TG.R.scene.add(root);
+      model.scale.setScalar(inf.h3d); // GLB 는 키 1.0·원점 몸 가운데(펫3D_20261130/도구/build_pet.py)
+      const meshes = []; model.traverse((o) => { if (o.isMesh && !o.userData.isOutline) meshes.push(o); });
+      meshes.forEach((o) => { const map = o.material.map || null; if (map) { map.anisotropy = TG.R.maxAniso || 4; map.colorSpace = T.SRGBColorSpace; } o.material = TG.R.toon({ map, gain: 1.12, gamma: 0.95, sat: 1.1, rim: 0.5, spec: 0.12 }); o.castShadow = false; o.frustumCulled = false; TG.R.addOutline(o, 1.15).renderOrder = 1; });
+      e.root = root; e.model = model; e.st = 'ok'; return e;
+    }).catch((err) => { e.st = 'fail'; e.err = String(err && err.message || err); console.warn('펫 3D 못 받음 — 2D 판으로', e.err); return null; });
+    return e.p;
+  };
+  PET.ready3d = function (id) { const e = D3.g[id]; return !!(e && e.st === 'ok'); };
   const vis = PET.vis = {
     spr: null, arrow: null, bub: null, id: null, face: null, x: 0, y: 2.6, z: 0, inited: false, faceT: 0, hop: 0, bubT: 0, sayT: -9, warned: new Map(), bossWarn: -1, near: false, arrowOn: false, said: 0, arrowN: 0, warnN: 0, nearN: 0, clapN: 0, cheerN: 0, joinN: 0, lastSay: null, lastWarn: null,
-    reset() { this.warned.clear(); this.bossWarn = -1; this.near = false; this.arrowOn = false; this.said = 0; this.arrowN = this.warnN = this.nearN = this.clapN = this.cheerN = this.joinN = 0; this.lastSay = null; this.lastWarn = null; this.placed = false; this.hide(); },
+    reset() { this.spin = 0; this.look = null; this.yaw = null; this.px0 = null; this.warned.clear(); this.bossWarn = -1; this.near = false; this.arrowOn = false; this.said = 0; this.arrowN = this.warnN = this.nearN = this.clapN = this.cheerN = this.joinN = 0; this.lastSay = null; this.lastWarn = null; this.placed = false; this.hide(); },
     init() {
       if (this.inited || !TG.R || !TG.R.scene) return this.inited;
       const m = new T.SpriteMaterial({ map: tex('ssel', 'smile'), transparent: true, depthWrite: false, depthTest: false, toneMapped: false });
@@ -142,7 +163,7 @@
       document.body.appendChild(this.bub);
       this.inited = true; return true;
     },
-    hide() { if (this.spr) this.spr.visible = false; if (this.arrow) this.arrow.visible = false; if (this.bub) this.bub.classList.add('hide'); },
+    hide() { for (const k in D3.g) if (D3.g[k].root) D3.g[k].root.visible = false; if (this.spr) this.spr.visible = false; if (this.arrow) this.arrow.visible = false; if (this.bub) this.bub.classList.add('hide'); },
     setFace(face, sec) { const id = this.id; if (!id || !this.spr) return; if (PET.FACES.indexOf(face) < 0) face = 'smile'; if (this.face !== face) { this.face = face; this.spr.material.map = tex(id, face); this.spr.material.needsUpdate = true; } this.faceT = sec || 0; },
     say(text, face, sec, prio) { // 펫 머리 위 말풍선(글만 — 녹음 없음)
       if (!this.bub || !this.id) return false;
@@ -152,9 +173,9 @@
       if (face) this.setFace(face, (sec || 1.8) + 0.2);
       return true;
     },
-    clap() { if (!this.id) return; this.clapN++; this.hop = 0.5; this.setFace('cheer', 1.0); const p = TG.PL; TG.FX.text('짝짝!', this.x, this.y + 1.1, this.z, 'cheer'); for (let i = 0; i < 6; i++) TG.FX.emit(TG.FX.CELL.sparkle, this.x + TG.fra(-0.5, 0.5), this.y + TG.fra(0, 0.8), this.z + TG.fra(-0.5, 0.5), { vy: TG.fra(1, 2.5), life: 0.4, size: 0.4, size1: 0, color: [2.4, 1.3, 1.8] }); void p; },
-    cheerUp() { if (!this.id) return; this.cheerN++; this.hop = 0.6; this.say('힘내! 2초 동안 슝슝~', 'cheer', 2.0, true); const p = TG.PL; TG.FX.ring(p.x, p.z, { r0: 0.4, r1: 2.4, dur: 0.45, color: 0xff8fc4, width: 0.22, alpha: 0.9 }); },
-    join() { if (!this.id) return; this.joinN++; this.hop = 0.5; this.say('같이!', 'cheer', 1.4, true); const p = TG.PL; for (let i = 0; i < 10; i++) { const k = (i + 1) / 11; TG.FX.emit(TG.FX.CELL.note, this.x + (p.x - this.x) * k, this.y + 0.4 - k * 0.6, this.z + (p.z - this.z) * k, { vy: 1.2, life: 0.45, size: 0.5, size1: 0.2, color: [1.2, 2.4, 2.0], rot: 0 }); } },
+    clap() { if (!this.id) return; this.clapN++; this.hop = 0.5; this.spin = SPIN; this.setFace('cheer', 1.0); const p = TG.PL; TG.FX.text('짝짝!', this.x, this.y + 1.1, this.z, 'cheer'); for (let i = 0; i < 6; i++) TG.FX.emit(TG.FX.CELL.sparkle, this.x + TG.fra(-0.5, 0.5), this.y + TG.fra(0, 0.8), this.z + TG.fra(-0.5, 0.5), { vy: TG.fra(1, 2.5), life: 0.4, size: 0.4, size1: 0, color: [2.4, 1.3, 1.8] }); void p; },
+    cheerUp() { if (!this.id) return; this.cheerN++; this.hop = 0.6; this.spin = SPIN; this.say('힘내! 2초 동안 슝슝~', 'cheer', 2.0, true); const p = TG.PL; TG.FX.ring(p.x, p.z, { r0: 0.4, r1: 2.4, dur: 0.45, color: 0xff8fc4, width: 0.22, alpha: 0.9 }); },
+    join() { if (!this.id) return; this.joinN++; this.hop = 0.5; this.spin = SPIN; this.say('같이!', 'cheer', 1.4, true); const p = TG.PL; for (let i = 0; i < 10; i++) { const k = (i + 1) / 11; TG.FX.emit(TG.FX.CELL.note, this.x + (p.x - this.x) * k, this.y + 0.4 - k * 0.6, this.z + (p.z - this.z) * k, { vy: 1.2, life: 0.45, size: 0.5, size1: 0.2, color: [1.2, 2.4, 2.0], rot: 0 }); } },
     pos() { return { x: this.x, y: this.y, z: this.z }; },
   };
   const _v = new T.Vector3();
@@ -163,8 +184,8 @@
     const p = TG.PL, a = scr(p.x, 1, p.z), b = scr(tx, 1, tz); let dx = b[0] - a[0], dy = b[1] - a[1]; if (b[2]) { dx = -dx; dy = -dy; }
     return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? '왼쪽' : '오른쪽') : (dy < 0 ? '위쪽' : '아래쪽');
   }
-  function warn(word, kind) {
-    const p = TG.PL; vis.warnN++; vis.lastWarn = { word, kind, t: +(GG().time || 0).toFixed(2) };
+  function warn(word, kind, tx, tz) {
+    const p = TG.PL; vis.warnN++; if (tx != null) vis.look = { x: tx, z: tz, t: 0.9 }; vis.lastWarn = { word, kind, t: +(GG().time || 0).toFixed(2) };
     TG.FX.ring(p.x, p.z, { r0: 2.6, r1: 1.0, dur: 0.5, color: 0xff3b30, width: 0.26, alpha: 0.95 });
     TG.FX.ring(p.x, p.z, { r0: 2.6, r1: 1.0, dur: 0.5, color: 0xff3b30, width: 0.2, alpha: 0.8, delay: 0.5 });
     vis.say(word, 'surprise', 1.3, true);
@@ -176,7 +197,7 @@
     const b = F.boss;
     if (G.phase === 'boss' && b && b.state === 'fight' && !b.cute && !b.friend && !b.pat && b.stun <= 0 && F.bossNext) { // 보스 다음 행동 1초 전
       const K = (b.spdK || 1) * (b.slowK || 1);
-      if (b.patT <= PET.NUM.warn * K && b.patT > 0 && vis.bossWarn !== b.patN) { vis.bossWarn = b.patN; const ty = F.bossNext(); warn(RAIN[ty] ? '발밑 조심! 움직여!' : dirWord(b.x, b.z) + ' 조심!', 'boss:' + ty); }
+      if (b.patT <= PET.NUM.warn * K && b.patT > 0 && vis.bossWarn !== b.patN) { vis.bossWarn = b.patN; const ty = F.bossNext(); warn(RAIN[ty] ? '발밑 조심! 움직여!' : dirWord(b.x, b.z) + ' 조심!', 'boss:' + ty, b.x, b.z); }
     }
     for (const u of F.list) { // 큰 안개(뭉치) 돌진 1초 전
       if (u.kind !== 'clump' || u.state !== 'live') continue;
@@ -184,7 +205,7 @@
       if (u.dash || u.dashT > PET.NUM.warn * 1.5) { if (w) vis.warned.delete(u.id); continue; }
       if (w || u.dashT > PET.NUM.warn) continue;
       const p = TG.PL; if (Math.hypot(u.x - p.x, u.z - p.z) > 10.5) continue;
-      vis.warned.set(u.id, 1); warn(dirWord(u.x, u.z) + ' 조심!', 'clump');
+      vis.warned.set(u.id, 1); warn(dirWord(u.x, u.z) + ' 조심!', 'clump', u.x, u.z);
     }
   }
   function nearestFreeNote() {
@@ -200,17 +221,34 @@
     if (!vis.init()) return;
     if (vis.id !== pet.id) { vis.id = pet.id; vis.face = null; vis.setFace('smile'); vis.placed = false; }
     const p = TG.PL, inf = PET.INFO[pet.id], px = p.rx != null ? p.rx : p.x, pz = p.rz != null ? p.rz : p.z;
-    const tx = px - 1.35, tz = pz + 0.45, k = Math.min(1, (vdt || 0) * 4.5);
+    const on3 = PET.ready3d(pet.id), tx = px - (on3 ? 2.2 : 1.35), tz = pz + (on3 ? 0.15 : 0.45), k = Math.min(1, (vdt || 0) * 4.5); // 3D 는 몸이 있어 주인공 옆구리에 붙어 보임 → 조금 더 옆으로(12-01 폰 캡처 보고)
     if (!vis.placed) { vis.x = tx; vis.z = tz; vis.placed = true; } else { vis.x += (tx - vis.x) * k; vis.z += (tz - vis.z) * k; }
     const t = G.drawT || 0; vis.hop = Math.max(0, vis.hop - (vdt || 0));
     vis.y = 2.35 + Math.sin(t * 2.6) * 0.16 + Math.sin(Math.min(1, vis.hop / 0.5) * Math.PI) * 0.7 + (vis.near ? Math.abs(Math.sin(t * 9)) * 0.25 : 0);
-    vis.spr.position.set(vis.x, vis.y, vis.z); const s = inf.scale * (1 + Math.sin(t * 5.2) * 0.03); vis.spr.scale.set(s, s, 1); vis.spr.visible = true;
+    if (D3.on && !D3.g[pet.id]) PET.load3d(pet.id);
+    const g3 = PET.ready3d(pet.id) ? D3.g[pet.id] : null;
+    for (const k in D3.g) if (D3.g[k].root && (!g3 || k !== pet.id)) D3.g[k].root.visible = false;
+    let bubY = vis.y + inf.scale * 0.95;
+    if (g3) { // 3D: 몸 가운데 = 판 바닥 자리 - 0.1(약 2.25) · 둥실(vis.y) · 기울기 · 바라보기 · 통통 · 폴짝 빙글
+      vis.spr.visible = false;
+      const dt = vdt || 0, y3 = vis.y + 0.15, r = g3.root, h = inf.h3d;
+      const vx = vis.px0 ? (vis.x - vis.px0[0]) / Math.max(dt, 1e-3) : 0, vz = vis.px0 ? (vis.z - vis.px0[1]) / Math.max(dt, 1e-3) : 0; vis.px0 = [vis.x, vis.z];
+      const sp = Math.hypot(vx, vz), cam = TG.R.camera.position;
+      let ty = sp > 0.6 ? Math.atan2(vx, vz) : Math.atan2(cam.x - vis.x, cam.z - vis.z) * 0.75 + Math.atan2(px - vis.x, pz - vis.z) * 0.25; // 움직이면 가는 쪽, 쉬면 카메라 쪽(주인공 쪽 살짝)
+      if (vis.look) { vis.look.t -= dt; ty = Math.atan2(vis.look.x - vis.x, vis.look.z - vis.z); if (vis.look.t <= 0) vis.look = null; } // 위험 쪽 돌아보기
+      if (vis.yaw == null) vis.yaw = ty;
+      let dy = ty - vis.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; vis.yaw += dy * Math.min(1, dt * (vis.look ? 10 : 5));
+      let spinA = 0; if (vis.spin > 0) { vis.spin = Math.max(0, vis.spin - dt); const q = 1 - vis.spin / SPIN; spinA = (1 - (1 - q) * (1 - q)) * Math.PI * 2; }
+      r.position.set(vis.x, y3, vis.z); r.rotation.set(Math.min(0.18, sp * 0.03), vis.yaw + spinA, Math.sin(t * 2.6 + 1) * 0.08 + (vis.look ? Math.sin(t * 22) * 0.12 : 0), 'YXZ');
+      const sq = Math.sin(t * 5.2) * 0.05; r.scale.set(1 - sq * 0.6, 1 + sq, 1 - sq * 0.6); r.visible = true;
+      bubY = y3 + h * 0.62;
+    } else { vis.spr.position.set(vis.x, vis.y, vis.z); const s = inf.scale * (1 + Math.sin(t * 5.2) * 0.03); vis.spr.scale.set(s, s, 1); vis.spr.visible = true; }
     vis.faceT -= vdt || 0; if (vis.faceT <= 0 && vis.face !== 'smile' && !vis.near) vis.setFace('smile');
     if (!pet.greet && ((ph === 'floor' && (G.time || 0) >= 3.5) || ph === 'boss')) { /* 1층 이름 띠(약 3초)가 사라진 뒤 인사 */ pet.greet = 1; vis.say(pet.fx ? inf.hi : (pet.id === 'kkoma' ? '꼬마 쎌은 구경하며 응원할게~' : '여긴 실력으로! 나는 옆에서 응원할게~'), 'wink', 2.6, true); }
     // 말풍선 자리
     if (ph === 'loot' || ph === 'bossEnd' || ph === 'covered') vis.bubT = 0; // 줍기·끝 포즈 땐 말풍선 X(「다 모으기」 단추·쎌 안내와 안 겹치게)
     if (vis.bubT <= 0) vis.bub.classList.add('hide');
-    if (vis.bubT > 0) { vis.bubT -= vdt || 0; const [sx, sy] = scr(vis.x, vis.y + inf.scale * 0.95, vis.z); vis.bub.style.left = sx.toFixed(1) + 'px'; vis.bub.style.top = sy.toFixed(1) + 'px'; vis.bub.classList.remove('hide'); if (vis.bubT <= 0) vis.bub.classList.add('hide'); }
+    if (vis.bubT > 0) { vis.bubT -= vdt || 0; const [sx, sy] = scr(vis.x, bubY, vis.z); vis.bub.style.left = sx.toFixed(1) + 'px'; vis.bub.style.top = sy.toFixed(1) + 'px'; vis.bub.classList.remove('hide'); if (vis.bubT <= 0) vis.bub.classList.add('hide'); }
     const live = (ph === 'floor' || ph === 'boss') && !G.paused && !G.cardOpen && pet.fx && !pet.rp;
     // 쎌: 위험 알림 · 음표 화살표
     if (live && pet.id === 'ssel' && pet.alert) updateAlerts();
@@ -231,7 +269,7 @@
   PET.state = function () {
     const G = GG(), p = G.pet;
     return { pet: p ? Object.assign({}, p) : null, moveT: +(G.petMoveT || 0).toFixed(3), spdMul: PET.spdMul(), magK: PET.magK(), pullK: PET.pullK(), joins: G.petJoins | 0,
-      vis: { shown: !!(vis.spr && vis.spr.visible), face: vis.face, x: +vis.x.toFixed(2), y: +vis.y.toFixed(2), z: +vis.z.toFixed(2), bub: vis.bub && !vis.bub.classList.contains('hide') ? vis.bub.textContent : null, lastSay: vis.lastSay, said: vis.said,
+      vis: { shown: !!(vis.spr && vis.spr.visible) || !!(G.pet && PET.ready3d(G.pet.id) && D3.g[G.pet.id].root.visible), mode: G.pet && PET.ready3d(G.pet.id) && D3.g[G.pet.id].root.visible ? '3d' : (vis.spr && vis.spr.visible ? '2d' : null), d3: Object.fromEntries(Object.entries(D3.g).map(([k, e]) => [k, e.st])), d3on: D3.on, face: vis.face, x: +vis.x.toFixed(2), y: +vis.y.toFixed(2), z: +vis.z.toFixed(2), bub: vis.bub && !vis.bub.classList.contains('hide') ? vis.bub.textContent : null, lastSay: vis.lastSay, said: vis.said,
         arrow: !!(vis.arrow && vis.arrow.visible), arrowN: vis.arrowN, warnN: vis.warnN, lastWarn: vis.lastWarn, nearN: vis.nearN, clapN: vis.clapN, cheerN: vis.cheerN, joinN: vis.joinN }, data: PET.snap() };
   };
   PET.snap = function () { const d = PET.data; return { pick: d.pick, trial: Object.assign({}, d.trial), runs: Object.assign({}, d.runs), own: Object.assign({}, PET._own), can: { ssel: PET.can('ssel'), kkoma: PET.can('kkoma') }, today: today() }; };
