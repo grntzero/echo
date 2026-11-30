@@ -576,7 +576,12 @@ body.hasGear #result #rStamp { margin-bottom: calc(3px * var(--s)); }
 #charPick .atkSeg { width: 100%; }
 #colPick, #cardView { z-index: 22; }
 #cardView { z-index: 23; }
-#colPick .colPanel { width: min(96vw, calc(700px * var(--s))); max-height: 96vh; max-height: 96dvh; overflow-y: auto; padding: calc(14px * var(--s)) calc(14px * var(--s)) calc(8px * var(--s)); }
+#colPick .colPanel { width: min(96vw, calc(700px * var(--s))); max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); display: flex; flex-direction: column; overflow: visible; padding: calc(14px * var(--s)) calc(14px * var(--s)) calc(8px * var(--s)); box-sizing: border-box; }
+/* 11-29 대표(폰에서 카드 화면이 한 화면에 다 안 보임): 패널은 늘 화면 안(주소창 줄어든 높이 dvh 기준), 목록만 패널 안에서 스크롤, 제목·닫기는 늘 보임 */
+#colPick .colScroll, #cardView .cvScroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+#colPick .colScroll { padding: 2px 2px 4px; }
+#colPick .colScroll *, #cardView .cvScroll * { touch-action: pan-y; } /* index.html 의 * { touch-action: none } 을 목록 안에서만 풀어 손가락으로 위아래 밀기(칸·탭 위에서 밀어도 스크롤) */
+#colPick .ptitle, #colPick .btns { flex: none; }
 #colPick .ptitle { margin: calc(4px * var(--s)) auto calc(2px * var(--s)); font-size: calc(20px * var(--s)); }
 #colPick .ptitle small { font-size: calc(13px * var(--s)); margin-left: calc(6px * var(--s)); color: #ffd23f; }
 #colEq { display: flex; align-items: center; gap: calc(8px * var(--s)); flex-wrap: wrap; justify-content: center; margin-bottom: calc(4px * var(--s)); }
@@ -618,11 +623,12 @@ body.hasGear #result #rStamp { margin-bottom: calc(3px * var(--s)); }
 .colNote.flash { opacity: 1; color: #b8241b; }
 #colPick .btns { margin-top: calc(5px * var(--s)); }
 /* 카드 상세 */
-#cardView .cvPanel { display: flex; gap: calc(14px * var(--s)); align-items: stretch; width: min(94vw, calc(560px * var(--s))); max-height: 94vh; max-height: 94dvh; padding: calc(20px * var(--s)) calc(16px * var(--s)) calc(10px * var(--s)); }
+#cardView .cvPanel { display: flex; gap: calc(14px * var(--s)); align-items: stretch; width: min(94vw, calc(560px * var(--s))); max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); box-sizing: border-box; padding: calc(20px * var(--s)) calc(16px * var(--s)) calc(10px * var(--s)); }
 #cvArt { flex: none; display: flex; align-items: center; }
 #cvArt .kArt { width: calc(120px * var(--s)); height: calc(168px * var(--s)); filter: drop-shadow(0 4px 0 rgba(27,20,36,0.5)); }
 #cvArt .kArt.pop { animation: sselPop 0.55s cubic-bezier(.2,1.6,.4,1); }
-#cvBody { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: calc(5px * var(--s)); justify-content: center; }
+#cvBody { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(5px * var(--s)); justify-content: center; }
+#cardView .cvScroll { display: flex; flex-direction: column; gap: calc(5px * var(--s)); flex: 0 1 auto; } #cardView .btns { flex: none; }
 #cvName { font-size: calc(17px * var(--s)); line-height: 1.2; word-break: keep-all; }
 #cvInfo { display: flex; flex-wrap: wrap; gap: calc(4px * var(--s)) calc(8px * var(--s)); align-items: center; font-size: calc(12.5px * var(--s)); }
 #cvInfo .cvEff { display: inline-flex; align-items: center; gap: 3px; } #cvInfo .cvEff .kEff { width: calc(18px * var(--s)); height: calc(18px * var(--s)); } #cvInfo .cvEff b { color: #e5352b; }
@@ -821,3 +827,48 @@ body.relayOn #rMode { display: none !important; }
   #rankPick .rankPanel { padding-bottom: calc(80px * var(--s)); }
 }
 #rankPick .rankPanel:has(#rankLogin:not(.hide)) #rankList { max-height: clamp(calc(64px * var(--s)), calc(92dvh - 372px * var(--s)), calc(170px * var(--s))); } /* 로그인 칸이 보일 땐 목록을 줄여 닫기 단추까지 */
+
+/* ── 11-29 카드 화면 폰 맞춤(대표가 폰에서 봄 — 폰 가로 최우선) ──
+   낮은 화면(가로 폰, 높이 ≤ 500px): 패널 = 화면 높이 거의 다(주소창 줄어든 높이 dvh) · 누를 것은 손가락 크기(칸 34px 이상·단추 36~44px) · 글씨 11px 이상
+   80칸은 의상 한 줄을 두 줄(장소 2개씩)로 접어 칸을 키우고, 넘치는 만큼은 목록 안에서 스크롤 */
+@media (max-height: 500px) and (orientation: landscape), (max-width: 560px) {
+  #colPick .colPanel { width: min(98vw, 780px); min-width: 0; max-width: 98vw; padding: 15px 8px 6px; border-radius: 16px; } /* 위 15px = 놋쇠 띠(::before) 아래로 제목 */
+  #colPick .ptitle { font-size: 17px; margin: 2px auto 2px; } #colPick .ptitle small { font-size: 12px; }
+  #colEq { gap: 6px; margin-bottom: 4px; }
+  .eqSlot { min-height: 40px; padding: 2px 6px; border-radius: 10px; } .eqSlot .kArt { width: 24px; height: 34px; } .eqSlot .eqPlus { font-size: 20px; width: 24px; } .eqSlot small { font-size: 11px; }
+  .eqSum { font-size: 11.5px; padding: 3px 8px; } .eqP .kEff { width: 15px; height: 15px; }
+  #colTabs { gap: 4px; margin-bottom: 4px; }
+  .colTab { min-height: 34px; padding: 2px 8px; border-radius: 10px; gap: 4px; } .colTab i { width: 9px; height: 9px; } .colTab b { font-size: 12.5px; } .colTab small { font-size: 11px; }
+  #colSet { font-size: 11.5px; gap: 3px 6px; margin-bottom: 4px; } #colSet .setN b { font-size: 14px; } #colSet .setP { padding: 1px 7px; }
+  #colGrid { gap: 6px; }
+  .colRowL { display: grid; grid-template-columns: auto auto auto 1fr; gap: 4px 6px; align-items: center; justify-content: start; }
+  .colRowL > .colOut { grid-column: 1; grid-row: 1 / span 2; width: 40px; font-size: 11px; white-space: normal; word-break: keep-all; line-height: 1.15; }
+  .colRowL > .colGrp:nth-child(2), .colRowL > .colGrp:nth-child(4) { grid-column: 2; } .colRowL > .colGrp:nth-child(3), .colRowL > .colGrp:nth-child(5) { grid-column: 3; }
+  .colRowL > .colGrp:nth-child(2), .colRowL > .colGrp:nth-child(3) { grid-row: 1; } .colRowL > .colGrp:nth-child(4), .colRowL > .colGrp:nth-child(5) { grid-row: 2; }
+  .colRowL > .colCell.uni { grid-column: 4; grid-row: 1 / span 2; margin-left: 4px; }
+  .colGrp { gap: 3px; padding: 3px; border-radius: 8px; }
+  .colCell { width: 36px; height: 40px; border-radius: 7px; } .colCell .kEff { width: 13px; height: 13px; } .colCell .cs { width: 14px; height: 20px; } .colCell .cn { font-size: 10px; }
+  .colCell.uni { width: 38px; height: 44px; } .colCell.uni b { font-size: 17px; }
+  .colNote { font-size: 11px; margin-top: 6px; }
+  #colPick .btns { margin-top: 4px; } #colPick .btns .bub, #cardView .btns .bub { min-height: 42px; min-width: 96px; font-size: 16px; padding: 4px 16px; }
+  #cardView .cvPanel { width: min(96vw, 640px); min-width: 0; max-width: 96vw; gap: 10px; padding: 16px 10px 6px; border-radius: 16px; }
+  #cvArt .kArt { width: min(120px, calc((100dvh - 60px) * 0.714)); height: min(168px, calc(100dvh - 60px)); }
+  #cvName { font-size: 16px; } #cvInfo { font-size: 12.5px; } #cvInfo .cvG, #cvInfo .cvN { font-size: 11.5px; } #cvInfo .cvEff .kEff { width: 17px; height: 17px; }
+  #cvSlots { gap: 5px; } #cvSlots .cvL { font-size: 12px; }
+  .cvSlot { min-height: 36px; padding: 2px 12px; font-size: 13px; border-radius: 10px; }
+  #cvBtns { gap: 6px; } .cvBtn { min-height: 38px; padding: 3px 11px; font-size: 13px; border-radius: 11px; } .cvBtn .gIco { width: 18px; height: 18px; } .cvBtn small { font-size: 11px; }
+  #cvMsg { font-size: 12px; min-height: 14px; }
+}
+/* 세로 좁은 창(PC 창 375 등): 의상 이름은 줄 위로, 장소 2개씩 두 줄 · 칸 조금 작게 · 카드 상세는 그림 위·글 아래 */
+@media (max-width: 560px) {
+  .colRowL { grid-template-columns: auto auto 1fr; }
+  .colRowL > .colOut { grid-column: 1 / -1; grid-row: auto; width: auto; text-align: left; }
+  .colRowL > .colGrp:nth-child(2), .colRowL > .colGrp:nth-child(4) { grid-column: 1; } .colRowL > .colGrp:nth-child(3), .colRowL > .colGrp:nth-child(5) { grid-column: 2; }
+  .colRowL > .colGrp:nth-child(2), .colRowL > .colGrp:nth-child(3) { grid-row: 2; } .colRowL > .colGrp:nth-child(4), .colRowL > .colGrp:nth-child(5) { grid-row: 3; }
+  .colRowL > .colCell.uni { grid-column: 3; grid-row: 2 / span 2; }
+  .colCell { width: calc((98vw - 110px) / 10.6); max-width: 36px; height: 40px; }
+  .colRowL > .colCell.uni { width: 32px; margin-left: 0; }
+  #cardView .cvPanel { flex-direction: column; align-items: center; }
+  #cvArt .kArt { width: 96px; height: 134px; }
+  #cvBody { width: 100%; }
+}

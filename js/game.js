@@ -1592,6 +1592,7 @@
       if (pick) { const top = gb && gb.style.visibility !== 'hidden' ? Math.round(gb.getBoundingClientRect().bottom + 6) : null; const v = top ? top + 'px' : ''; if (pick.style.top !== v) pick.style.top = v; }
     }
     if (!pick || !pick.offsetParent || !PL.root.visible || G.heroWait) return;
+    if (TG.PLAZA_RES && TG.RES && TG.RES.plazaLock && TG.RES.plazaLock()) return; // 11-29 광장 주민이 선 뒤엔 맞춤 고정(쎌 말풍선 줄이 바뀌어도 카메라·주인공 그대로 → 주민이 글·단추와 안 겹침) · 11-30 TG.PLAZA_RES=false 면 예전 동작
     const hb = heroBox(); if (!hb) return;
     const c = TG.R.camera, cvr = TG.R.renderer.domElement.getBoundingClientRect(), H = cvr.height || innerHeight, rx = PL.root.position.x, rz = PL.root.position.z;
     c.updateMatrixWorld();
@@ -1602,7 +1603,7 @@
     // 쎌 말풍선(오른쪽 아래) 과 겹치면 옆으로: 위 네 모서리 오른쪽 끝이 말풍선 왼쪽 6px 안으로 들어오면 그만큼 목표점을 오른쪽으로(= 주인공이 왼쪽으로). 최대 1.6·f, 머리쪽만 봄
     const bub = document.querySelector('#sselTitle .gtxt');
     if (bub && bub.offsetParent) {
-      const br = bub.getBoundingClientRect();
+      const br = (TG.PLAZA_RES && TG.RES && TG.RES.plazaBub && TG.RES.plazaBub()) || bub.getBoundingClientRect(); // 11-29 광장 주민이 서 있으면 말풍선 「3줄 자리」 기준(줄 수 바뀔 때마다 주인공이 왔다 갔다 하지 않게 — js/resident.js)
       let right = -1e9, hLo = -1e9; // 머리쪽(키 62% 위)만 — 몸·발은 말풍선 뒤여도 됨
       for (const x of [hb.x0, hb.x1]) for (const z of [hb.z0, hb.z1]) for (const y of [hb.top * 0.62, hb.top]) { _fv.set(rx + x, y, rz + z).project(c); right = Math.max(right, cvr.left + (_fv.x + 1) / 2 * cvr.width); hLo = Math.max(hLo, cvr.top + (1 - _fv.y) / 2 * cvr.height); }
       _fv.set(rx, 0, rz).project(c); const fx0 = _fv.x; _fv.set(rx + 1, 0, rz).project(c); const ppu = Math.abs(_fv.x - fx0) / 2 * cvr.width || 1;
