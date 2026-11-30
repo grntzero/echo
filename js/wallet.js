@@ -48,13 +48,14 @@
   W.gradeFor = function (to) { to |= 0; for (let g = 1; g <= W.GRADE_MAX; g++) if (to >= W.GRADES[g].from && to <= W.GRADES[g].to) return g; return to >= 93 ? 6 : 1; };
   // 레벨 곡선(회의 2-4 표 [추정]) — 표에 있는 레벨은 그대로, 사이는 같은 등급 구간 안에서 직선으로 이어 반올림. 92 는 표에 없어 90 의 기울기로 이음(49)
   W.NEED_ANCH = { 2: 6, 5: 9, 10: 13, 20: 22, 21: 20, 30: 26, 40: 32, 41: 24, 50: 30, 60: 36, 61: 26, 70: 33, 80: 40, 81: 31, 90: 46, 92: 49, 93: 36, 96: 50, 99: 63 };
+  W.NEED_MUL = 6;                   // 11-30 대표: 레벨 곡선 6배(펫 회의 v2 — 하루 8판 23일→약 173일에 99)
   W.NEED = [null, null];
   { const ks = Object.keys(W.NEED_ANCH).map(Number).sort((a, b) => a - b);
     for (let to = 2; to <= W.LV_MAX; to++) {
       let n;
       if (W.NEED_ANCH[to] != null) n = W.NEED_ANCH[to];
       else { let lo = null, hi = null; for (const k of ks) { if (k < to) lo = k; if (k > to && hi == null) hi = k; } n = Math.round(W.NEED_ANCH[lo] + (W.NEED_ANCH[hi] - W.NEED_ANCH[lo]) * (to - lo) / (hi - lo)); }
-      W.NEED[to] = { g: W.gradeFor(to), n };
+      W.NEED[to] = { g: W.gradeFor(to), n: n * W.NEED_MUL };
     } }
   W.needFor = function (to) { to |= 0; return to >= 2 && to <= W.LV_MAX ? W.NEED[to] : null; };   // { g, n } — 레벨 to 로 올리는 데 드는 톱니
   W.needTotal = function () { const t = [0, 0, 0, 0, 0, 0, 0]; for (let to = 2; to <= W.LV_MAX; to++) t[W.NEED[to].g] += W.NEED[to].n; return t.slice(1); }; // 99까지 등급별 합계(기록표용)
