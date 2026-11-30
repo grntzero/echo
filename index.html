@@ -19,7 +19,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/logo/icon32.png"><link rel="apple-touch-icon" href="assets/img/logo/icon180.png">
-<link rel="stylesheet" href="css/game.css">
+<script>document.write('<link rel="stylesheet" href="css/game.css?v='+((Date.parse(document.lastModified)||Date.now()).toString(36))+'">');</script><noscript><link rel="stylesheet" href="css/game.css"></noscript><!-- 11-30 캐시 꼬리표(아래 코드 파일과 같은 버전) -->
 <!-- 폰 브라우저 확대 막기: 두 번 누름·두 손가락 벌리기 (iOS 사파리는 viewport 설정만으로는 안 막힘) -->
 <style>*, *::before, *::after { touch-action: none; -webkit-tap-highlight-color: transparent; }</style>
 <script>
@@ -145,6 +145,22 @@
       <div class="hrow autoOnly"><b>자동</b> 가까운 안개에 소리 방울이 저절로</div>
       <div class="hrow autoOnly"><b>비키며 음표 줍기</b>에 집중!</div>
       <div class="hrow"><b>「큰 소리」</b> 다 차면 꾹! <span class="pcOnly">(E)</span></div>
+    </div>
+    <!-- 11-30 광장 새 설계(js/plaza.js — 켜졌을 때만 보임): ☰ 메뉴(주인공·함께·던전·지갑·카드·소리 방울·전체화면 — 지금 단추를 그대로 옮겨 씀) · 「친구를 눌러 봐!」 · 확대 칸(자기소개·시작·함께·던전·뒤로) -->
+    <button id="pzMenuBtn" class="hide" type="button" aria-label="메뉴" aria-expanded="false"><i></i><i></i><i></i></button>
+    <div id="pzMenu" class="hide" role="dialog" aria-label="메뉴">
+      <button id="pzFs" class="atkB" type="button" data-gz-fsrow>⛶ 전체화면</button>
+      <button id="pzMenuClose" class="bub sky" type="button"><span class="ol">닫기</span></button>
+    </div>
+    <div id="pzHint" class="hide ol">친구를 눌러 봐!</div>
+    <div id="pzPanel" class="hide">
+      <div class="pzName ol"></div>
+      <div class="pzBub"><span></span></div>
+      <div class="pzChips"></div>
+      <div class="pzSoon hide ol">곧 같이 놀 수 있어요!</div>
+      <button id="pzGo" class="bub yel" type="button"><span class="ol">이 캐릭터로 시작</span></button>
+      <div class="pzAssist atkSeg" role="group" aria-label="함께 가는 친구"></div>
+      <div class="pzRow2"><button id="pzDun" class="pzDun" type="button"></button><button id="pzBack" class="bub sky" type="button"><span class="ol">← 다른 친구</span></button></div>
     </div>
   </div>
 
@@ -304,36 +320,9 @@
 <script src="lib/three.bundle.js"></script>
 <script src="js/pack_models.js"></script>
 <script src="js/pack_audio.js"></script>
-<script src="js/gzview.js"></script>
-<script src="js/net_config.js"></script><!-- 11-27 서버 주소(비어 있으면 1단계 그대로) -->
-<script src="js/util.js"></script>
-<script src="js/heroes.js"></script>
-<script src="js/dungeons.js"></script>
-<script src="js/dungeons_res.js"></script><!-- 11-28 주민 던전 3개 -->
-<script src="js/wallet.js"></script>
-<script src="js/collect.js"></script>
-<script src="js/render.js"></script>
-<script src="js/looks.js"></script>
-<script src="js/looks_res.js"></script><!-- 11-28 주민 던전 안개·보스 모양 -->
-<script src="js/audio.js"></script>
-<script src="js/assets.js"></script>
-<script src="js/haptics.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/flowers.js"></script>
-<script src="js/arena.js"></script>
-<script src="js/maps.js"></script>
-<script src="js/maps_res.js"></script><!-- 11-28 주민 던전 맵 -->
-<script src="js/player.js"></script>
-<script src="js/assist.js"></script>
-<script src="js/resident.js"></script><!-- 11-28 주민 던전 주인 3D -->
-<script src="js/fogs.js"></script>
-<script src="js/wave.js"></script>
-<script src="js/cards.js"></script>
-<script src="js/unique.js"></script>
-<script src="js/hud.js"></script>
-<script src="js/net.js"></script><!-- 11-27 카드 2단계 서버 모드 이음(서버 주소 없으면 아무것도 안 함) -->
-<script src="js/relay.js"></script><!-- 11-28 끝까지 모드 3던전 이어 달리기(서버 주소 없으면 아무것도 안 함) -->
-<script src="js/game.js"></script>
+<!-- 11-30 캐시: 코드 파일(js·css) 주소에 ?v=버전 — 버전 = 이 index.html 이 바뀐 시각(document.lastModified, 발행할 때마다 저절로 바뀜). 새 index.html 은 새 코드만, 옛 index.html(캐시)은 옛 코드만 받음 → 섞이지 않음.
+     큰 묶음(three·pack_models·pack_audio·pack_hero_*)은 꼬리표 없이 그대로(잘 안 바뀜, 다시 받으면 무거움). 순서·동기 실행은 예전 <script> 줄과 같음 -->
+<script>(function(){var v=(Date.parse(document.lastModified)||Date.now()).toString(36);window.GZ_VER=v;var L=['js/gzview.js','js/net_config.js','js/util.js','js/heroes.js','js/dungeons.js','js/dungeons_res.js','js/wallet.js','js/collect.js','js/render.js','js/looks.js','js/looks_res.js','js/audio.js','js/assets.js','js/haptics.js','js/fx.js','js/flowers.js','js/arena.js','js/maps.js','js/maps_res.js','js/player.js','js/assist.js','js/resident.js','js/fogs.js','js/wave.js','js/cards.js','js/unique.js','js/hud.js','js/net.js','js/relay.js','js/plaza.js','js/game.js'];for(var i=0;i<L.length;i++)document.write('<script src="'+L[i]+'?v='+v+'"><\/script>');})();</script>
 <div id="gzBeta" style="position:fixed;top:max(10px,env(safe-area-inset-top));z-index:99999;right:max(64px,calc(env(safe-area-inset-right) + 64px));max-width:min(44vw,420px);width:max-content;box-sizing:border-box;word-break:keep-all;background:rgba(13,10,6,.72);color:#fff;border-radius:12px;padding:4px 12px 5px;font:500 11.5px/1.45 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;text-align:center;pointer-events:none;transition:opacity .3s;opacity:0;visibility:hidden"><div>🧪 <b>시험용(베타)</b> · 등급분류 전 시험 버전</div><button id="gzBetaMore" type="button" aria-expanded="false" style="pointer-events:auto;cursor:pointer;margin-top:1px;padding:0 9px;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font:500 11.5px/1.45 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;font-size:10.5px;line-height:1.6">ⓘ 자세히</button><div id="gzBetaBox" style="display:none;position:absolute;right:0;top:calc(100% + 6px);width:max-content;max-width:min(80vw,440px);box-sizing:border-box;text-align:left;pointer-events:auto;background:rgba(13,10,6,.92);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:8px 12px 9px;font:500 11.5px/1.45 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;"><div>🧪 <b>시험용(베타 테스트)</b> — 등급분류 전 시험 버전입니다</div><div style="opacity:.9;margin-top:3px">설치·로그인 없이 브라우저에서 바로 · 기록은 이 기기에만 저장 · 시험 참가 최대 20,000명</div><div style="opacity:.9;margin-top:3px">⚠ 시험 기간(최대 60일)의 점수·기록·카드는 정식 오픈 때 모두 초기화됩니다 · 오류 제보 grnt@grntzero.com</div><button id="gzBetaClose" type="button" style="pointer-events:auto;cursor:pointer;display:block;margin:7px auto 0;padding:1px 14px;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font:500 11.5px/1.45 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;">닫기</button></div></div>
 <script>/*시험용 표시 11-16*/(function(){var e=document.getElementById("gzBeta"),m=document.getElementById("gzBetaMore"),x=document.getElementById("gzBetaBox"),c=document.getElementById("gzBetaClose");function ph(){try{return window.__tg&&__tg.state&&__tg.state().phase}catch(_){return null}}function tog(on){x.style.display=on?"block":"none";m.setAttribute("aria-expanded",on?"true":"false")}m.addEventListener("click",function(ev){ev.stopPropagation();tog(x.style.display==="none")});c.addEventListener("click",function(ev){ev.stopPropagation();tog(false)});setInterval(function(){var p=ph();var on=(p==="title");e.style.opacity=on?"1":"0";e.style.visibility=on?"visible":"hidden";if(!on)tog(false)},400)})();</script>
 </body>

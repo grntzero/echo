@@ -409,13 +409,14 @@
     const tick = () => {
       if (H.title && !H.title.classList.contains('hide')) {
         const auto = document.body.classList.contains('atkAuto'), touch = document.body.classList.contains('touch');
-        const lines = [
+        let lines = [
           hubBack ? ['cheer', '어서 와! 여기는 톱니골 광장이야!'] : ['front', '안녕! 난 쎌이야. 내가 안내할게!'],
           hubTut ? ['ok', '다음은 「' + hubNext + '」! 「던전」을 누르면 바꿀 수 있어~'] : ['wink', '여긴 톱니골 광장! 첫 던전 「방송 파이프 굴」에서 연습하자!'],
           ['smile', touch ? '왼쪽 엄지로 슝슝 움직여 봐!' : 'WASD로 슝슝 움직여 봐!'],
           auto ? ['ok', '소리 방울은 저절로! 넌 음표만 주워~'] : ['wink', touch ? '「소리」 꾹! 끌면 그쪽으로 나가지!' : '마우스 꾹! 가리키는 쪽으로 나가지!'],
           ['cheer', '준비됐지? 「시작」 눌러 봐!'],
         ];
+        try { if (TG.PZ2 && TG.PZ2.active() && TG.PZ2.sselLines) lines = TG.PZ2.sselLines({ back: hubBack, tut: hubTut, next: hubNext }); } catch (e) { /* 지금 줄 그대로 */ } // 11-30 광장 새 설계(js/plaza.js): 짧은 안내 줄
         if (titleI === 0 && TG.K && TG.K.giftNew) { lines[0] = ['cheer', TG.K.betaMsg()]; TG.K.giftNew = null; } // 11-27 베타 카드 15장 받은 첫 광장: 첫 줄 한 번만
         const [f, s] = lines[titleI % lines.length];
         txt.textContent = s; H.sselFace(box, f, true);

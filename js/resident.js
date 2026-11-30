@@ -60,7 +60,7 @@
       gltf.animations.forEach((c) => { c.tracks.forEach((tr) => { if (/Hips\.position$/.test(tr.name)) { const v = tr.values, x0 = v[0], z0 = v[2]; for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } } }); clips[c.name] = c; });
       const act = {}; ['idle', 'cheer', 'victory', 'joy'].forEach((n) => { if (clips[n]) act[n] = mixer.clipAction(clips[n]); });
       const ring = new T.Mesh(new T.RingGeometry(0.75, 0.95, 36), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; root.add(ring);
-      const v = { id, root, model, mixer, act, ring, head, head0, hs: HEADS[id] || 1, pose, pw: 0 }; RS.ready[id] = v; return v;
+      const v = { id, root, model, mixer, act, ring, head, head0, hs: HEADS[id] || 1, pose, pw: 0, clips }; RS.ready[id] = v; return v; // 11-30 clips: 광장 새 설계(js/plaza.js)가 걷기(run) 동작을 씀
     }).catch(() => null);
     return cache[id];
   }
@@ -77,7 +77,7 @@
   }
   function applyPose(v, dt, tt) {
     const po = v.pose, PS = POSE[v.id]; if (!po || !PS) return;
-    v.pw = Math.min(1, v.pw + dt / 0.35); const w = v.pw * v.pw * (3 - 2 * v.pw); // 0.35초에 부드럽게 포즈로
+    v.pw = Math.max(0, Math.min(1, v.pw + dt / 0.35)); /* 11-30 dt<0 = 포즈 풀기(js/plaza.js 걸을 때) — 0 아래로 안 내려감 */ const w = v.pw * v.pw * (3 - 2 * v.pw); // 0.35초에 부드럽게 포즈로
     v.root.updateMatrixWorld(true);
     const wb = Math.sin((tt == null ? RS.t : tt) * 6.5) * PS.wob, f = PS.fore; // 박자 맞춰 살짝(마이크 들썩·엄지 콕·다이얼 내밀기)
     aim(v, po.arm, po.fore, PS.up, w); aim(v, po.fore, po.hand, [f[0], f[1] + wb, f[2] - wb * 0.5], w);
@@ -98,6 +98,9 @@
     const up = new T.Vector3(); if (v.pose.prop) { const q = new T.Quaternion(), qr = new T.Quaternion(); v.pose.prop.getWorldQuaternion(q); v.root.getWorldQuaternion(qr); const ax = POSE[v.id].ax; up.set(ax[0], ax[1], ax[2]).applyQuaternion(q).applyQuaternion(qr.invert()); }
     return { id: v.id, w: v.pw, hand: at(v.pose.hand), elbow: at(v.pose.fore), shoulder: at(v.pose.arm), head: v.head ? at(v.head) : null, propDir: [+up.x.toFixed(3), +up.y.toFixed(3), +up.z.toFixed(3)], prop: !!v.pose.prop };
   };
+  // 11-30 광장 새 설계(js/plaza.js): 주민 모델 받기·포즈판을 밖에서 씀(같은 모델·캐시 — 던전 입구·끝 주인과 공유)
+  RS.load = function (id) { return HEIGHT[id] && scene ? load(id) : Promise.resolve(null); };
+  RS.applyPose = applyPose; RS.HEIGHT = HEIGHT;
   RS.preload = function (id) { if (id && HEIGHT[id] && scene) load(id); };
   function play(v, name) { for (const k in v.act) v.act[k].stop(); const a = v.act[name] || v.act.cheer || v.act.idle; if (!a) return; a.reset(); a.setLoop(T.LoopRepeat, Infinity); a.play(); }
   // mode: 'welcome'(입구 — 맨홀 옆에서 손 흔들고 4.5초 뒤 폴짝 사라짐) | 'cheer'(끝 확대 — 주인공 옆에서 같이 환호, 끝날 때까지)

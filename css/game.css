@@ -872,3 +872,75 @@ body.relayOn #rMode { display: none !important; }
   #cvArt .kArt { width: 96px; height: 134px; }
   #cvBody { width: 100%; }
 }
+
+/* ── 11-30 광장 새 설계(js/plaza.js, body.pz2 일 때만 — 꺼지면 위 규칙 그대로) ──
+   둘러보기(펴짐): 왼쪽 위 작은 로고 · 오른쪽 위 ☰ · 아래 가운데 「친구를 눌러 봐!」 · 오른쪽 아래 「시작」 · 왼쪽 아래 쎌 + 1~2줄 말풍선. 안내 줄(#howto)·광장 줄(#hubTag) 숨김
+   확대(접힘, body.pzZoom): 로고·☰·안내·시작·쎌은 위·아래로 접혀 사라짐 → 캐릭터는 왼쪽 40%, 오른쪽에 확대 칸(#pzPanel). 기준 폰 가로 844×390 */
+body.pz2 #title { background: linear-gradient(90deg, rgba(27,20,40,0.22), rgba(27,20,40,0) 34%); padding: max(env(safe-area-inset-top, 0px), calc(var(--vh, 100dvh) * 0.025)) 0 0 max(env(safe-area-inset-left, 0px), 2.6vw); pointer-events: none; }
+body.pz2 #title > * { pointer-events: auto; }
+body.pz2 #title .logo { pointer-events: none; transition: transform 0.25s ease, opacity 0.25s ease; }
+body.pz2 .logoImg { width: calc(252px * var(--s)); max-width: 30vw; }
+body.pz2 #hubTag, body.pz2 #howto { display: none !important; }
+body.pz2.pz2 #gzFsBtn { display: none !important; } /* 전체화면은 ☰ 안으로 */
+body.pz2 #startBtn { left: auto; right: max(env(safe-area-inset-right, 0px), 3vw); bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.05)); transform: none; padding: calc(8px * var(--s)) calc(40px * var(--s)); font-size: calc(27px * var(--s)); transition: transform 0.25s ease, opacity 0.25s ease; }
+body.pz2 #startBtn:active { transform: translateY(3px); }
+body.pz2 #sselTitle { right: auto; left: max(env(safe-area-inset-left, 0px), 2vw); bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.02)); flex-direction: row; align-items: flex-end; transition: transform 0.25s ease, opacity 0.25s ease; pointer-events: none; }
+body.pz2 #sselTitle .sselImg { height: min(calc(70px * var(--s)), 18vh); }
+body.pz2 #sselTitle .gtxt { order: 1; max-width: min(calc(300px * var(--s)), 36vw); margin-bottom: calc(26px * var(--s)); margin-left: calc(4px * var(--s)); }
+body.pz2 #sselTitle .gtxt span { font-size: calc(14px * var(--s)); }
+body.pz2 #sselTitle .gtxt::after { right: auto; left: calc(-9px * var(--s)); bottom: calc(10px * var(--s)); transform: rotate(135deg); }
+#pzHint { position: absolute; left: 50%; bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.03)); transform: translateX(-50%); font-size: calc(17px * var(--s)); background: rgba(27,20,36,0.55); border-radius: 99px; padding: calc(4px * var(--s)) calc(16px * var(--s)); white-space: nowrap; pointer-events: none; animation: pzHint 1.6s ease-in-out infinite; transition: opacity 0.25s ease; }
+@keyframes pzHint { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-4px); } }
+#pzMenuBtn { position: absolute; top: max(8px, env(safe-area-inset-top, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); width: 44px; height: 44px; padding: 0; border: 2.5px solid #fff; border-radius: 13px; background: rgba(98,68,190,.92); box-shadow: 0 3px 8px rgba(30,20,60,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; transition: transform 0.25s ease, opacity 0.25s ease; z-index: 3; }
+#pzMenuBtn i { display: block; width: 20px; height: 3px; border-radius: 2px; background: #fff; }
+#pzMenuBtn:active { transform: scale(0.92); }
+#pzMenu { position: absolute; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 50px); right: max(8px, env(safe-area-inset-right, 0px)); max-height: calc(var(--vh, 100dvh) - max(8px, env(safe-area-inset-top, 0px)) - 58px); overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; align-items: stretch; gap: calc(6px * var(--s)); background: rgba(27,20,36,0.9); border: 2.5px solid #fff; border-radius: calc(16px * var(--s)); padding: calc(8px * var(--s)) calc(10px * var(--s)); z-index: 4; max-width: 94vw; }
+#pzMenu #charPick { position: static; top: auto; right: auto; background: none; padding: 0; box-shadow: none; border: 0; }
+#pzMenu #atkPick { position: static; left: auto; bottom: auto; background: none; padding: 0; }
+#pzMenu #atkPick .atkL { font-size: calc(13.5px * var(--s)); min-width: calc(40px * var(--s)); }
+#pzMenu #atkPick .atkB { font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(8.5px * var(--s)); }
+#pzFs { color: #fff; background: rgba(98,68,190,.92); font-size: calc(15px * var(--s)); padding: calc(4px * var(--s)) calc(10px * var(--s)); align-self: flex-start; }
+#pzMenuClose { align-self: center; font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(22px * var(--s)); }
+/* 확대: 접기 */
+body.pzZoom #title .logo { transform: translateY(-140%); opacity: 0; }
+body.pzZoom #pzMenuBtn { transform: translateY(-160%); opacity: 0; pointer-events: none; }
+body.pzZoom #startBtn { transform: translateY(160%); opacity: 0; pointer-events: none; }
+body.pzZoom #sselTitle { transform: translateY(140%); opacity: 0; }
+body.pzZoom #pzHint { opacity: 0; }
+body.pzZoom #title { background: linear-gradient(270deg, rgba(27,20,40,0.42), rgba(27,20,40,0) 60%); }
+/* 확대 칸: 화면 오른쪽(왼쪽 40% 는 캐릭터) */
+#pzPanel { position: absolute; right: max(env(safe-area-inset-right, 0px), 2.5vw); top: calc(max(env(safe-area-inset-top, 0px), 8px) + 46px * var(--s)); bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.03)); width: min(54vw, calc(440px * var(--s))); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: calc(7px * var(--s)); animation: pzIn 0.3s cubic-bezier(.2,1.3,.4,1); --pc: #e5352b; }
+@keyframes pzIn { 0% { transform: translateX(30%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+#pzPanel .pzName { font-size: calc(34px * var(--s)); line-height: 1; color: var(--pc); letter-spacing: 1px; }
+#pzPanel .pzBub { position: relative; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: calc(16px * var(--s)); box-shadow: 0 3px 0 var(--ink); padding: calc(7px * var(--s)) calc(12px * var(--s)); font-size: calc(16px * var(--s)); line-height: 1.32; min-height: calc(3.9em + 14px * var(--s)); width: 100%; word-break: keep-all; }
+#pzPanel .pzBub::before { content: ""; position: absolute; left: calc(-10px * var(--s)); top: calc(18px * var(--s)); width: calc(13px * var(--s)); height: calc(13px * var(--s)); background: #fff; border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
+#pzPanel .pzChips { display: flex; gap: calc(6px * var(--s)); flex-wrap: wrap; }
+#pzPanel .pzChips:empty { display: none; }
+#pzPanel .pzChip { display: inline-flex; align-items: baseline; gap: calc(5px * var(--s)); background: rgba(27,20,36,0.7); border: 2px solid var(--pc); border-radius: 99px; padding: calc(2px * var(--s)) calc(10px * var(--s)); }
+#pzPanel .pzChip small { font-size: calc(11.5px * var(--s)); color: #ffd23f; }
+#pzPanel .pzChip b { font-size: calc(14.5px * var(--s)); color: #fff; }
+#pzPanel .pzSoon { font-size: calc(19px * var(--s)); color: #ffd23f; }
+#pzGo { font-size: calc(24px * var(--s)); padding: calc(7px * var(--s)) calc(28px * var(--s)); min-height: 44px; }
+#pzGo > span { display: inline-block; animation: breathe 1.3s ease-in-out infinite; }
+body.heroWait #pzGo { opacity: 0.55; pointer-events: none; }
+#pzPanel .pzAssist { background: rgba(27,20,36,0.62); border-radius: calc(14px * var(--s)); padding: calc(3px * var(--s)) calc(8px * var(--s)); }
+#pzPanel .pzAssist .atkL { font-size: calc(13.5px * var(--s)); color: #fff; margin-right: calc(2px * var(--s)); }
+#pzPanel .pzAssist .atkB { color: #fff; background: #6b5d80; font-size: calc(14.5px * var(--s)); padding: calc(3px * var(--s)) calc(10px * var(--s)); min-height: 44px; }
+#pzPanel .pzAssist .atkB.on { background: linear-gradient(#ff8a6a, #e5352b 60%, #b8241b); }
+#pzPanel .pzAssist .atkB.sseni.on { background: linear-gradient(#cdb0ff, #a46bff 60%, #7a46d6); }
+#pzPanel .pzAssist .atkB.berri.on { background: linear-gradient(#ffb3d6, #ff7fb6 60%, #d9558f); color: #2a1424; }
+#pzDun { --dc: #e5352b; font: inherit; font-size: calc(15px * var(--s)); color: #fff; background: rgba(27,20,36,0.72); border: 3px solid var(--dc); border-radius: calc(14px * var(--s)); padding: calc(4px * var(--s)) calc(12px * var(--s)); min-height: 44px; box-shadow: 0 3px 0 var(--ink); text-shadow: 0 2px 0 var(--ink); }
+body.pzRes #pzDun { font-size: calc(19px * var(--s)); padding: calc(6px * var(--s)) calc(18px * var(--s)); background: linear-gradient(#ffe778, var(--yel) 55%, #f0b400); color: var(--ink); text-shadow: none; border-color: var(--ink); }
+#pzBack { font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(16px * var(--s)); min-height: 44px; }
+#pzPanel .pzRow2 { display: flex; flex-wrap: wrap; gap: calc(8px * var(--s)); align-items: center; }
+/* 낮은 화면(폰 가로 390 등): 칸 사이 좁게 */
+@media (max-height: 420px) {
+  #pzPanel { gap: calc(5px * var(--s)); }
+  #pzPanel .pzName { font-size: calc(29px * var(--s)); }
+  #pzPanel .pzBub { font-size: calc(14.5px * var(--s)); padding: calc(5px * var(--s)) calc(10px * var(--s)); }
+}
+/* 세로·좁은 화면(PC 좁은 창 — 폰 세로는 「가로로 돌려 주세요」): 캐릭터 위, 확대 칸 아래 */
+@media (max-aspect-ratio: 5/4) {
+  #pzPanel { left: 4vw; right: 4vw; width: auto; top: auto; bottom: max(env(safe-area-inset-bottom, 0px), 2vh); align-items: center; }
+  #pzPanel .pzBub::before { display: none; }
+}

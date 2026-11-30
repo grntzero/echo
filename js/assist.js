@@ -196,6 +196,7 @@
   const tmpV = new T.Vector3();
   AS.draw = function (dt, t, al) {
     if (!AS.on || !vis) return;
+    vis.root.visible = !AS.hidden; if (AS.hidden) return; // 11-30 광장 새 설계(js/plaza.js): 광장에선 「함께」 사본을 숨김(같은 캐릭터 두 명 X — 광장 8명 한 벌만)
     const x = TG.lerp(AS.px, AS.x, al), z = TG.lerp(AS.pz, AS.z, al);
     vis.root.position.set(x, 0, z); vis.root.rotation.y = AS.yaw;
     vis.ring.material.opacity = AS.fastT > 0 || AS.fast2T > 0 ? 0.6 + Math.sin(t * 14) * 0.35 : 0.8;

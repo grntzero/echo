@@ -185,6 +185,10 @@
     cam.lx = cam.lz = cam.vlx = cam.vlz = cam.gx = cam.gz = cam.hold = cam.cT = cam.m = cam.mT = 0;
   }
 
+  // 11-30 광장 새 설계 연결(js/plaza.js TG.PZ2): 켜졌나 · 부르기(오류 나면 PZ2.fail → 지금 광장으로 되돌림, 게임은 계속)
+  G.pz2Hooks = 1; G.setHeroNow = (h, a, n) => setHeroNow(h, a, n); G.startIntro = () => startIntro();
+  const pzOn = () => { try { return !!(TG.PZ2 && TG.PZ2.active && TG.PZ2.active()); } catch (e) { return false; } };
+  function pzCall(name, a) { const Z = TG.PZ2; if (!Z || !Z[name] || !TG.PLAZA2) return undefined; try { return Z[name](a); } catch (e) { if (Z.fail) Z.fail(e); return undefined; } }
   function toTitle() {
     resetRun();
     G.phase = 'title'; G.replay = null; G.titleSnap = 0.6; // 11-16: 타이틀 들어간 뒤 0.6초는 카메라·주인공 맞춤이 바로 따라감(늦게 따라오며 머리가 칸·말풍선에 잠깐 가리지 않게)
@@ -194,6 +198,7 @@
     G.paused = false;
     applyTheme(null);
     TG.H.hubRefresh(true, !!G.backFromRun); G.backFromRun = false; // 11-25 대표: 처음 온 사람도 바로 던전 고르기(연습 안 해도 던전·지갑·카드 줄 보임)
+    pzCall('enter'); // 11-30 광장 새 설계(js/plaza.js): 8명 돌아다니기·누르면 확대·자기소개. 없거나 실패하면 지금 광장 그대로
     TG.H.sselTitleStart();
   }
 
@@ -1221,7 +1226,7 @@
       if (e.code === 'Enter' && G.uq && G.uq.act) G.skipStar(); // 11-25 유니크 연출 건너뛰기
       if ((e.code === 'Escape' || e.code === 'KeyP') && G.skillOpen) { closeSkills(); return; } // 11-18 내 리믹스 카드 창은 ESC 로 닫힘
       if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
-      if (e.code === 'Enter' && G.phase === 'title') { startIntro(); }
+      if (e.code === 'Enter' && G.phase === 'title') { if (pzOn() && TG.PZ2.zoomed()) pzCall('go'); else startIntro(); } // 11-30 광장 새 설계: 확대 중이면 그 캐릭터로 시작
       if ((e.code === 'Enter' || e.code === 'Space') && G.phase === 'bossEnd' && G.cu) G.skipCloseup(); // 11-24 확대 연출 건너뛰기
     });
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -1506,7 +1511,9 @@
     const p = P(), R = TG.R, c = R.camera;
     const aspect = R.w / R.h;
     let dist, pitch, yaw = 0, tx, tz, ty = 0.6, bossCam = false;
-    if (G.phase === 'title') {
+    const pzc = G.phase === 'title' && pzOn() ? pzCall('cam') : null; // 11-30 광장 새 설계: 둘러보기·확대 카메라(js/plaza.js)
+    if (pzc) { dist = pzc.dist; pitch = pzc.pitch; yaw = pzc.yaw; tx = pzc.tx; tz = pzc.tz; ty = pzc.ty; }
+    else if (G.phase === 'title') {
       const t = G.drawT, f = G.titleFit || 1; // f = 주인공 맞춤 배율(발 자리를 중심으로 거리·목표점을 같이 늘림 → 주인공만 작아 보임, 발은 같은 자리). 아래 titleFitUpdate
       dist = 9.6 * f; pitch = 0.36; yaw = -0.18 + Math.sin(t * 0.25) * 0.12;
       tx = p.rx - 3.0 * f + (G.titleShift || 0); tz = p.rz - 0.6 * f; ty = 2.0 * f; // titleShift = 쎌 말풍선에 얼굴이 걸리면 주인공을 화면 왼쪽으로 조금
@@ -1543,7 +1550,7 @@
       if (G.uq && G.uq.act && G.uq.act.t < G.uq.act.dur * 0.5 && !bossCam && !G.uq.act.wide) { dist = Math.min(dist, 12.5); ty = 1.4; } // 11-26 wide(세포키즈 맵 휘젓기)는 안 다가감 // 11-25 유니크 연출 앞 절반: 카메라만 조금 다가감(흔들림 0) → 퐁 전에 다시 넓게
     }
     if (api.camOv) { const o = api.camOv; dist = o.dist; pitch = o.pitch; yaw = o.yaw; tx = p.rx; tz = p.rz; ty = o.ty; cam.dist = dist; cam.pitch = pitch; cam.yaw = yaw; cam.x = tx; cam.z = tz; cam.ty = ty; } // 시험: 가까이 보기
-    if (G.titleSnap > 0 && G.phase === 'title') { G.titleSnap -= dt; cam.x = tx; cam.z = tz; cam.dist = dist; cam.pitch = pitch; cam.yaw = yaw; cam.ty = ty; }
+    if ((G.titleSnap > 0 || pzc) && G.phase === 'title') { G.titleSnap -= dt; cam.x = tx; cam.z = tz; cam.dist = dist; cam.pitch = pitch; cam.yaw = yaw; cam.ty = ty; } // 광장 새 설계 카메라는 plaza.js 가 이미 부드럽게 움직임 → 그대로
     const cu = G.phase === 'bossEnd' && G.cu, cuK = cu ? (G.cu.dur < 2 ? 7 : 4) : 0; // 확대: 일반 약 1초, 짧은판 0.5초 안에 다가감
     const k = G.phase === 'title' ? 3 : G.phase === 'intro' ? 2.2 : cu ? cuK : bossCam ? 3.2 : 6;
     cam.x = TG.damp(cam.x, tx, k, dt); cam.z = TG.damp(cam.z, tz, k, dt);
@@ -1558,7 +1565,7 @@
     c.translateX(sh.x); c.translateY(sh.y);
     c.rotateZ(sh.roll);
     R.followShadow(cam.x, cam.z - 2);
-    if (G.phase === 'title') titleFitUpdate(dt);
+    if (G.phase === 'title' && !pzc) titleFitUpdate(dt);
   }
   // 타이틀 주인공 맞춤 (11-16 대표: 폰에서 모쉬 큐브 머리가 주인공 칸에 가림): 머리 꼭대기(모델 경계 상자 위 네 모서리)가 주인공 칸 아래 8px 보다 위로 가면
   // 필요한 만큼만 f 를 키움(최대 1.8). 주인공·화면 크기마다 저절로 맞음. 그리기 전용(규칙·기록과 무관)
@@ -1831,6 +1838,7 @@
     TG.FL.draw(G.drawT);
     TG.AS.draw(vis, G.drawT, al);
     if (TG.RES) TG.RES.draw(vis); // 11-28 주민 던전 주인 3D(그림만)
+    if (TG.PLAZA2 && TG.PZ2) pzCall('draw', vis); // 11-30 광장 새 설계 8명(그림만 — 규칙·기록과 무관)
     // 배경 기계: 보스가 나타날 때 잠깐 느려짐
     G.machK = TG.damp(G.machK, G.machSlow ? 0.08 : 1, G.machSlow ? 5 : 2.5, rdt);
     G.arT += vis * G.machK;
