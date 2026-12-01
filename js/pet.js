@@ -316,12 +316,18 @@
     const H = TG.H; if (!H || !H.title || H.title.classList.contains('hide')) return false; // 판 안에서는 안 열림
     build(); PET.render(); H.show(el, true); return true;
   };
-  PET.close = function () { if (!el) return; TG.H.show(el, false); PET.walBtn(); if (TG.H.hubRefresh) TG.H.hubRefresh(true, false); };
+  // 12-01: 펫 화면을 어디서든 여는 길 하나(지금은 지갑 「펫」 단추 — 나중에 광장 쎌 톡 등도 이걸 부르면 됨). src = 어디서 열었나(시험·기록용)
+  PET.openFrom = function (src) {
+    if (TG.A) { TG.A.unlock(); TG.A.ui(1.1); }
+    try { if (document.body.classList.contains('pzMenuOn')) { const c = $('pzMenuClose'); if (c) c.click(); } } catch (e) { /* 무시 */ }
+    const ok = PET.open(); if (ok) PET.from = src || 'wallet'; return ok;
+  };
+  PET.close = function () { if (!el) return; TG.H.show(el, false); PET.walBtn(); if (TG.H.hubRefresh) { const st = TG.H.hubState ? TG.H.hubState() : { tut: true, back: false }; TG.H.hubRefresh(st.tut, st.back); } }; // 12-01: 지금 광장 상태 그대로(연습 전 아이가 열어도 카드·지갑 줄이 잘못 열리지 않게)
   // 지갑 화면 「★ 능력 별」 옆 「펫」 단추(hud.js walLevelRender 가 부름)
   PET.walBtn = function () {
     const top = $('walTop'); if (!top) return;
     let b = $('walPetBtn');
-    if (!b) { b = document.createElement('button'); b.id = 'walPetBtn'; b.type = 'button'; b.className = 'bub'; b.innerHTML = '<span class="ol"></span>'; b.addEventListener('click', (e) => { e.stopPropagation(); if (TG.A) { TG.A.unlock(); TG.A.ui(1.1); } PET.open(); }); const s = $('walStarBtn'); if (s && s.nextSibling) top.insertBefore(b, s.nextSibling); else top.appendChild(b); }
+    if (!b) { b = document.createElement('button'); b.id = 'walPetBtn'; b.type = 'button'; b.className = 'bub'; b.innerHTML = '<span class="ol"></span>'; b.addEventListener('click', (e) => { e.stopPropagation(); PET.openFrom('wallet'); }); const s = $('walStarBtn'); if (s && s.nextSibling) top.insertBefore(b, s.nextSibling); else top.appendChild(b); }
     const id = PET.data.pick; b.querySelector('span').textContent = id ? '펫 · ' + PET.INFO[id].name : '펫';
     b.style.setProperty('--pc', id ? PET.INFO[id].col : '#ffffff'); b.classList.toggle('has', !!id);
   };

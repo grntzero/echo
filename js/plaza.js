@@ -67,7 +67,7 @@
     try { teardown(); } catch (_) { /* 무시 */ }
   };
   function teardown() {
-    PZ.on = false; PZ.zoom = null; PZ.state = 'idle'; PZ.goCb = null; document.body.classList.remove('pz2', 'pzZoom', 'pzMenuOn', 'pzRes');
+    PZ.on = false; PZ.zoom = null; PZ.state = 'idle'; PZ.goCb = null; document.body.classList.remove('pz2', 'pzZoom', 'pzMenuOn', 'pzRes', 'pzIcOn');
     const tl = $('title'), cp = $('charPick'), ap = $('atkPick'), m = $('pzMenu');
     const sb = $('startBtn'), ref = sb && sb.parentElement === tl ? sb : null; // 원래 순서: 로고 · #charPick · #atkPick · #startBtn (#title 바로 아래)
     if (tl && ap && ap.parentElement === m) tl.insertBefore(ap, ref);
@@ -75,7 +75,7 @@
     for (const id in PZ.list) { const a = PZ.list[id]; if (a.root) a.root.visible = false; if (a.deco) a.deco.visible = false; }
     if (TG.AS) TG.AS.hidden = false;
     if (TG.PL && TG.PL.root && G && G.phase === 'title' && !G.heroWait) { TG.PL.root.visible = true; TG.PL.ring.visible = true; }
-    ['pzMenu', 'pzPanel', 'pzHint', 'pzMenuBtn'].forEach((k) => { const el = $(k); if (el) el.classList.add('hide'); });
+    ['pzMenu', 'pzPanel', 'pzHint', 'pzMenuBtn', 'pzIcons', 'pzIconsL'].forEach((k) => { const el = $(k); if (el) el.classList.add('hide'); });
   }
 
   // ── 처음 한 번: ☰ 메뉴에 주인공·함께·던전·지갑·카드·순위판 줄(#charPick)과 소리 방울(#atkPick)을 옮김(빠른 선택·시험용 — 같은 단추·같은 함수) ──
@@ -95,7 +95,58 @@
     const prevDun = TG.H.onDunPick; TG.H.onDunPick = function () { if (prevDun) prevDun(); if (PZ.zoom) panelDun(); }; // 던전 창 닫으면 확대 칸 던전 줄 새로
     window.addEventListener('pointerdown', safe(onDown), true);
     window.addEventListener('pointerup', safe(onUp), true);
+    icBoot();
   }
+
+  // ── 12-01 대표: ☰ 아래 오른쪽 세로 줄 아이콘(카드·지갑·소리 방울). 같은 함수(H.colOpen·H.walOpen·G.setAtk) — 새 index.html(#pzIcons)·새 game.js(G.setAtk) 둘 다 있을 때만.
+  //    없으면(캐시 섞임) 지금처럼 ☰ 안 단추 그대로. 카드·지갑은 ☰ 안 단추(#colRow·#walRow)가 보일 때만(= 연습 뒤에만, hud.js hubRefresh 가 정함) → 거울처럼 따라감
+  const IC = { on: false, auto: null, n: -1 };
+  function icBoot() {
+    const box = $('pzIcons'), H = TG.H;
+    if (!box || !$('pzIcCard') || !$('pzIcWal') || !$('pzIcAtk') || !G.setAtk || !G.isAuto || !H.colOpen || !H.walOpen) return;
+    IC.on = true;
+    $('pzIcCard').addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); H.colOpen(); }));
+    $('pzIcWal').addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); H.walOpen(); }));
+    $('pzIcAtk').addEventListener('click', safe((e) => {
+      e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false);
+      G.setAtk(G.isAuto() ? 'manual' : 'auto'); icRefresh();
+      const b = $('pzIcAtk'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
+      sselSay(G.isAuto() ? '소리 방울 자동! 저절로 나가~ 넌 음표만 주워!' : '소리 방울 수동! 판에서 ' + (G.settings.lefty ? '왼쪽' : '오른쪽') + ' 아래 빨간 큰 단추를 꾹!', G.isAuto() ? 'ok' : 'wink'); if (TG.H.sselTitleHold) TG.H.sselTitleHold(3600); // 검토 A2: 판 안 말과 같게(자리·색)
+    }));
+    const pet = $('pzIcPet'); // 12-01 대표: 왼쪽 「펫」 아이콘(새 index·pet.js 있을 때만)
+    if (pet && TG.PET && H.petOpen) { IC.pet = true; pet.addEventListener('click', safe((e) => { e.stopPropagation(); menu(false); H.petOpen('plaza'); })); }
+    const prev = H.hubRefresh; // 카드 수·지갑 ★ 가 바뀔 때마다(광장 들어옴·창 닫힘·펫 닫힘) 아이콘 숫자도
+    H.hubRefresh = function () { const r = prev.apply(this, arguments); try { icRefresh(); } catch (err) { PZ.fail(err); } return r; };
+  }
+  const hidden = (id) => { const el = $(id); return !el || el.classList.contains('hide'); };
+  function icRefresh() {
+    if (!IC.on) return;
+    const show = PZ.on && PZ.inTitle !== false;
+    document.body.classList.toggle('pzIcOn', !!show); $('pzIcons').classList.toggle('hide', !show);
+    const card = $('pzIcCard'), wal = $('pzIcWal'), atk = $('pzIcAtk');
+    card.classList.toggle('hide', hidden('colRow')); wal.classList.toggle('hide', hidden('walRow'));
+    const badge = (b, t) => { const n = b.querySelector('.pzIcN'); n.textContent = t || ''; n.classList.toggle('hide', !t); };
+    badge(card, TG.K && TG.K.total ? String(TG.K.total()) : '');
+    const st = TG.W && TG.W.starsLeft ? TG.W.starsLeft() : 0; badge(wal, st > 0 ? '★' + st : '');
+    wal.setAttribute('aria-label', '톱니 지갑' + (TG.W ? ' · 레벨 ' + TG.W.data.lvl + ' · 톱니 ' + TG.W.total() : ''));
+    card.setAttribute('aria-label', '카드 도감' + (TG.K && TG.K.total ? ' · ' + TG.K.total() + '장' : ''));
+    const auto = G.isAuto(); IC.auto = auto;
+    atk.classList.toggle('man', !auto); atk.querySelector('.pzIcV').textContent = auto ? '자동' : '수동'; atk.setAttribute('aria-pressed', auto ? 'true' : 'false');
+    const pb = IC.pet && $('pzIcPet'), pl = $('pzIconsL');
+    if (pl) pl.classList.toggle('hide', !(show && pb));
+    if (pb) { // 연습 전 숨김은 지갑과 같게(펫 단추가 지갑 안에 있음) · 그림 = 고른 펫 / 없으면 둘 · 배지 = 체험 남은 판(가진 펫이면 없음)
+      const P = TG.PET, pick = P.data.pick, info = pick && P.INFO[pick];
+      pb.classList.toggle('hide', hidden('walRow'));
+      pb.classList.toggle('one', !!pick); pb.classList.toggle('kkoma', pick === 'kkoma');
+      const fa = pb.querySelector('.petA'), want = (pick ? info.dir : P.INFO.ssel.dir) + 'smile.webp'; if (fa.getAttribute('src') !== want) fa.setAttribute('src', want);
+      const own = P.IDS.some((id) => P.owns(id)), left = P.data.trial ? P.data.trial.left | 0 : 0;
+      badge(pb, !own && left > 0 ? '체험 ' + left : '');
+      pb.setAttribute('aria-label', '같이 갈 펫 고르기' + (pick ? ' · 지금 ' + info.name : '') + (!own && left > 0 ? ' · 체험 ' + left + '판 남음' : ''));
+    }
+    const n = [card, wal, atk, pb].filter(Boolean).filter((b) => !b.classList.contains('hide')).length + (show ? 10 : 0);
+    if (n !== IC.n) { IC.n = n; uiCache = null; } // 아이콘 수가 바뀌면 「고를 수 있는 구역」·집 다시(zoneCheck 열쇠)
+  }
+  PZ.icOn = () => IC.on; PZ.icRefresh = icRefresh;
   function menu(on) { document.body.classList.toggle('pzMenuOn', !!on); $('pzMenu').classList.toggle('hide', !on); $('pzMenuBtn').setAttribute('aria-expanded', on ? 'true' : 'false'); }
 
   // ── 광장 들어옴(game.js toTitle) · 나감 ──
@@ -105,6 +156,7 @@
     PZ.on = true; enterN++;
     document.body.classList.add('pz2'); document.body.classList.remove('pzZoom', 'pzRes'); PZ.inTitle = true;
     ['pzMenuBtn', 'pzHint'].forEach((k) => $(k).classList.remove('hide')); $('pzPanel').classList.add('hide'); menu(false);
+    icRefresh();
     PZ.state = 'idle'; PZ.zoom = null; PZ.since = 0; PZ.lowT = 0;
     if (!PZ.list[TG.heroId] && !PZ.started) { PZ.first = TG.heroId; } // 첫 방문: 지금 주인공이 0번 집(맨홀 앞 가운데)
     if (!PZ.started) start();
@@ -226,6 +278,7 @@
     if (uiCache && performance.now() - uiAt < 1000) return uiCache;
     const out = [], add = (el, m) => { if (!el) return; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (r.width > 1 && r.height > 1) out.push({ x0: r.left - m, y0: r.top - m, x1: r.right + m, y1: r.bottom + m }); };
     add(document.querySelector('#title .logoImg'), 6); add($('pzMenuBtn'), 6); add($('startBtn'), 8); add(document.querySelector('#sselTitle .sselImg'), 4); add(document.querySelector('#sselTitle .gtxt'), 6); add($('pzHint'), 4); add($('gzBeta'), 4);
+    if (IC.on) document.querySelectorAll('#pzIcons .pzIc, #pzIconsL .pzIc').forEach((b) => add(b, 6)); // 오른쪽 줄 + 왼쪽 「펫」 // 12-01 아이콘 줄(이름 글씨까지 — 버튼 칸)
     if (document.body.classList.contains('pzZoom')) return uiCache || out; // 접힌 동안엔 펴졌을 때 자리 그대로
     uiCache = out; uiAt = performance.now(); return out;
   }
@@ -254,7 +307,7 @@
   }
   let zoneKey = '';
   function zoneCheck(dt) { // 화면 크기 바뀌면 집 다시(순서대로) · 0.5초마다: 구역 밖으로 밀려난 서 있는 캐릭터는 집으로 걸어 돌아감
-    const key = TG.R.w + 'x' + TG.R.h;
+    const key = TG.R.w + 'x' + TG.R.h + ':' + (IC.on ? IC.n : 0); // 12-01 아이콘 줄 길이(연습 전 1개 · 뒤 3개)가 바뀌어도 집 다시
     if (key !== zoneKey) { zoneKey = key; uiCache = null; const prev = PZ.order.map((id) => PZ.list[id]); prev.forEach((a) => { a.home = null; }); prev.forEach((a) => { a.home = homeFor(a); }); }
     PZ.zoneT = (PZ.zoneT || 0) + dt; if (PZ.zoneT < 0.5 || PZ.zoom) return; PZ.zoneT = 0;
     for (const id of PZ.order) { const a = PZ.list[id]; if (a.st === 'idle' && a.pop >= 1 && !spotOk(a.x, a.z, a.H)) { a.st = 'walk'; a.tx = a.home[0]; a.tz = a.home[1]; a.stT = 0; } }
@@ -290,6 +343,7 @@
     const title = G.phase === 'title' && !G.themeId;
     if (!title) { hideAll(); return; }
     if (!PZ.inTitle) { PZ.inTitle = true; document.body.classList.add('pz2'); }
+    if (IC.on && G.isAuto() !== IC.auto) icRefresh(); // 다른 곳(멈춤 창·시험 훅)에서 바꿔도 아이콘 글자 따라감
     PZ.t += dt; PZ.since = (PZ.since || 0) + dt; if (!PZ.zoom) PZ.swayT += dt;
     if (TG.AS) TG.AS.hidden = true;
     const PL = TG.PL, me = PZ.list[TG.heroId];
@@ -327,7 +381,7 @@
   };
   function hideAll() { // 광장을 떠난 첫 프레임에 한 번만(검토 A②: 판·결과 화면엔 body.pz2 없음 → 전체화면 단추 그대로)
     if (!PZ.inTitle) return; PZ.inTitle = false;
-    document.body.classList.remove('pz2', 'pzMenuOn');
+    document.body.classList.remove('pz2', 'pzMenuOn', 'pzIcOn'); // 검토 B5: 아이콘 표시도 같이(광장 들어오면 icRefresh 가 다시 붙임)
     for (const id in PZ.list) { const a = PZ.list[id]; if (!a.v || TG.RES.vis !== a.v) a.root.visible = false; a.deco.visible = false; if (a.v) a.v.plaza = false;
       if (a.v && a.act.run) { a.act.run.stop(); if (a.act.idle) a.act.idle.setEffectiveWeight(1); } } // 검토 A③: 공유 주민 모델에 광장 걷기 동작이 남아 던전 입구·끝 장면에 섞이지 않게
     if (TG.AS) TG.AS.hidden = false;
@@ -419,7 +473,7 @@
 
   // ── 누르기: 짧은 탭·클릭(단추·창 위 X). 캐릭터 화면 칸 안이면 그 캐릭터로 확대, 확대 중 빈 곳이면 뒤로 ──
   let dn = null;
-  const UI_SEL = 'button, input, a, .panel, .screen.dim, #rotate, #loading, #pzMenu, #pzPanel, #pzMenuBtn, #dunPick, #walPick, #colPick, #rankPick, #cardView, #gzBeta, #gzFsBtn, #gzFsHelp';
+  const UI_SEL = 'button, input, a, .panel, .screen.dim, #rotate, #loading, #pzMenu, #pzPanel, #pzMenuBtn, #pzIcons, #pzIconsL, #dunPick, #walPick, #colPick, #rankPick, #cardView, #gzBeta, #gzFsBtn, #gzFsHelp';
   function onDown(e) { dn = { x: e.clientX, y: e.clientY, t: performance.now(), ok: !(e.target && e.target.closest && e.target.closest(UI_SEL)) }; }
   function onUp(e) {
     const d = dn; dn = null; if (!d || !d.ok || !PZ.active() || performance.now() - d.t > 650 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) return;
@@ -546,7 +600,7 @@
       ['front', '안녕! 난 쎌이야. 내가 안내할게!'], // 녹음 있는 줄(쎌 목소리)
       ['ok', '다음 던전은 「' + o.next + '」! ☰에서 바꿀 수 있어~'],
       ['wink', '「시작」 누르면 ' + h.name + '랑 바로 출발!'],
-      ['ok', '카드·지갑·던전은 오른쪽 위 ☰ 안에 있어!'],
+      IC.on ? (o.tut ? ['ok', IC.pet ? '카드·지갑은 오른쪽, 펫은 왼쪽 그림을 톡!' : '카드·지갑은 오른쪽 그림을 톡! 눌러 봐~'] : ['ok', '「소리 방울」 그림을 톡 하면 자동·수동이 바뀌어!']) : ['ok', '카드·지갑·던전은 오른쪽 위 ☰ 안에 있어!'],
       ['cheer', '준비됐지? 「시작」 눌러 봐!'], // 녹음 있는 줄
     ];
   };

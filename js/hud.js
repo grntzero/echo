@@ -85,6 +85,8 @@
   // 11-19 타이틀 = 톱니골 광장(모두의 출발지). tut = 튜토리얼(방송 파이프 굴) 끝냈나, back = 던전에서 막 돌아옴
   let hubTut = false, hubBack = false, hubNext = '';
   // 11-24 광장: 연습이 끝나면 「던전」 줄(지금 고른 던전·단계)과 던전 고르기 창. 연습 전엔 첫 던전 고정(줄 숨김)
+  H.petOpen = function (src) { return !!(TG.PET && TG.PET.openFrom && TG.PET.openFrom(src)); }; // 12-01 펫 화면 여는 길(지갑 「펫」 단추와 같은 함수 — 나중에 광장 쎌 톡 등에서 부름)
+  H.hubState = function () { return { tut: hubTut, back: hubBack }; }; // 12-01 지금 광장 상태(연습 끝냈나) — 다른 창이 닫힐 때 같은 값으로 다시 그리게
   H.hubRefresh = function (tut, back) {
     hubTut = !!tut; hubBack = !!back;
     const DN = TG.DN, d = DN.get(DN.sel.dun), L = TG.LEVELS[DN.sel.lv];
@@ -525,8 +527,11 @@
       } else titleSaid = {};   // 타이틀을 떠나면 다음에 다시 들려줌
       titleTO = setTimeout(tick, 3200);
     };
+    H._titleTick = tick;
     tick();
   };
+  // 12-01 광장 아이콘 등이 쎌에게 한 줄 말하게 한 뒤: 다음 안내 줄로 넘어가기 전 ms 동안 그 말을 그대로 둠(바로 덮이지 않게)
+  H.sselTitleHold = function (ms) { if (!H._titleTick) return; clearTimeout(titleTO); titleTO = setTimeout(H._titleTick, ms || 3200); };
 
   H.resize = function () {
     const vp = TG.vp ? TG.vp() : { w: innerWidth, h: innerHeight };

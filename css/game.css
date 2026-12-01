@@ -1055,3 +1055,44 @@ body.panelOpen #petBub, body.cardsOpen #petBub, body.cine #petBub { display: non
 }
 #rGear .gl.petGl { padding-top: 1px; padding-bottom: 1px; }
 .rcTx.rcDup { flex-basis: 100%; align-items: center; text-align: center; } .rcTx.rcDup b { color: #b3317a; } .rcTx.rcDup svg { vertical-align: -2px; } /* 11-30 꼬마 쎌: 80칸 다 채운 뒤 같은 카드 → 1등급 톱니 2개 한 줄 */
+
+/* ── 12-01 대표: 광장 아이콘 줄(☰ 아래 오른쪽 세로 — js/plaza.js, body.pz2 일 때만) + 판 안 소리 방울 자동/수동 단추(js/game.js) ── */
+#pzIcons { position: absolute; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 52px); right: max(8px, env(safe-area-inset-right, 0px)); width: 44px; display: flex; flex-direction: column; align-items: center; gap: max(5px, calc(8px * var(--s))); z-index: 3; transition: transform 0.25s ease, opacity 0.25s ease; --ic: clamp(42px, calc(48px * var(--s)), 54px); }
+:is(#pzIcons, #pzIconsL) .pzIc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: inherit; }
+:is(#pzIcons, #pzIconsL) .pzIcG { width: var(--ic); height: var(--ic); box-sizing: border-box; border: 2.5px solid #fff; border-radius: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(30,20,60,.35), inset 0 -4px 0 rgba(0,0,0,.18); background: linear-gradient(#8f6ff0, #6244be); }
+:is(#pzIcons, #pzIconsL) .pzIcG svg { width: 74%; height: 74%; display: block; }
+#pzIcons .icWal .pzIcG { background: linear-gradient(#ffcf6a, #e39a12); }
+#pzIcons .icAtk .pzIcG { background: linear-gradient(#5fdc8c, #23a35a); }
+#pzIcons .icAtk.man .pzIcG { background: linear-gradient(#9a8fb0, #625877); }
+#pzIcons .pzIcV { font-size: calc(var(--ic) * 0.36); line-height: 1; letter-spacing: -0.5px; }
+:is(#pzIcons, #pzIconsL) .pzIcL { font-size: 11.5px; line-height: 1.1; white-space: nowrap; }
+:is(#pzIcons, #pzIconsL) .pzIcN { position: absolute; top: -5px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #e5352b; border: 2px solid #1b1424; color: #fff; font-size: 11px; line-height: 14px; text-align: center; font-weight: 800; pointer-events: none; }
+:is(#pzIcons, #pzIconsL) .pzIc:active .pzIcG { transform: scale(0.92); }
+#pzIcons .icCard .pzIcN { background: #fff; color: #1b1424; } /* 검토 A6: 모은 장수는 흰 숫자(빨강 = 할 일 있음 — 지갑 ★ 만) */
+:is(#pzIcons, #pzIconsL) .pzIc.pulse .pzIcG { animation: pzIcPulse 0.4s ease-out; }
+@keyframes pzIcPulse { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+body.pzZoom #pzIcons { transform: translateX(160%); opacity: 0; pointer-events: none; }
+body.pzMenuOn #pzIcons { visibility: hidden; }
+body.pzIcOn #pzMenu #colRow, body.pzIcOn #pzMenu #walRow, body.pzIcOn #pzMenu #atkPick { display: none !important; } /* 아이콘으로 나온 것은 ☰ 안에서 뺌(중복 X) */
+body:not(.pz2) #pzIcons { display: none !important; }
+
+#atkQuick { position: absolute; left: 0; top: 0; z-index: 25; width: 70px; height: 44px; box-sizing: border-box; padding: 0; border: 2.5px solid #fff; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; background: linear-gradient(#5fdc8c, #23a35a); box-shadow: 0 3px 8px rgba(30,20,60,.35), inset 0 -4px 0 rgba(0,0,0,.18); cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: inherit; touch-action: manipulation; transition: opacity 0.25s; }
+#atkQuick.man { background: linear-gradient(#9a8fb0, #625877); }
+#atkQuick .aqL { font-size: 10.5px; line-height: 1.05; white-space: nowrap; }
+#atkQuick .aqV { font-size: 18px; line-height: 1.05; letter-spacing: -0.5px; }
+#atkQuick.arm { border-color: #ffd23f; animation: aqArm 0.5s ease-in-out infinite alternate; }
+#atkQuick.arm .aqV { color: #ffd23f; font-size: 14px; }
+@keyframes aqArm { 0% { transform: scale(1); } 100% { transform: scale(1.08); } }
+#atkQuick:active { transform: scale(0.93); }
+body.cine #atkQuick, body.closeup #atkQuick, body.loot #atkQuick, body.ended #atkQuick, body.panelOpen #atkQuick, body.cardsOpen #atkQuick { opacity: 0 !important; pointer-events: none; }
+
+/* 12-01 대표: 왼쪽 「펫」 아이콘 — 쎌 안내 캐릭터(#sselTitle .sselImg) 바로 위, 오른쪽 줄과 같은 모양·크기 */
+#pzIconsL { position: absolute; left: calc(max(env(safe-area-inset-left, 0px), 2vw) + min(calc(70px * var(--s)), 18vh) * 0.45 - 22px); bottom: calc(max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.02)) + min(calc(70px * var(--s)), 18vh) + max(6px, calc(10px * var(--s)))); width: 44px; display: flex; flex-direction: column; align-items: center; z-index: 3; transition: transform 0.25s ease, opacity 0.25s ease; --ic: clamp(42px, calc(48px * var(--s)), 54px); }
+#pzIconsL .icPet .pzIcG { background: linear-gradient(#7ff5d6, #2fb894); position: relative; overflow: hidden; }
+#pzIconsL .icPet.kkoma .pzIcG { background: linear-gradient(#ffb3d8, #e5609f); }
+#pzIconsL .petF { position: absolute; height: 92%; bottom: -4%; object-fit: contain; pointer-events: none; }
+#pzIconsL .petA { left: -6%; } #pzIconsL .petB { right: -8%; height: 74%; }
+#pzIconsL .icPet.one .petA { left: 50%; transform: translateX(-50%); height: 96%; } #pzIconsL .icPet.one .petB { display: none; }
+#pzIconsL .pzIcN { left: auto; right: -14px; background: #ffd23f; color: #1b1424; white-space: nowrap; }
+body.pzZoom #pzIconsL { transform: translateX(-180%); opacity: 0; pointer-events: none; }
+body:not(.pz2) #pzIconsL { display: none !important; }
