@@ -1444,26 +1444,31 @@
 
   // ── 12-01 대표: 판 안 「소리 방울 자동/수동」 단추 — 지금 상태를 크게 보이고, 두 번 톡해야 바뀜(첫 톡 = 「한 번 더 톡!」 1.5초). 바꾸는 길은 멈춤 창과 같은 setAtk ──
   //    (규칙 쪽은 지금 그대로: 다음 걸음부터 입력 깃발 8192 로 기록 → 재생도 같음). 재생·봇 판엔 안 보임
-  const AQ = { el: null, armTO: null, key: '', at: 0, ARM: 2000, W: 70, H: 44 }; // 검토 A3: 「한 번 더 톡」 2초(5~6살 여유)
+  // 12-01 대표 2번: 「자동|수동」 두 칸이 늘 다 보이고 지금 고른 칸이 밝음. 실수 막기 = 안 고른 칸을 톡 → 그 칸만 노랗게 깜빡 「한 번 더 톡!」(2초) → 같은 칸 한 번 더 = 바뀜.
+  //   (길게 누르기는 아이가 알아채기 어렵고, 「소리」 꾹 누르기와 헷갈림 → 지금까지 쓰던 두 번 톡을 그대로 두고 바뀔 쪽을 눈으로 보이게. 고른 칸 톡 = 안 바뀜·살짝 흔들림)
+  const AQ = { el: null, armTO: null, arm: null, key: '', at: 0, ARM: 2000, W: 98, H: 64 }; // W·H = 두 칸(44×2+테두리)·위 글씨 포함 자리
   function aqPaint() {
     const el = AQ.el; if (!el) return;
-    const arm = el.classList.contains('arm'), auto = isAuto();
-    el.classList.toggle('man', !auto);
-    el.querySelector('.aqL').textContent = arm ? '한 번 더 톡!' : '쏘기'; // 검토 A2: 아래 빨간 「소리 방울」 단추와 이름 겹치지 않게
-    el.querySelector('.aqV').textContent = arm ? (auto ? '수동으로?' : '자동으로?') : (auto ? '자동' : '수동');
-    el.setAttribute('aria-pressed', auto ? 'true' : 'false');
+    const cur = isAuto() ? 'auto' : 'manual';
+    if (AQ.arm === cur) { clearTimeout(AQ.armTO); AQ.armTO = null; AQ.arm = null; } // 검토: 깜빡이는 사이 다른 길로 이미 그쪽이 됐으면 깜빡임 끔
+    el.classList.toggle('man', cur === 'manual'); el.classList.toggle('arm', !!AQ.arm);
+    el.querySelector('.aqL').textContent = AQ.arm ? '한 번 더 톡!' : '쏘기';
+    const tiny = el.classList.contains('compact'); // 작은 폰: 위 글씨 없이 — 깜빡이는 칸 안에 「한 번 더」
+    el.querySelectorAll('.aqB').forEach((b) => { const on = b.dataset.aq === cur; b.querySelector('span').textContent = (tiny && AQ.arm === b.dataset.aq) ? '한 번 더' : b.dataset.aq === 'auto' ? '자동' : '수동'; b.classList.toggle('on', on); b.classList.toggle('arm', b.dataset.aq === AQ.arm); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', (b.dataset.aq === 'auto' ? '자동' : '수동') + (on ? ' (지금)' : AQ.arm === b.dataset.aq ? ' — 한 번 더 누르면 바뀜' : ' — 두 번 누르면 바뀜')); });
   }
-  function aqDisarm() { if (!AQ.el) return; clearTimeout(AQ.armTO); AQ.armTO = null; AQ.el.classList.remove('arm'); aqPaint(); }
+  function aqDisarm() { if (!AQ.el) return; clearTimeout(AQ.armTO); AQ.armTO = null; AQ.arm = null; aqPaint(); }
   function aqInit() {
-    const el = document.getElementById('atkQuick'); if (!el) return; AQ.el = el; // 옛 index.html(단추 없음)이면 아무것도 안 함
-    el.addEventListener('click', (e) => {
+    const el = document.getElementById('atkQuick'); if (!el || !el.querySelector('.aqB')) return; AQ.el = el; // 옛 index.html(단추 없음)이면 아무것도 안 함
+    el.querySelectorAll('.aqB').forEach((b) => b.addEventListener('click', (e) => {
       e.stopPropagation(); e.preventDefault(); TG.A.unlock();
-      if (e.detail > 0) el.blur(); // 검토 B2: 손가락·마우스로 누른 뒤 초점이 남아 Enter(건너뛰기)로 눌리지 않게(키보드로 고른 건 그대로)
+      if (e.detail > 0) b.blur(); // 검토 B2: 손가락·마우스로 누른 뒤 초점이 남아 Enter(건너뛰기)로 눌리지 않게
       if (!isPlay() || G.paused || G.cardOpen || G.replay || G.bot) return;
-      if (!el.classList.contains('arm')) { el.classList.add('arm'); aqPaint(); TG.A.ui(0.85); clearTimeout(AQ.armTO); AQ.armTO = setTimeout(aqDisarm, AQ.ARM); return; }
-      aqDisarm(); setAtk(isAuto() ? 'manual' : 'auto'); aqPaint(); TG.A.ui(1.15); if (HZ) HZ.play('toggle', [30], 9);
+      const want = b.dataset.aq, cur = isAuto() ? 'auto' : 'manual';
+      if (want === cur) { aqDisarm(); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); TG.A.ui(0.6); SSEL('ok', cur === 'auto' ? '지금 자동이야!' : '지금 수동이야!', 1.5); return; } // 고른 칸 = 그대로 · 짧은 소리 + 쎌 한 줄(고장 난 줄 알고 연타하지 않게)
+      if (AQ.arm !== want) { AQ.arm = want; aqPaint(); TG.A.ui(0.85); clearTimeout(AQ.armTO); AQ.armTO = setTimeout(aqDisarm, AQ.ARM); return; }
+      aqDisarm(); setAtk(want); aqPaint(); TG.A.ui(1.15); if (HZ) HZ.play('toggle', [30], 9);
       SSEL(isAuto() ? 'ok' : 'wink', isAuto() ? '자동! 소리 방울이 저절로 나가~' : TG.isTouch ? '수동! ' + (G.settings.lefty ? '왼쪽' : '오른쪽') + ' 아래 빨간 큰 단추를 꾹 눌러 쏴!' : '수동! 마우스 꾹 눌러 쏴!', 2.6); // 검토 A2: 자리·색으로
-    });
+    }));
     window.addEventListener('resize', () => { AQ.key = ''; });
     aqPaint();
   }
@@ -1475,29 +1480,31 @@
     if (!pause) return false;
     const key = vw + 'x' + vh + ':' + Math.round(pause.left) + ':' + G.settings.lefty; // 전체화면 단추(gzview)는 이 단추를 비켜 스스로 자리 잡음 → 여기선 안 봄(서로 따라 움직이지 않게)
     if (key === AQ.key) return true;
+    const compact = vh < 360; el.classList.toggle('compact', compact); AQ.H = compact ? 50 : 64; if (compact !== AQ.compact) { AQ.compact = compact; aqPaint(); } // 작은 폰(키 360 미만) = 위 「쏘기」 글씨 없이 두 칸만(소리 단추들과 띄우려고)
     const w = AQ.W, h = AQ.H, m = 4, bw = Math.min(380 * s, vw * 0.46);
     const fsSz = 44, fsBox = { left: pause.left + pause.width / 2 - fsSz / 2, right: pause.left + pause.width / 2 + fsSz / 2, top: pause.bottom + 12, bottom: pause.bottom + 12 + fsSz }; // 전체화면 단추(gzview) 첫 자리 = 멈춤 바로 아래 — 비워 둠
     const pad = (r, n) => r && { left: r.left - n, right: r.right + n, top: r.top - n, bottom: r.bottom + n }; // 검토 A1: 큰 소리·소리·★ 단추와는 16px 더 띄움(연타 중 잘못 누름 막기)
-    const keep = [prog, pause, map, fsBox, R('#gzFsBtn'), R('#hpBox'), pad(R('#btnBig'), 12), pad(R('#btnSnd'), 12), pad(R('#btnStar'), 12),
+    const keep = [prog, pause, map, fsBox, R('#hpBox'), // 실제 전체화면 단추 자리는 안 봄: 그 단추가 이 단추를 비켜 다시 자리 잡아 서로 쫓게 됨 → 첫 자리(fsBox)만 비워 두면 거기 앉음(시험이 실제 겹침 확인)
+      pad(R('#btnBig'), 12), pad(R('#btnSnd'), 12), pad(R('#btnStar'), 12),
       { left: vw / 2 - bw / 2, right: vw / 2 + bw / 2, top: 46 * s, bottom: 46 * s + 44 * s },                       // 보스 줄(보스 때만 보여도 늘 비켜 둠)
       { combo: 1, left: vw - 24 * s - 70 * s, right: vw - 24 * s + 8, top: vh * 0.36 - 6, bottom: vh * 0.36 + 62 * s }, // 연속 숫자(글씨만 — 「지도 아래」 자리면 숫자를 단추 밑으로 내림)
       { left: 0, right: Math.min(vw * 0.46, 360 * s), top: 102 * s - 8, bottom: 102 * s + 84 * s }].filter(Boolean);     // 쎌 말풍선
     // 후보: ① 멈춤 왼쪽 같은 줄(큰 폰) ② 멈춤 왼쪽 아래 ③ 멈춤·지도 줄 아래 멈춤 쪽 ④ 전체화면 자리 아래(작은 폰) ⑤ 지도 아래 오른쪽 끝
     const below = Math.max(pause.bottom, map ? map.bottom : 0) + 6;
     const cand = [[pause.left - 8 - w, pause.top], [pause.left - 8 - w, pause.bottom + 6], [pause.left, below], [pause.left, Math.max(below, fsBox.bottom + 6)]];
-    const mapI = map ? cand.push([map.right - w, below]) - 1 : -1; // ⑤ 작은 폰: 큰 소리·소리 단추와 멀고, 연속 숫자는 이 단추 밑으로 내림
+    const mapI = map ? cand.push([Math.min(vw - 4 - w, Math.max(map.right - w, fsBox.right + m + 2)), below]) - 1 : -1; // ⑤ 작은 폰: 큰 소리·소리 단추와 멀고, 연속 숫자는 이 단추 밑으로 내림
     let pi = -1, bi = 0, ba = 1e9; AQ.why = [];
     const area = (x, y, i) => keep.reduce((t, r) => (r.combo && i === mapI) ? t : t + Math.max(0, Math.min(x + w + m, r.right) - Math.max(x - m, r.left)) * Math.max(0, Math.min(y + h + m, r.bottom) - Math.max(y - m, r.top)), 0);
     for (let i = 0; i < cand.length; i++) {
       const [x, y] = cand[i];
       if (x < 4 || y < 4 || x + w > vw - 4 || y + h > vh - 4) { AQ.why.push(i + ':edge'); continue; }
       const a = area(x, y, i); if (a < ba) { ba = a; bi = i; }
-      if (a > 0) { AQ.why.push(i + ':keep'); continue; }
+      if (a > 0) { AQ.why.push(i + ':keep' + keep.map((r, k) => ((r.combo && i === mapI) ? 0 : Math.max(0, Math.min(x + w + m, r.right) - Math.max(x - m, r.left)) * Math.max(0, Math.min(y + h + m, r.bottom) - Math.max(y - m, r.top))) > 0 ? k : '').filter((v) => v !== '').join('/')); continue; }
       pi = i; break;
     }
     const pick = cand[pi >= 0 ? pi : bi]; // 검토 B4: 다 막히면 가장 덜 겹치는 자리(AQ.spot = -1 로 남김 → 시험에서 잡힘)
     el.style.left = Math.round(pick[0]) + 'px'; el.style.top = Math.round(pick[1]) + 'px'; AQ.key = key; AQ.spot = pi;
-    const cb = document.getElementById('combo'); if (cb) cb.style.top = (pi >= 0 && pi === mapI) ? Math.round(Math.max(vh * 0.36, pick[1] + h + 16)) + 'px' : ''; // 연속 숫자 자리(지도 아래 자리일 때만 · 튀는 1.5배 커짐까지 띄움)
+    const cb = document.getElementById('combo'); if (cb) cb.style.top = (pi >= 0 && pi === mapI) ? Math.round(Math.max(vh * 0.36, pick[1] + h + 26)) + 'px' : ''; // 연속 숫자 자리(지도 아래 자리일 때만 · 튀는 1.5배 커짐까지 띄움)
     return true;
   }
   function aqTick() { // 한 프레임에 한 번(가볍게): 보일지 · 0.5초마다 자리 확인
@@ -1505,7 +1512,7 @@
     const show = !!(TG.H.hud && !TG.H.hud.classList.contains('hide') && isPlay() && !G.replay && !G.bot);
     if (show === el.classList.contains('hide')) { el.classList.toggle('hide', !show); if (!show) aqDisarm(); else { AQ.key = ''; aqPaint(); } }
     if (!show) return;
-    if (el.classList.contains('man') === isAuto() && !el.classList.contains('arm')) aqPaint(); // 다른 길(시험 훅 등)로 바뀌어도 글자 맞춤
+    if (el.classList.contains('man') === isAuto()) aqPaint(); // 다른 길(시험 훅 등)로 바뀌어도 칸 맞춤
     const now = performance.now(); if (now - AQ.at > 500) { AQ.at = now; aqPlace(); }
   }
   function togglePause() { if (isPlay() || G.phase === 'intro' || G.phase === 'covered') setPause(!G.paused); }

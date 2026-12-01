@@ -107,12 +107,10 @@
     IC.on = true;
     $('pzIcCard').addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); H.colOpen(); }));
     $('pzIcWal').addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); H.walOpen(); }));
-    $('pzIcAtk').addEventListener('click', safe((e) => {
-      e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false);
-      G.setAtk(G.isAuto() ? 'manual' : 'auto'); icRefresh();
-      const b = $('pzIcAtk'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
-      sselSay(G.isAuto() ? '소리 방울 자동! 저절로 나가~ 넌 음표만 주워!' : '소리 방울 수동! 판에서 ' + (G.settings.lefty ? '왼쪽' : '오른쪽') + ' 아래 빨간 큰 단추를 꾹!', G.isAuto() ? 'ok' : 'wink'); if (TG.H.sselTitleHold) TG.H.sselTitleHold(3600); // 검토 A2: 판 안 말과 같게(자리·색)
-    }));
+    const atkSay = () => sselSay(G.isAuto() ? '소리 방울 자동! 저절로 나가~ 넌 음표만 주워!' : '소리 방울 수동! 판에서 ' + (G.settings.lefty ? '왼쪽' : '오른쪽') + ' 아래 빨간 큰 단추를 꾹!', G.isAuto() ? 'ok' : 'wink');
+    const atkSet = (m) => { if (m !== (G.isAuto() ? 'auto' : 'manual')) G.setAtk(m); icRefresh(); const b = $('pzIcAtk'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); atkSay(); };
+    $('pzIcAtk').addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); atkSet(G.isAuto() ? 'manual' : 'auto'); })); // 그림 톡 = 바꿈(지금처럼)
+    document.querySelectorAll('#pzAtkSeg [data-aseg]').forEach((b) => b.addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); atkSet(b.dataset.aseg); }))); // 12-01 대표 2번: 두 칸 — 고른 칸 톡 = 그대로(쎌이 지금 상태 말함), 다른 칸 톡 = 바로 바뀜(광장은 판이 안 흐르니 확인 없음)
     const pet = $('pzIcPet'); // 12-01 대표: 왼쪽 「펫」 아이콘(새 index·pet.js 있을 때만)
     if (pet && TG.PET && H.petOpen) { IC.pet = true; pet.addEventListener('click', safe((e) => { e.stopPropagation(); menu(false); H.petOpen('plaza'); })); }
     const prev = H.hubRefresh; // 카드 수·지갑 ★ 가 바뀔 때마다(광장 들어옴·창 닫힘·펫 닫힘) 아이콘 숫자도
@@ -131,7 +129,8 @@
     wal.setAttribute('aria-label', '톱니 지갑' + (TG.W ? ' · 레벨 ' + TG.W.data.lvl + ' · 톱니 ' + TG.W.total() : ''));
     card.setAttribute('aria-label', '카드 도감' + (TG.K && TG.K.total ? ' · ' + TG.K.total() + '장' : ''));
     const auto = G.isAuto(); IC.auto = auto;
-    atk.classList.toggle('man', !auto); atk.querySelector('.pzIcV').textContent = auto ? '자동' : '수동'; atk.setAttribute('aria-pressed', auto ? 'true' : 'false');
+    atk.classList.toggle('man', !auto); atk.setAttribute('aria-pressed', auto ? 'true' : 'false'); atk.setAttribute('aria-label', '소리 방울 ' + (auto ? '자동' : '수동') + ' · 눌러서 바꾸기');
+    document.querySelectorAll('#pzAtkSeg [data-aseg]').forEach((b) => { const on = b.dataset.aseg === (auto ? 'auto' : 'manual'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     const pb = IC.pet && $('pzIcPet'), pl = $('pzIconsL');
     if (pl) pl.classList.toggle('hide', !(show && pb));
     if (pb) { // 연습 전 숨김은 지갑과 같게(펫 단추가 지갑 안에 있음) · 그림 = 고른 펫 / 없으면 둘 · 배지 = 체험 남은 판(가진 펫이면 없음)
@@ -277,8 +276,10 @@
   function uiRects() {
     if (uiCache && performance.now() - uiAt < 1000) return uiCache;
     const out = [], add = (el, m) => { if (!el) return; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (r.width > 1 && r.height > 1) out.push({ x0: r.left - m, y0: r.top - m, x1: r.right + m, y1: r.bottom + m }); };
-    add(document.querySelector('#title .logoImg'), 6); add($('pzMenuBtn'), 6); add($('startBtn'), 8); add(document.querySelector('#sselTitle .sselImg'), 4); add(document.querySelector('#sselTitle .gtxt'), 6); add($('pzHint'), 4); add($('gzBeta'), 4);
-    if (IC.on) document.querySelectorAll('#pzIcons .pzIc, #pzIconsL .pzIc').forEach((b) => add(b, 6)); // 오른쪽 줄 + 왼쪽 「펫」 // 12-01 아이콘 줄(이름 글씨까지 — 버튼 칸)
+    const addBub = (el, m) => { if (!el) return; const cs = getComputedStyle(el); if (cs.display === 'none') return; const r = el.getBoundingClientRect(); if (r.width < 2) return; const s = (TG.H && TG.H.s) || 1; // 12-01: 쎌 말풍선은 줄마다 길이가 달라 — 가장 긴 줄(최대 폭·2줄) 자리로 비켜 둠(test_plaza2 5b 쎄니 이름표가 긴 줄 밑에 깔리던 것)
+      out.push({ x0: r.left - m, y0: Math.min(r.top, r.bottom - 60 * s) - m, x1: Math.max(r.right, r.left + Math.min(300 * s, innerWidth * 0.36) + 24 * s) + m, y1: r.bottom + m }); };
+    add(document.querySelector('#title .logoImg'), 6); add($('pzMenuBtn'), 6); add($('startBtn'), 8); add(document.querySelector('#sselTitle .sselImg'), 4); addBub(document.querySelector('#sselTitle .gtxt'), 6); add($('pzHint'), 4); add($('gzBeta'), 4);
+    if (IC.on) document.querySelectorAll('#pzIcons .pzIc, #pzIconsL .pzIc, #pzAtkSeg').forEach((b) => add(b, 6)); // 오른쪽 줄 + 왼쪽 「펫」 // 12-01 아이콘 줄(이름 글씨까지 — 버튼 칸)
     if (document.body.classList.contains('pzZoom')) return uiCache || out; // 접힌 동안엔 펴졌을 때 자리 그대로
     uiCache = out; uiAt = performance.now(); return out;
   }
@@ -296,11 +297,16 @@
     return true;
   }
   PZ.MIN_PX = 70; PZ.spotOk = spotOk;
-  function crowd(a, x, z) { for (const id in PZ.list) { const b = PZ.list[id]; if (b === a) continue; if (Math.hypot(b.x - x, b.z - z) < GAP || (b.st === 'walk' && Math.hypot(b.tx - x, b.tz - z) < GAP) || (b.home && Math.hypot(b.home[0] - x, b.home[1] - z) < GAP * 0.9)) return true; } return false; }
+  // 12-01: 화면에서 이름표끼리도 안 겹치게(이름표 누르는 칸 52×24 + 여유) — 아이콘 두 칸이 들어가 고를 수 있는 바닥이 줄면 뒤 캐릭터 이름표가 앞 캐릭터 이름표에 겹쳐 잘못 눌리던 것(test_plaza2 6)
+  const _tv = new T.Vector3();
+  function tagXY(x, z, H) { const c = zoneCams()[1]; _tv.set(x, (H || 3) + 0.42, z).project(c); return [(_tv.x + 1) / 2 * TG.R.w, (1 - _tv.y) / 2 * TG.R.h]; }
+  function tagClash(x, z, H, x2, z2, H2) { const p = tagXY(x, z, H), q = tagXY(x2, z2, H2); return Math.abs(p[0] - q[0]) < 60 && Math.abs(p[1] - q[1]) < 28; }
+  function crowd(a, x, z) { for (const id in PZ.list) { const b = PZ.list[id]; if (b === a) continue; if (Math.hypot(b.x - x, b.z - z) < GAP || (b.st === 'walk' && Math.hypot(b.tx - x, b.tz - z) < GAP) || (b.home && Math.hypot(b.home[0] - x, b.home[1] - z) < GAP * 0.9)) return true;
+    if (tagClash(x, z, a.H, b.st === 'walk' ? b.tx : b.x, b.st === 'walk' ? b.tz : b.z, b.H)) return true; } return false; }
   // 집 자리: 설계 자리(HOMES)에서 가장 가까운 「고를 수 있는」 바닥 칸(0.3 간격, 다른 집과 GAP 이상). 못 찾으면 설계 자리 그대로
   function homeFor(a) {
     const h0 = HOMES[a.slot || 0], others = PZ.order.map((id) => PZ.list[id]).filter((b) => b && b !== a && b.home);
-    const far = (x, z) => others.every((b) => Math.hypot(b.home[0] - x, b.home[1] - z) >= GAP);
+    const far = (x, z) => others.every((b) => Math.hypot(b.home[0] - x, b.home[1] - z) >= GAP && !tagClash(x, z, a.H, b.home[0], b.home[1], b.H)); // 12-01: 이름표끼리도
     if (spotOk(h0[0], h0[1], a.H) && far(h0[0], h0[1])) return [h0[0], h0[1]];
     for (let r = 0.3; r <= 4.5; r += 0.3) for (let k = 0; k < 16; k++) { const an = k / 16 * Math.PI * 2, x = h0[0] + Math.cos(an) * r, z = h0[1] + Math.sin(an) * r; if (spotOk(x, z, a.H) && far(x, z)) return [+x.toFixed(2), +z.toFixed(2)]; }
     return [h0[0], h0[1]];
@@ -564,7 +570,7 @@
     if (ok) { if (TG.H.dunClose) TG.H.dunClose(); sselSay('다음은 「' + d.name + '」! 누구랑 갈래? 친구를 골라 봐~', 'cheer'); }
     back();
   }
-  function sselSay(s, face) { const box = $('sselTitle'), t = $('sselTitleTxt'); if (t) t.textContent = s; if (box && TG.H.sselFace) TG.H.sselFace(box, face || 'smile', true); }
+  function sselSay(s, face) { const box = $('sselTitle'), t = $('sselTitleTxt'); if (t) t.textContent = s; if (box && TG.H.sselFace) TG.H.sselFace(box, face || 'smile', true); if (TG.H.sselTitleHold) TG.H.sselTitleHold(3600); } // 12-01: 쎌이 한 말은 3.6초 그대로(안내 줄 순환에 바로 덮이지 않게 — test_plaza2 14)
   // 확대 칸 채우기: 이름 · 소개 말풍선 · 기술 칩 2개(heroes.js 값 그대로) · 시작 · 함께 · 던전 · 뒤로 / 주민: 곧 만나요 · ○○ 던전 가기 · 뒤로
   function panelFill(a) {
     const P = $('pzPanel'); P.style.setProperty('--pc', a.col);

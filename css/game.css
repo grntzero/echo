@@ -1076,15 +1076,22 @@ body.pzMenuOn #pzIcons { visibility: hidden; }
 body.pzIcOn #pzMenu #colRow, body.pzIcOn #pzMenu #walRow, body.pzIcOn #pzMenu #atkPick { display: none !important; } /* 아이콘으로 나온 것은 ☰ 안에서 뺌(중복 X) */
 body:not(.pz2) #pzIcons { display: none !important; }
 
-#atkQuick { position: absolute; left: 0; top: 0; z-index: 25; width: 70px; height: 44px; box-sizing: border-box; padding: 0; border: 2.5px solid #fff; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; background: linear-gradient(#5fdc8c, #23a35a); box-shadow: 0 3px 8px rgba(30,20,60,.35), inset 0 -4px 0 rgba(0,0,0,.18); cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: inherit; touch-action: manipulation; transition: opacity 0.25s; }
-#atkQuick.man { background: linear-gradient(#9a8fb0, #625877); }
-#atkQuick .aqL { font-size: 10.5px; line-height: 1.05; white-space: nowrap; }
-#atkQuick .aqV { font-size: 18px; line-height: 1.05; letter-spacing: -0.5px; }
-#atkQuick.arm { border-color: #ffd23f; animation: aqArm 0.5s ease-in-out infinite alternate; }
-#atkQuick.arm .aqV { color: #ffd23f; font-size: 14px; }
-@keyframes aqArm { 0% { transform: scale(1); } 100% { transform: scale(1.08); } }
-#atkQuick:active { transform: scale(0.93); }
+#atkQuick { position: absolute; left: 0; top: 0; z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 1px; pointer-events: none; transition: opacity 0.25s; }
+#atkQuick .aqL { font-size: 11px; line-height: 1.1; white-space: nowrap; }
+#atkQuick.arm .aqL { color: #ffd23f; }
+#atkQuick .aqSeg { display: flex; gap: 0; padding: 2px; border: 2.5px solid #fff; border-radius: 14px; background: rgba(27,20,36,0.72); box-shadow: 0 3px 8px rgba(30,20,60,.35); pointer-events: auto; }
+#atkQuick .aqB { width: 44px; height: 40px; padding: 0; margin: 0; border: 0; border-radius: 10px; background: transparent; color: #fff; font-family: inherit; font-size: 15px; opacity: 0.45; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#atkQuick .aqB.on { opacity: 1; background: linear-gradient(#5fdc8c, #23a35a); box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+#atkQuick .aqB[data-aq="manual"].on { background: linear-gradient(#b6a3ff, #7a5fd6); }
+#atkQuick .aqB.arm { opacity: 1; outline: 3px solid #ffd23f; outline-offset: -3px; animation: aqArm 0.5s ease-in-out infinite alternate; }
+#atkQuick.compact .aqL { display: none; }
+#atkQuick.compact .aqB.arm span { font-size: 11px; letter-spacing: -0.5px; }
+#atkQuick .aqB.nope { animation: aqNope 0.3s; }
+@keyframes aqArm { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+@keyframes aqNope { 0%, 100% { transform: none; } 30% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
+#atkQuick .aqB:active { transform: scale(0.93); }
 body.cine #atkQuick, body.closeup #atkQuick, body.loot #atkQuick, body.ended #atkQuick, body.panelOpen #atkQuick, body.cardsOpen #atkQuick { opacity: 0 !important; pointer-events: none; }
+body.cine #atkQuick .aqSeg, body.closeup #atkQuick .aqSeg, body.loot #atkQuick .aqSeg, body.ended #atkQuick .aqSeg, body.panelOpen #atkQuick .aqSeg, body.cardsOpen #atkQuick .aqSeg { pointer-events: none; }
 
 /* 12-01 대표: 왼쪽 「펫」 아이콘 — 쎌 안내 캐릭터(#sselTitle .sselImg) 바로 위, 오른쪽 줄과 같은 모양·크기 */
 #pzIconsL { position: absolute; left: calc(max(env(safe-area-inset-left, 0px), 2vw) + min(calc(70px * var(--s)), 18vh) * 0.45 - 22px); bottom: calc(max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.02)) + min(calc(70px * var(--s)), 18vh) + max(6px, calc(10px * var(--s)))); width: 44px; display: flex; flex-direction: column; align-items: center; z-index: 3; transition: transform 0.25s ease, opacity 0.25s ease; --ic: clamp(42px, calc(48px * var(--s)), 54px); }
@@ -1096,3 +1103,13 @@ body.cine #atkQuick, body.closeup #atkQuick, body.loot #atkQuick, body.ended #at
 #pzIconsL .pzIcN { left: auto; right: -14px; background: #ffd23f; color: #1b1424; white-space: nowrap; }
 body.pzZoom #pzIconsL { transform: translateX(-180%); opacity: 0; pointer-events: none; }
 body:not(.pz2) #pzIconsL { display: none !important; }
+
+/* 12-01 대표 2번: 광장 소리 방울 = 그림 + 왼쪽 「자동|수동」 두 칸(고른 쪽 밝게) */
+#pzIcons .pzAtkWrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+#pzIcons .bubIco { width: 86%; height: 86%; display: block; }
+#pzIcons .icAtk .pzIcG, #pzIcons .icAtk.man .pzIcG { background: linear-gradient(#4d7fe0, #2f4fa8); }
+#pzAtkSeg { position: absolute; right: calc(100% + 6px); top: calc((var(--ic) - 49px) / 2); display: flex; gap: 0; padding: 2px; border: 2.5px solid #fff; border-radius: 14px; background: rgba(27,20,36,0.72); box-shadow: 0 3px 8px rgba(30,20,60,.35); }
+#pzAtkSeg .aSB { width: 42px; height: 40px; min-height: 40px; padding: 0; margin: 0; border: 0; border-radius: 10px; background: transparent; color: #fff; font-family: inherit; font-size: 14px; opacity: 0.45; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#pzAtkSeg .aSB.on { opacity: 1; background: linear-gradient(#5fdc8c, #23a35a); box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+#pzAtkSeg .aSB[data-aseg="manual"].on { background: linear-gradient(#b6a3ff, #7a5fd6); }
+#pzAtkSeg .aSB:active { transform: scale(0.93); }
