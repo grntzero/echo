@@ -390,9 +390,12 @@
   // ── 모쉬 큰 소리 「픽셀 빔!」(11-17: 나오자마자 빠르게 돎 — 멈춤 0.08초·회전 0.5초, 머리에 붙어 머리와 같이 돎) ──
   const BEAM = { hold: 0.08, spin: 0.5, turns: 2, grow: 0.1, half: 0.2, fade: 0.2, bossDmg: 12 }; // turns 정수: 머리가 빔과 같이 돌므로 끝나면 앞을 봄(검토 ②3 — 1.5 바퀴면 뒤를 본 채 끝남)
   WV.BEAM = BEAM;
-  WV.beamStart = function (x, z, dir, len, lv) {
+  const BEAM_COL = [0x2fe0f0, 0x5ff0ff, 0xeafeff]; // 빛줄기 3겹 색(halo·box·core) — 모쉬 기본
+  WV.beamStart = function (x, z, dir, len, lv, fx) { // 12-01 fx = 주인공 bigFx(포이 「볼륨 바늘 휙!」 초록 바늘) — 색만(그림), 판정 같음
     const b = WV.beam;
-    Object.assign(b, { on: true, t: 0, x, z, dir, len, lv, bossHit: false });
+    Object.assign(b, { on: true, t: 0, x, z, dir, len, lv, bossHit: false, spark: (fx && fx.spark) || null });
+    const cols = fx && fx.c ? [fx.c, fx.c2 || fx.c, fx.core || 0xffffff] : BEAM_COL;
+    b.arms.forEach((arm) => arm.children.forEach((m, i) => { if (m.material && m.material.uniforms && m.material.uniforms.uCol) m.material.uniforms.uCol.value.set(cols[Math.min(i, 2)]); }));
     b.hit.clear(); b.g.visible = true; b.g.position.set(x, 2.2, z); b.g.rotation.y = dir;
     if (TG.PL.faceFlash) TG.PL.faceFlash(1.6); // 11-17 3차: 빔 나올 때 얼굴 화면 번쩍
     return b;
@@ -417,7 +420,7 @@
       for (let k = 0; k < 4 && !hitA; k++) { const rel = TG.angDiff(a0 + k * Math.PI / 2, ang); if (rel >= -BEAM.half - extra && rel <= sweep + extra) hitA = true; }
       if (!hitA) continue;
       b.hit.add(u.id); u.byBig = true; WV.beamPops++;
-      G.hitUnit(u, 99, b.x, b.z, true, 3, [0.8, 2.2, 2.4]);
+      G.hitUnit(u, 99, b.x, b.z, true, 3, b.spark || [0.8, 2.2, 2.4]);
     }
     const bs = F.boss;
     if (!b.bossHit && bs && bs.state === 'fight' && Math.hypot(bs.x - b.x, bs.z - b.z) < b.len + bs.r * bs.scale) { b.bossHit = true; G.hitBoss(Math.round(BEAM.bossDmg * (1 + b.lv * 0.25)), bs.x, bs.z, true); }
@@ -432,8 +435,8 @@
     b.g.rotation.y = WV.beamAngle();
     for (const arm of b.arms) { arm.scale.set(fade, fade, Math.max(0.01, len)); }
     const y0 = b.g.position.y;
-    if (end <= 0) for (let k = 0; k < 4; k++) { const a = WV.beamAngle() + k * Math.PI / 2; TG.FX.emit(TG.FX.CELL.glow, b.g.position.x + Math.sin(a) * len, y0, b.g.position.z + Math.cos(a) * len, { life: 0.08, size: 1.3, size1: 0.8, color: [0.9, 2.2, 2.5], alpha: 0.45 }); } // 11-17 3차: 네 끝 섬광(번지는 빛)
-    if (spinning) { for (let k = 0; k < 3; k++) if (TG.fr() < 0.9) { const a = WV.beamAngle() + ((TG.fr() * 4) | 0) * Math.PI / 2, r = TG.fra(2, b.len); TG.FX.emit(TG.FX.CELL.dot, b.g.position.x + Math.sin(a) * r, y0 + TG.fra(-0.3, 0.4), b.g.position.z + Math.cos(a) * r, { life: 0.25, size: 0.32, size1: 0, color: [0.8, 2.3, 2.5] }); } } // 훑고 지나간 자리 픽셀 점 (곧은 광선 느낌)
+    if (end <= 0) for (let k = 0; k < 4; k++) { const a = WV.beamAngle() + k * Math.PI / 2; TG.FX.emit(TG.FX.CELL.glow, b.g.position.x + Math.sin(a) * len, y0, b.g.position.z + Math.cos(a) * len, { life: 0.08, size: 1.3, size1: 0.8, color: b.spark || [0.9, 2.2, 2.5], alpha: 0.45 }); } // 11-17 3차: 네 끝 섬광(번지는 빛)
+    if (spinning) { for (let k = 0; k < 3; k++) if (TG.fr() < 0.9) { const a = WV.beamAngle() + ((TG.fr() * 4) | 0) * Math.PI / 2, r = TG.fra(2, b.len); TG.FX.emit(TG.FX.CELL.dot, b.g.position.x + Math.sin(a) * r, y0 + TG.fra(-0.3, 0.4), b.g.position.z + Math.cos(a) * r, { life: 0.25, size: 0.32, size1: 0, color: b.spark || [0.8, 2.3, 2.5] }); } } // 훑고 지나간 자리 픽셀 점 (곧은 광선 느낌)
     else if (!spinning && end <= 0 && TG.fr() < 0.7) { const a = b.dir + ((TG.fr() * 4) | 0) * Math.PI / 2; TG.FX.emit(TG.FX.CELL.sparkle, b.g.position.x + Math.sin(a) * len, y0, b.g.position.z + Math.cos(a) * len, { life: 0.2, size: 0.6, size1: 0, color: [1.5, 2.4, 2.5] }); }
   }
 

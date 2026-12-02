@@ -1,5 +1,5 @@
 /* 에코 제로 — 광장 새 설계 (2026-11-30, 기획 _AI/작업/게임_톱니골던전/광장새설계_20261130/기획_v1.md · 대표 D1~D3 ★추천)
-   · 첫 화면(톱니골 광장)에 8명(주인공 5 세포·허조교·모쉬·쎄니·베리 + 주민 3 포이·로키·킬라톤)이 각자 돌아다님 → 누르면 카메라가 0.8초에 그 캐릭터로 확대 → 자기소개(말풍선·동작·효과음, 사람 목소리 X)
+   · 첫 화면(톱니골 광장)에 8명(주인공 5 세포·허조교·모쉬·쎄니·베리 + 던전 주인 3 포이·로키·킬라톤 — 12-01 부터 셋도 주인공)이 각자 돌아다님 → 누르면 카메라가 0.8초에 그 캐릭터로 확대 → 자기소개(말풍선·동작·효과음, 사람 목소리 X)
      → 주인공은 「이 캐릭터로 시작」, 주민은 「곧 만나요」 + 「○○ 던전 가기」(광장 주민 고르기와 같은 길). 둘러볼 땐 작은 로고·☰·「시작」만, 고르면 글·단추가 접힘.
    · 쎌은 지금처럼 2D 안내자(왼쪽 아래 1줄), 꼬마 쎌은 이번엔 뺌(D1). 첫 방문부터 8명 다 받음(D3 — 첫 화면 뒤 2초부터 하나씩).
    · 그림만: 규칙·난수(TG.sr)·기록·해시와 무관(Math.random 만 씀, 광장은 판 밖). 충돌 없음(AR.colliders 는 읽기만 — 피해 걷기).
@@ -24,7 +24,7 @@
   // ── 캐릭터 목록(펫 자리: kind 'pet' + follow 를 여기에) ──
   const CAST = [
     { id: 'sefo', kind: 'hero' }, { id: 'gunner', kind: 'hero' }, { id: 'moshee', kind: 'hero' }, { id: 'sseni', kind: 'hero' }, { id: 'berri', kind: 'hero' },
-    { id: 'poy', kind: 'res', dun: 'poy_dial' }, { id: 'loki', kind: 'res', dun: 'loki_train' }, { id: 'killaton', kind: 'res', dun: 'killaton_jungle' },
+    { id: 'poy', kind: 'hero', dun: 'poy_dial' }, { id: 'loki', kind: 'hero', dun: 'loki_train' }, { id: 'killaton', kind: 'hero', dun: 'killaton_jungle' }, // 12-01 대표: 포이·로키·킬라톤도 주인공(「이 캐릭터로 시작」) — 'res'(곧 만나요·던전 가기) 틀은 코드에 남김
   ];
   const INTRO = { // 자기소개 말풍선(기획 3장, 실제 이름·개인정보 X)
     sefo: '안녕! 난 세포예요. 확성기 한 번이면 톱니골 안개도 싹~ 같이 세포체조 해 볼래요?',
@@ -32,13 +32,14 @@
     moshee: '삐빅! 모쉬예요. 붐박스에서 푸슝 빔이 나가요. 큰 소리는 픽셀 빔!',
     sseni: '쎄니예요! 소리굽쇠를 띵~ 하면 보라 별이 퐁퐁. 퍼플팡팡 보여 줄게요!',
     berri: '베리예요! 베리 방울 퐁퐁, 꽃 피었다! 안개도 꽃밭으로 바꿔요.',
-    poy: '다이얼 돌리는 포이예요. 「다이얼 기관실」에서 기다릴게요. 같이 천천히 돌려요!',
-    loki: '로키예요! 「말풍선 객차」가 꽉 막혔어요. 빨리빨리 같이 뚫어요!',
-    killaton: '킬라톤이에요~ 「정글 온실」 북을 깨워서 다 같이 떼창 가요!',
+    poy: '다이얼 돌리는 포이예요! 다이얼 파동 딸깍~ 큰 소리는 볼륨 바늘 휙! 같이 가요!',
+    loki: '로키예요! 마이크로 말풍선 퐁! 안개가 깜짝 멈춰요. 다 같이 뛰어 볼까요?',
+    killaton: '킬라톤이에요~ 둥둥 파동으로 북을 깨워요. 둥! 떼창 같이 해요!',
   };
   const SFX = { sefo: ['sfx_wave', 1.0], gunner: ['sfx_whistle_gunner', 1.0], moshee: ['sfx_wave', 1.6], sseni: ['sfx_twinkle_sseni', 1.0], berri: ['sfx_maraca_berri', 1.0] }; // 효과음만(사람 목소리 X)
   // 집 자리(광장 바닥 — 박동탑 앞, 맨홀 (0, 6.2) 둘레). 0번 = 지금 주인공(맨홀 앞 가운데). 걷기는 집 둘레 반지름 WANDER 안
   const HOMES = [[0, 5.3], [-3.8, 5.6], [4.0, 5.5], [-7.0, 2.9], [-2.2, 2.6], [2.5, 2.8], [4.7, 1.7], [1.3, 0.6]]; // 앞줄 3 · 가운데 4 · 뒤 1(가운데 주인공 머리 위로 보이게) — 화면에서 서로 덜 가리게 지그재그(844×390·1280×720 캡처로 맞춤)
+  const LOWSKIP = { poy: 1, loki: 1, killaton: 1 }; // 12-01 느려짐 ② 에서 빼는 셋(옛 주민 자리)
   const WANDER = 1.6, GAP = 1.6, WALK_SPD = 1.35, CAP = 3;
   const MANHOLE = [0, 6.2];
 
@@ -171,7 +172,7 @@
     const rest7 = CAST.filter((c) => c.id !== first).map((c) => c.id);
     let chain = build(first).then(rest);
     chain = chain.then(() => new Promise((ok) => setTimeout(ok, 2000)));
-    rest7.forEach((id) => { chain = chain.then(waitTitle).then(() => (PZ.lvl >= 2 && (CAST.find((c) => c.id === id) || {}).kind === 'res' ? null : build(id))).then(rest); }); // 느려짐 ② 면 주민은 안 받음(데이터·메모리 아낌)
+    rest7.forEach((id) => { chain = chain.then(waitTitle).then(() => (PZ.lvl >= 2 && ((CAST.find((c) => c.id === id) || {}).kind === 'res' || (LOWSKIP[id] && id !== TG.heroId)) ? null : build(id))).then(rest); }); // 느려짐 ② 면 주민은 안 받음(데이터·메모리 아낌)
     chain.then(() => { PZ.done = true; PZ.loadT = PZ.t; });
   }
   function build(id) {
@@ -193,6 +194,7 @@
         });
         if (face) { const map = face.material.map; if (map) { map.wrapS = map.wrapT = T.ClampToEdgeWrapping; map.repeat.set(1 / 7, 1); map.offset.set(0, 0); map.needsUpdate = true; } face.material = new T.MeshBasicMaterial({ map, color: 0xffffff }); face.castShadow = false; face.frustumCulled = false; face.renderOrder = 10; }
         if (h.propNode && h.propScale) model.traverse((o) => { if (o.name === h.propNode) o.scale.multiplyScalar(h.propScale); });
+        if (h.codeProp && TG.RES && TG.RES.makeProp) TG.RES.makeProp(h.codeProp, model, h.height); // 12-01 포이·로키·킬라톤 손 소품(코드 도형 — 판 안 주인공과 같은 것)
         const a = actorBase(c, root, model, gltf, meshes, outlines, bones);
         a.def = h; a.face = face; a.name = h.name; a.col = h.colorCss || '#e5352b';
         a.headK = h.headScale || 1; a.head0 = bones.Head ? bones.Head.scale.x : 1;
@@ -364,7 +366,7 @@
     const cap = PZ.lvl >= 1 ? 0 : CAP;
     for (const id of PZ.order) {
       const a = PZ.list[id]; if (!a) continue;
-      const hideRes = PZ.lvl >= 2 && a.kind === 'res' && !(PZ.zoom && PZ.zoom.a === a);
+      const hideRes = PZ.lvl >= 2 && (a.kind === 'res' || (LOWSKIP[a.id] && a.id !== TG.heroId)) && !(PZ.zoom && PZ.zoom.a === a); // 12-01: 포이·로키·킬라톤은 주인공이 됐어도 느려짐 ② 에선 예전처럼 뺌(지금 주인공이면 둠)
       if (hideRes) { a.root.visible = false; a.deco.visible = false; continue; }
       if (!(PZ.zoom && PZ.zoom.a === a) && PZ.zoom && a.st !== 'frozen') { a.st = 'frozen'; }
       if (!PZ.zoom && a.st === 'frozen') { a.st = 'idle'; a.wait = 0.5 + Math.random() * 2; }

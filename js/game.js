@@ -224,7 +224,7 @@
     G.dunBanner = false; // 11-19 광장에서 첫 던전으로 출발 — 이름 띠는 updateIntro 0.25초에
   }
   // 광장에서 고른 던전·단계(js/dungeons.js DN.sel)로. 튜토리얼 전엔 「방송 파이프 굴」 1단계 고정
-  function pickFromHub() { setDungeon(TG.DN.sel.dun, TG.DN.sel.lv); applyTheme(DUNGEON, LV); if (DUNGEON.res && TG.RES) TG.RES.preload(DUNGEON.owner); } // 11-28 주민 던전 주인 3D 미리 받기(그림만) // 11-25 대표: 튜토리얼 전에도 고른 던전으로(첫 판 안내는 G.tutRun 으로 그대로)
+  function pickFromHub() { setDungeon(TG.DN.sel.dun, TG.DN.sel.lv); applyTheme(DUNGEON, LV); if (DUNGEON.res && TG.RES && DUNGEON.owner !== TG.heroId) TG.RES.preload(DUNGEON.owner); } // 11-28 주민 던전 주인 3D 미리 받기(그림만) // 11-25 대표: 튜토리얼 전에도 고른 던전으로(첫 판 안내는 G.tutRun 으로 그대로)
   // 던전 테마(그림만): 하늘·빛·광장 고리 색. null = 기본(방송 파이프 굴 = 광장)
   const THEME0 = { bg: 0x9fd7f2, sky: 0xdcefff, ground: 0xd9a878, pulse: 0xff7a52 };
   // 11-24 단계 분위기(js/dungeons.js TG.LEVEL_LOOK): 던전 색 위에 단계 색을 mix 만큼 섞음 — 하늘·반구광·햇빛·멀리 안개·바닥 색조·안개/보스 색. 광장(null)은 늘 1단계(낮). 그림만
@@ -338,7 +338,7 @@
     else SSEL('wink', '메아리는 두 번 맞혀야 퐁! 할 수 있지?', 3.0, 2.4);
     if (n > 1) TG.A.countBeep(true);
     if (n > 1 && TG.RES && TG.RES.mode === 'welcome') TG.RES.hide();
-    if (n === 1 && DUNGEON.res && DUNGEON.owner) { TG.H.resSay(DUNGEON.owner, DUNGEON.ownerName, DUNGEON.welcome || '', false, 3.8, DUNGEON.color); if (TG.RES) TG.RES.show(DUNGEON.owner, 'welcome', P()); } // 11-28 주민 던전: 주인이 입구에서 반김(초상 + 3D, 그림만)
+    if (n === 1 && DUNGEON.res && DUNGEON.owner && DUNGEON.owner !== TG.heroId) { TG.H.resSay(DUNGEON.owner, DUNGEON.ownerName, DUNGEON.welcome || '', false, 3.8, DUNGEON.color); if (TG.RES) TG.RES.show(DUNGEON.owner, 'welcome', P()); } // 11-28 주민 던전: 주인이 입구에서 반김(초상 + 3D, 그림만)
   }
   G.fogLeft = function () {
     if (G.phase === 'shelter' || G.floorDone) return 0;
@@ -840,8 +840,8 @@
     else if (DUNGEON.music.end) G.after(12, () => { if (G.cu) TG.A.play(DUNGEON.music.end, { gain: 0.8 }); }); // 세포: 체조 음악 끝 2박(sfx_gym 토막)
     else G.after(12, () => { if (G.cu) TG.A.bgm('bgm_win', 0.25, false); });
     if (home) SSEL('cheer', (DUNGEON.owner === 'sseni' || DUNGEON.owner === 'berri' ? '꼬마 쎌도 ' : '쎌도 ') + '같이 춤! 야호!', G.cu.dur + 0.3); // 홈 던전: 쎌(아이 던전은 꼬마 쎌)이 옆에서 같이 춤
-    else SSEL('cheer', DUNGEON.owner ? DUNGEON.ownerName + ' 던전 주민들이 손을 흔들어!' : '해냈다! 너 최고야!', G.cu.dur + 0.3);
-    if (DUNGEON.res && DUNGEON.owner) { TG.H.resSay(DUNGEON.owner, DUNGEON.ownerName, DUNGEON.cheer || '', true, G.cu.dur + 0.6, DUNGEON.color); if (TG.RES) TG.RES.show(DUNGEON.owner, 'cheer', P()); } // 11-28 주민 던전: 끝 확대 때 주인이 옆에서 같이 환호(초상 + 3D)
+    else SSEL('cheer', DUNGEON.owner ? DUNGEON.ownerName + ' 던전 친구들이 손을 흔들어!' : '해냈다! 너 최고야!', G.cu.dur + 0.3);
+    if (DUNGEON.res && DUNGEON.owner && !home) { TG.H.resSay(DUNGEON.owner, DUNGEON.ownerName, DUNGEON.cheer || '', true, G.cu.dur + 0.6, DUNGEON.color); if (TG.RES) TG.RES.show(DUNGEON.owner, 'cheer', P()); } // 12-01: 내가 그 던전 주인(포이·로키·킬라톤으로 플레이)이면 주인 3D·초상 안 나옴(같은 사람 둘 X) // 11-28 주민 던전: 끝 확대 때 주인이 옆에서 같이 환호(초상 + 3D)
     document.body.classList.add('closeup'); TG.H.cuSkip(true);
     P().cuPose = null;
   }
@@ -943,7 +943,7 @@
       if (kind === 'push') return bigPush(x, z, pow, lv);
       if (kind === 'beam') return bigBeam(x, z, pow, lv);
       if (kind === 'paint') return bigPaint(x, z, pow, lv);
-      const flower = kind === 'flower', R2 = (flower ? BIG.flower.R : 12.5) * pow;
+      const flower = kind === 'flower', R2 = (flower ? BIG.flower.R : 12.5) * pow, bf = TG.hero.bigFx || {}; // 12-01 킬라톤 'drum' 「둥! 떼창!」 = 옛 둥근 파동 틀 그대로(색·글만 bigFx)
       FX.hitstop(80); FX.shake(flower ? 0.4 : 0.75); FX.punch(flower ? 0.05 : 0.1); TG.R.bloomPulse = 0.32; vib('big');
       TG.A.play('sfx_big', { gain: flower ? 0.6 : 1, rate: flower ? 1.15 : 1 }); if (!flower) TG.A.boom(); else TG.A.syn('rescue');
       if (flower) { // 베리 「꽃 피었다!」: 꽃잎 원이 퍼지며 안개 퐁 + 나(와 보조) 회복 1칸 + 꽃잎 보호막 (아이 안전: 큰 폭발·흔들림 작게)
@@ -957,12 +957,13 @@
         FX.text('꽃잎 보호막!', x - 2.2, 2.6, z, 'word'); // 말풍선(머리 위)·연속 글(4.3)과 안 겹치게 왼쪽 아래
         for (let k = 0; k < 6; k++) TG.FL.add(x + Math.cos(k * 1.047) * 2.6, z + Math.sin(k * 1.047) * 2.6, false); // 둘레에 꽃 자국 여섯
       } else {
-        FX.ring(x, z, { r0: 0.8, r1: R2, dur: 0.65, color: 0xe5352b, width: 0.12, hdr: 1.4 });
-        FX.ring(x, z, { r0: 0.8, r1: R2 * 0.88, dur: 0.7, color: 0xffc23a, width: 0.1, delay: 0.12, hdr: 1.3, alpha: 0.85 });
-        FX.ring(x, z, { r0: 0.8, r1: R2 * 0.76, dur: 0.75, color: 0xff8a5b, width: 0.08, delay: 0.24, hdr: 1.3, alpha: 0.8 });
-        FX.ring(x, z, { wall: true, r0: 2.2, r1: R2 * 0.96, dur: 0.6, color: 0xff6a4a, h: 1.6, alpha: 0.45, hdr: 1 });
-        FX.ring(x, z, { wall: true, r0: 2.2, r1: R2 * 0.8, dur: 0.7, color: 0xffd966, h: 1.2, delay: 0.15, alpha: 0.4, hdr: 1 });
+        FX.ring(x, z, { r0: 0.8, r1: R2, dur: 0.65, color: bf.c || 0xe5352b, width: 0.12, hdr: 1.4 });
+        FX.ring(x, z, { r0: 0.8, r1: R2 * 0.88, dur: 0.7, color: bf.c2 || 0xffc23a, width: 0.1, delay: 0.12, hdr: 1.3, alpha: 0.85 });
+        FX.ring(x, z, { r0: 0.8, r1: R2 * 0.76, dur: 0.75, color: bf.c3 || 0xff8a5b, width: 0.08, delay: 0.24, hdr: 1.3, alpha: 0.8 });
+        FX.ring(x, z, { wall: true, r0: 2.2, r1: R2 * 0.96, dur: 0.6, color: bf.c || 0xff6a4a, h: 1.6, alpha: 0.45, hdr: 1 });
+        FX.ring(x, z, { wall: true, r0: 2.2, r1: R2 * 0.8, dur: 0.7, color: bf.c2 || 0xffd966, h: 1.2, delay: 0.15, alpha: 0.4, hdr: 1 });
         FX.noteFlower(x, z, 9 * pow);
+        if (bf.word) { FX.text(bf.word, x, 4.6, z, 'cheer'); TG.A.play('sfx_bonk', { rate: 0.7, gain: 0.6 }); } // 킬라톤: 「둥!」 글 + 낮은 북 소리(그림·소리만)
       }
       FX.dust(x, z, 14, 1.6);
       TG.AS.onBig(x, z, G); // 보조 캐릭터도 함께 (60초에 한 번)
@@ -1028,12 +1029,13 @@
   function bigPush(x, z, pow, lv) {
     const FX = TG.FX, F = TG.F, Pu = BIG.push, R2 = Pu.R * pow, dir0 = G.fireOn ? G.fireDir : G.faceDir;
     FX.hitstop(60); FX.shake(0.4); FX.punch(0.06); TG.R.bloomPulse = 0.3; vib('big');
-    TG.A.play('sfx_big', { gain: 0.8, rate: 1.1 }); TG.A.countBeep(true);
-    FX.ring(x, z, { r0: 0.8, r1: R2, dur: 0.45, color: 0xa7b04f, width: 0.16, hdr: 1.4 });
-    FX.ring(x, z, { r0: 0.8, r1: R2 * 0.8, dur: 0.5, color: 0xffe88a, width: 0.1, delay: 0.08, hdr: 1.3, alpha: 0.85 });
-    FX.ring(x, z, { wall: true, r0: 1.5, r1: R2, dur: 0.5, color: 0xdce383, h: 1.4, alpha: 0.4, hdr: 1 });
+    const bf = TG.hero.bigFx || {}; // 12-01 3인주인공: 로키 「다 같이 뛰어!」도 이 틀(색·글만 bigFx — 그림만, 규칙 같음)
+    TG.A.play('sfx_big', { gain: 0.8, rate: 1.1 }); if (bf.word) TG.A.play('sfx_bonk', { rate: 1.3, gain: 0.45 }); else TG.A.countBeep(true);
+    FX.ring(x, z, { r0: 0.8, r1: R2, dur: 0.45, color: bf.c || 0xa7b04f, width: 0.16, hdr: 1.4 });
+    FX.ring(x, z, { r0: 0.8, r1: R2 * 0.8, dur: 0.5, color: bf.c2 || 0xffe88a, width: 0.1, delay: 0.08, hdr: 1.3, alpha: 0.85 });
+    FX.ring(x, z, { wall: true, r0: 1.5, r1: R2, dur: 0.5, color: bf.c3 || 0xdce383, h: 1.4, alpha: 0.4, hdr: 1 });
     FX.dust(x, z, 12, 1.4);
-    for (let k = 0; k < 16; k++) { const a = (k / 16) * 6.283; FX.emit(FX.CELL.note, x + Math.sin(a) * 2.2, 1.2, z + Math.cos(a) * 2.2, { vx: Math.sin(a) * 9, vy: 2, vz: Math.cos(a) * 9, life: 0.5, size: 0.5, size1: 0.1, color: [2.2, 2.3, 1.0], drag: 2, rot: 0 }); }
+    for (let k = 0; k < 16; k++) { const a = (k / 16) * 6.283; FX.emit(FX.CELL.note, x + Math.sin(a) * 2.2, 1.2, z + Math.cos(a) * 2.2, { vx: Math.sin(a) * 9, vy: 2, vz: Math.cos(a) * 9, life: 0.5, size: 0.5, size1: 0.1, color: bf.spark || [2.2, 2.3, 1.0], drag: 2, rot: 0 }); }
     let n = 0;
     for (const u of F.list) {
       if (u.state !== 'live' || u.kind === 'cocoon') continue;
@@ -1044,7 +1046,7 @@
       FX.emit(FX.CELL.sparkle, u.x, u.y + 1.2, u.z, { vy: 2, life: 0.3, size: 0.6, size1: 0, color: [2.4, 2.4, 1.2] });
     }
     G.flyN += n;
-    if (n) FX.text('밀착!', x + Math.sin(dir0) * 2.4, 3.6, z + Math.cos(dir0) * 2.4, 'word');
+    if (n) FX.text(bf.word || '밀착!', x + Math.sin(dir0) * 2.4, 3.6, z + Math.cos(dir0) * 2.4, 'word');
     TG.AS.onBig(x, z, G); // 보조 캐릭터도 함께 (60초에 한 번)
     const b = F.boss;
     if (b && b.state === 'fight' && Math.hypot(b.x - x, b.z - z) < R2 + 3) G.after(10, () => G.hitBoss(Math.round(Pu.boss * (1 + lv * 0.25)), b.x, b.z, true));
@@ -1055,14 +1057,15 @@
   function bigBeam(x, z, pow, lv) {
     const FX = TG.FX, dir = G.fireOn ? G.fireDir : G.faceDir, R2 = BIG.beam.R * pow;
     FX.hitstop(60); FX.shake(0.35); FX.punch(0.05); TG.R.bloomPulse = 0.3; vib('big');
-    TG.A.play('sfx_big', { gain: 0.75, rate: 1.05 }); TG.A.play('sfx_pick', { rate: 2.2, gain: 0.5 });
-    FX.ring(x, z, { r0: 0.8, r1: 5, dur: 0.45, color: 0x2fe0f0, width: 0.14, hdr: 1.3 });
+    const bf = TG.hero.bigFx || {}; // 12-01 3인주인공: 포이 「볼륨 바늘 휙!」도 이 틀(색·글·몸 돌기만 bigFx — 그림만, 규칙 같음)
+    TG.A.play('sfx_big', { gain: 0.75, rate: 1.05 }); TG.A.play('sfx_pick', { rate: bf.word ? 1.6 : 2.2, gain: 0.5 });
+    FX.ring(x, z, { r0: 0.8, r1: 5, dur: 0.45, color: bf.c || 0x2fe0f0, width: 0.14, hdr: 1.3 });
     FX.dust(x, z, 10, 1.3);
-    for (let k = 0; k < 4; k++) { const a = dir + k * Math.PI / 2; for (let j = 1; j <= 5; j++) FX.emit(FX.CELL.dot, x + Math.sin(a) * j * 1.6, 2.2, z + Math.cos(a) * j * 1.6, { vy: 1.5, life: 0.5 + j * 0.05, size: 0.4, size1: 0.1, color: [0.9, 2.3, 2.5], drag: 3 }); }
+    for (let k = 0; k < 4; k++) { const a = dir + k * Math.PI / 2; for (let j = 1; j <= 5; j++) FX.emit(FX.CELL.dot, x + Math.sin(a) * j * 1.6, 2.2, z + Math.cos(a) * j * 1.6, { vy: 1.5, life: 0.5 + j * 0.05, size: 0.4, size1: 0.1, color: bf.spark || [0.9, 2.3, 2.5], drag: 3 }); }
     TG.PL.face && TG.PL.face('stareyes', 1.9); // 큐브 얼굴 별눈(빛줄기가 뻗어 나가는 연출)
     G.beamN++;
-    G.after(2, () => { if (isPlay()) TG.WV.beamStart(P().x, P().z, dir, R2, lv); });
-    G.after(2 + Math.round(TG.WV.BEAM.hold * 60), () => { if (isPlay() && TG.WV.beam.on) { TG.A.play('sfx_wave', { rate: 1.6, gain: 0.7 }); TG.A.play('sfx_pick', { rate: 1.4, gain: 0.5 }); FX.shake(0.3); FX.text('샥!', P().x + 1.5, 4.4, P().z, 'word'); } });
+    G.after(2, () => { if (isPlay()) { TG.WV.beamStart(P().x, P().z, dir, R2, lv, bf); if (bf.spin === 'body') P().spin = { t: 0, dur: TG.WV.BEAM.hold + TG.WV.BEAM.spin, turns: TG.WV.BEAM.turns }; } }); // 포이: 몸이 바늘과 같이 돎(그림만)
+    G.after(2 + Math.round(TG.WV.BEAM.hold * 60), () => { if (isPlay() && TG.WV.beam.on) { TG.A.play('sfx_wave', { rate: 1.6, gain: 0.7 }); TG.A.play('sfx_pick', { rate: 1.4, gain: 0.5 }); FX.shake(0.3); FX.text(bf.word || '샥!', P().x + 1.5, 4.4, P().z, 'word'); } });
     TG.AS.onBig(x, z, G); // 보조 캐릭터도 함께 (60초에 한 번)
     return true;
   }
@@ -2110,7 +2113,7 @@
         hub: { dungeon: DUNGEON.id, name: DUNGEON.name, tutDone: tutDone(), tutRun: !!G.tutRun, tag: (document.getElementById('hubTag') || {}).textContent || '', lv: LV, lvName: TG.LEVELS[LV].name, k: Object.assign({}, LK), sel: Object.assign({}, TG.DN.sel), cleared: TG.DN.cleared(DUNGEON.id), theme: G.themeId }, // 11-19 광장·튜토리얼 / 11-24 던전·단계
         floorCfg: { budget: FL(G.floor).budget, cap: FL(G.floor).cap, spd: +FL(G.floor).spd.toFixed(3), iv: FL(G.floor).iv.map((v) => +v.toFixed(3)) }, fogHp: F.list.filter((u) => u.state === 'live' && u.kind === 'bubble').map((u) => u.maxHp).slice(0, 5),
         cu: G.cu ? { t: +G.cu.t.toFixed(2), dur: G.cu.dur, skip: G.cu.skip, done: G.cu.done, home: G.cu.home } : null, camDist: +cam.dist.toFixed(2), bgm: TG.A.bgmName, tempLoops: Object.assign({}, TG.A.tempUsed || {}), skipShown: !!(TG.H.cuSkipBtn && !TG.H.cuSkipBtn.classList.contains('hide')), // 11-24 확대 연출·음악
-        heroWait: G.heroWait || null, face: TG.PL.faceState ? TG.PL.faceState() : null,
+        heroWait: G.heroWait || null, replayWait: G.replayWait || null, face: TG.PL.faceState ? TG.PL.faceState() : null,
         // 11-24 허조교·모쉬 던전 규칙 상태
         rule: Object.assign({}, RULE, { boss: RULE.boss ? RULE.boss.var : null }), beta: TG.beta(), res: G.res ? Object.assign({}, G.res, { pads: G.res.pads.map((q) => +q.cd.toFixed(2)), drums: G.res.drums.map((v) => +v.toFixed(2)) }) : null, dialT: TG.F.list.filter((u) => u.dialT > 0).length, bubs: TG.F.list.filter((u) => u.state === 'live' && u.bub).length, bubJ: TG.F.list.filter((u) => u.bubJ > 0).length, bossPat: TG.F.boss && TG.F.boss.pat ? TG.F.boss.pat.type + (TG.F.boss.pat.rush ? ':rush' : '') + (TG.F.boss.pat.rail ? ':rail' : '') + (TG.F.boss.pat.drum4 ? ':drum' + TG.F.boss.pat.drum4 : '') + (TG.F.boss.pat.two ? ':two' : '') : null, bossOrderN: TG.F.boss && TG.F.boss.order ? TG.F.boss.order.map((r) => r.length) : null, bossDrops: TG.F.boss ? TG.F.boss.drops.length : 0, bossLv: TG.F.boss ? TG.F.boss.lv || null : null, lineN: G.lineN || 0, lines: F.list.filter((u) => u.state === 'live' && u.line).length, wallPops: F.wallPops || 0, mirrorN: G.mirrorN || 0, mirrors: F.list.filter((u) => u.state === 'live' && u.mirror).length, mirrorChains: G.mirrorChains || 0,
         darkN: G.darkN || 0, darks: F.list.filter((u) => u.state === 'live' && u.dark).length, darkPops: G.darkPops || 0, darkK: +(G.darkK || 0).toFixed(3), hemi: +TG.R.hemi.intensity.toFixed(3), callN: G.callN || 0, beatN: G.beatN || 0, cuPose: p.cuPose ? { name: p.cuPose.name, t: +p.cuPose.t.toFixed(2) } : null, cuPoseK: +(TG.PL.cuPoseK || 0).toFixed(3), bossVar: F.boss ? (F.boss.variant || null) : null, bossOrder: F.boss && F.boss.order ? F.boss.order.length : 0,
@@ -2242,6 +2245,7 @@
     hsReset() { G.hsFrames = 0; },
     // 그리기 없이 규칙 계산만 n걸음 (빠른 시험용). 카드는 봇/첫 장으로 바로 고름
     run(n) {
+      if (G.replayWait) return api.state(); // 12-01 기록 주인공 모델 받는 중(replay) — 판 시작 전이라 걸음 없음
       G.fast = true;
       let guard = 0;
       for (let i = 0; i < n && guard < n * 4; guard++) { const t0 = G.tick; simTick(); if (G.tick !== t0) i++; if (G.phase === 'result') break; }
@@ -2250,7 +2254,12 @@
     },
     // 입력 기록 (같은 시드 + 이 기록 → 같은 결과)
     rec() { return G.rec ? JSON.parse(JSON.stringify(G.rec)) : null; },
-    replay(rec) { if (!rec || rec.v !== REC_V) { console.warn('옛 기록(v' + (rec && rec.v) + ') — 규칙이 바뀌어 재생하지 않음(지금 v' + REC_V + ')'); return false; } G.replay = rec; G.bot = false; startPlay(true); return true; },
+    replay(rec) { if (!rec || rec.v !== REC_V) { console.warn('옛 기록(v' + (rec && rec.v) + ') — 규칙이 바뀌어 재생하지 않음(지금 v' + REC_V + ')'); return false; } G.replay = rec; G.bot = false;
+      // 12-01 3인주인공(시험에서 찾음 — 기존 허조교·모쉬·쎄니·베리도 같음): 기록 주인공 모델이 아직 안 받아졌으면 판 도중에 모델이 늦게 와서 PL.setHero → PL.reset(자리·체력 초기화)이 판 중간에 일어나 재생이 어긋났음
+      //  → 모델을 다 받은 뒤 판을 시작(그동안 run() 은 걸음 없이 상태만 돌려줌 = G.replayWait). 못 받으면 예전처럼 세포 모습으로 바로 시작
+      { const h = TG.HEROES[rec.hero || 'sefo'], need = h && h.model !== 'sefo' && TG.M.hero && !TG.M.has(h.model) ? h.model : null;
+        if (need) { G.replayWait = need; const go = () => { if (G.replay === rec && G.replayWait === need) { G.replayWait = null; startPlay(true); } }; TG.M.hero(need).then(go, go); return true; } }
+      startPlay(true); return true; },
     recVersion: REC_V,
     result() { return G.result || null; },
     texts() { return TG.H.allText(); },

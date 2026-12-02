@@ -422,6 +422,9 @@ body:not(.touch) #btnSnd { opacity: 0.85; }
 #charPick .atkB.sseni.on { background: linear-gradient(#cdb0ff, #a46bff 60%, #7a46d6); }
 #charPick .atkB.gunner.on { background: linear-gradient(#dce383, #a7b04f 60%, #76802e); color: #1f2410; }
 #charPick .atkB.moshee.on { background: linear-gradient(#a6f3ff, #2fe0f0 60%, #119fb3); color: #0b2a30; }
+#charPick .atkB.poy.on { background: linear-gradient(#b8f5cf, #5fd38a 60%, #2f9a58); color: #10291a; } /* 12-01 3인주인공 */
+#charPick .atkB.loki.on { background: linear-gradient(#fff0a8, #ffc21c 60%, #d99a00); color: #2a1f05; }
+#charPick .atkB.killaton.on { background: linear-gradient(#d6dcff, #8999e8 60%, #5a68c0); color: #151a33; }
 #charPick .atkB.busy { opacity: 0.55; } /* 주인공 모델 받는 중 (js/game.js setHeroNow) */
 #charPick .atkB.busy .ol::after { content: '…'; }
 body.heroWait #startBtn { opacity: 0.55; pointer-events: none; }

@@ -19,6 +19,16 @@
     return g;
   }
   const PROP_BONE = { poy: 'LeftHand', loki: 'RightHand', killaton: 'LeftHand' };
+  // 12-01 3인주인공: 포이·로키·킬라톤을 주인공(js/player.js)·광장 주인공 칸(js/plaza.js)으로 쓸 때도 같은 손 소품 — model = 키(height)만큼 키운 gltf.scene. 붙인 소품 그룹을 돌려줌(없으면 null)
+  RS.makeProp = function (id, model, height) {
+    if (!PROP_BONE[id] || !model) return null;
+    let hand = null; model.traverse((o) => { if (!hand && o.isBone && o.name.endsWith(PROP_BONE[id])) hand = o; });
+    if (!hand) return null;
+    model.updateMatrixWorld(true); const pg = prop(id), ws = new T.Vector3(); hand.getWorldScale(ws);
+    const rs = new T.Vector3(); (model.parent || model).getWorldScale(rs); // 부모(주인공 root·body)가 이미 키워져 있어도 키 기준 그대로
+    pg.scale.setScalar((height || HEIGHT[id] || 2.75) * (rs.x || 1) / (ws.x || 1)); hand.add(pg); pg.name = id + '_codeprop';
+    return pg;
+  };
   // 11-28 포즈판: 주인 대표 포즈(시안1 그대로 — LOKI 오른손 마이크 들기 · KILLATON 오른손 엄지척 · POY 왼손 다이얼 앞으로 내밀기).
   //   그림만·크레딧 0: 동작 클립 위에 「포즈 팔」 위팔·아래팔 뼈만 겹쳐 돌림(반대 팔·몸·다리는 클립 그대로 — 입구 손 흔들기·끝 환호 유지).
   //   방향 = 주인 바닥(root) 기준(앞 +z · 위 +y, 캐릭터 오른쪽 = −x). 소품은 손 뼈 자식 그대로 두고 방향만 바닥 기준으로 맞춤(마이크 머리 위로·다이얼 얼굴 위앞으로·엄지 위로).

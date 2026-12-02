@@ -13,7 +13,7 @@
     if (PL.root) {
       [PL.root, PL.ring, PL.aim].concat(PL.chargeRings || []).forEach((o) => { if (o && o.parent) o.parent.remove(o); });
       if (PL.back34 && PL.back34.parent) PL.back34.parent.remove(PL.back34);
-      const drop = []; PL.model.traverse((o) => { if (o.userData.isOutline) drop.push(o); }); drop.forEach((o) => o.parent && o.parent.remove(o)); // 지난번 외곽선·실루엣 껍데기 걷어냄
+      const drop = []; PL.model.traverse((o) => { if (o.userData.isOutline || /_codeprop$/.test(o.name)) drop.push(o); }); drop.forEach((o) => o.parent && o.parent.remove(o)); // 지난번 외곽선·실루엣 껍데기 걷어냄 // 12-01: 코드 손 소품(포이·로키·킬라톤)도 걷어냄(같은 모델을 다시 고르면 새로 붙임 — 두 겹 X)
       if (PL.faceScr && PL.faceScr.material) PL.faceScr.material.dispose(); // MOSHEE 표정 재질(바꿀 때마다 새로 만듦)
       PL.bones = null; PL._ovl = null; PL.headP0 = null; PL.flashT = 0; PL.outlines = null; PL.mats = null; PL.mega = null; PL.back34 = null; PL.wand = null; PL.xray = null; PL.special = null; PL.faceScr = null;
     }
@@ -401,7 +401,7 @@
       rotW(B.Spine02, right, -0.2 * wind - 0.15 * hit);  // 가슴 펴기
       rotW(B.RightArm, right, -2.2 * k); rotW(B.RightForeArm, right, -1.8 * k); rotW(B.RightArm, fwd, 0.6 * k); // 오른손 → 입 앞(호각)
       rotW(B.LeftArm, right, -2.2 * k); rotW(B.LeftArm, fwd, -0.3 * k);                                   // 왼팔 → 앞으로 쭉(「올려놔!」)
-    } else if (id === 'sefo') { // 11-18 대표: 확성기로 소리 지르는 느낌 — 오른손(확성기)을 입 앞으로 올려 앞으로 내밀고, 고개를 살짝 젖힘·몸은 앞으로 쏠림. 0.07초에 올리고 0.3초까지 들고 0.45초에 제자리
+    } else if (id === 'sefo' || PL.hero.shotPose === 'mega') { // 12-01 로키(shotPose 'mega')도 같은 자세 — 오른손 마이크를 입 앞으로. 11-18 대표: 확성기로 소리 지르는 느낌 — 오른손(확성기)을 입 앞으로 올려 앞으로 내밀고, 고개를 살짝 젖힘·몸은 앞으로 쏠림. 0.07초에 올리고 0.3초까지 들고 0.45초에 제자리
       const up = r < 0.07 ? r / 0.07 : r < 0.3 ? 1 : r < 0.45 ? 1 - (r - 0.3) / 0.15 : 0, push = r < 0.07 ? 0 : r < 0.16 ? (r - 0.07) / 0.09 : r < 0.36 ? 1 - (r - 0.16) / 0.2 : 0;
       PL.shotPoseK = up;
       const MP = PL.__pose || MEGA_POSE; // [위팔 올림, 팔꿈치, 안쪽] — 시험용 덮어쓰기(__pose) 없으면 기본값
@@ -467,7 +467,7 @@
     if (PL.hero.pose) for (const k in PL.hero.pose) { const b = B[k]; if (b) { const e = PL.hero.pose[k]; b.rotateX(e[0]); b.rotateY(e[1]); b.rotateZ(e[2]); } } // 11-16 밤: 뼈 회전 덧칠(베리 편 손 → 쥐는 손처럼, heroes.js pose) — 동작 위에 매 프레임 더함(mixer 가 매 프레임 다시 쓰므로 쌓이지 않음)
     // 11-17 모쉬 「픽셀 빔!」: 빔이 도는 동안 머리(큐브)도 같은 각도로 돎 — 세계 위 축 기준, mixer 가 매 프레임 다시 쓰므로 쌓이지 않음(한 몸)
     { const bm = TG.WV && TG.WV.beam; PL.headSpin = 0;
-      if (bm && bm.on && B.Head) { const ang = TG.WV.beamAngle() - bm.dir; PL.headSpin = ang; B.Head.parent.updateWorldMatrix(true, false); B.Head.parent.getWorldQuaternion(spinQ); spinAx.set(0, 1, 0).applyQuaternion(spinQ.invert()).normalize(); B.Head.quaternion.premultiply(spinQ.setFromAxisAngle(spinAx, ang)); } }
+      if (bm && bm.on && B.Head && !(PL.hero.bigFx && PL.hero.bigFx.spin === 'body')) { /* 12-01 포이 「볼륨 바늘 휙!」은 머리 대신 몸이 돎(game.js bigBeam → PL.spin) */ const ang = TG.WV.beamAngle() - bm.dir; PL.headSpin = ang; B.Head.parent.updateWorldMatrix(true, false); B.Head.parent.getWorldQuaternion(spinQ); spinAx.set(0, 1, 0).applyQuaternion(spinQ.invert()).normalize(); B.Head.quaternion.premultiply(spinQ.setFromAxisAngle(spinAx, ang)); } }
     shotPose(dt); // 11-17 2차: 소리 낼 때 주인공별 몸동작 덧칠(허조교 호각 고함·모쉬 머리 내밀기) — 세계 축 기준 뼈 회전·이동, mixer 가 매 프레임 다시 쓰므로 쌓이지 않음
     cuPose(dt);   // 11-24 던전 끝 확대 동작 덧칠(허조교 헬멧·경례·엄지 척 / 모쉬 DJ 포즈) — game.js 가 PL.cuPose 를 켬, 같은 방식(쌓이지 않음)
 
@@ -602,6 +602,10 @@
     if (PL.hero.propNode) { // 베리 딸기 막대·세포 확성기(v0)·쎄니 소리굽쇠·MOSHEE 붐박스(RightHand 자식)·허조교 호루라기(Spine 자식)는 GLB 안 노드 (tools/build_hero.py) — 찾아서 소리 낼 때 톡 커지게만
       PL.model.traverse((o) => { if (o.name === PL.hero.propNode) PL.wand = o; });
       if (PL.wand) { PL.wandS0 = PL.wand.scale.clone(); if (PL.hero.propScale) { PL.wandS0.multiplyScalar(PL.hero.propScale); PL.wand.scale.copy(PL.wandS0); } } // 11-18 propScale: 세포 확성기 1.55배(GLB 확성기가 몸 대비 작아 들고 있는 느낌이 안 났음)
+    }
+    if (!PL.wand && PL.hero.codeProp && TG.RES && TG.RES.makeProp) { // 12-01 3인주인공: 포이 다이얼·로키 마이크·킬라톤 LP — 3D 에 없어 던전 주인 때와 같은 코드 도형을 손 뼈에(소리 낼 때 톡 커짐은 위 wand 와 같이)
+      const pg = TG.RES.makeProp(PL.hero.codeProp, PL.model, PL.HEIGHT);
+      if (pg) { PL.wand = pg; PL.wandS0 = pg.scale.clone(); pg.traverse((o) => { if (o.isMesh && !o.userData.isOutline) o.renderOrder = 9; }); }
     }
     if (B.RightHand && PL.hero.prop === 'mega') { // 몸통에 달고 매 프레임 손 위치로 옮김 → 늘 앞을 향해 위에서도 원뿔로 보임 (단위: 월드)
       const g = new T.Group();
