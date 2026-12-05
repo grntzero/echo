@@ -89,7 +89,7 @@
     const po = v.pose, PS = POSE[v.id]; if (!po || !PS) return;
     v.pw = Math.max(0, Math.min(1, v.pw + dt / 0.35)); /* 11-30 dt<0 = 포즈 풀기(js/plaza.js 걸을 때) — 0 아래로 안 내려감 */ const w = v.pw * v.pw * (3 - 2 * v.pw); // 0.35초에 부드럽게 포즈로
     v.root.updateMatrixWorld(true);
-    const wb = Math.sin((tt == null ? RS.t : tt) * 6.5) * PS.wob, f = PS.fore; // 박자 맞춰 살짝(마이크 들썩·엄지 콕·다이얼 내밀기)
+    const wb = TG.dm.sin((tt == null ? RS.t : tt) * 6.5) * PS.wob, f = PS.fore; // 박자 맞춰 살짝(마이크 들썩·엄지 콕·다이얼 내밀기)
     aim(v, po.arm, po.fore, PS.up, w); aim(v, po.fore, po.hand, [f[0], f[1] + wb, f[2] - wb * 0.5], w);
     if (PS.hand) { const k = 1 + (PS.hand - 1) * w; po.hand.scale.setScalar(po.h0 * k); if (po.prop) po.prop.scale.setScalar(po.ps0 / k); po.hand.updateMatrixWorld(true); } // 편 손을 작게 → 주먹 도형이 덮음(킬라톤 엄지척)
     if (po.prop) { // 소품 방향 = 몸 기준 dir(손목 회전과 무관) · 손끝 쪽 off + 몸 기준 lift 만큼(키 배)
@@ -127,11 +127,11 @@
     const v = RS.vis; if (!RS.on || !v) return;
     RS.t += dt; v.mixer.update(dt); if (v.head && v.hs !== 1) v.head.scale.setScalar(v.head0 * v.hs); // 동작 클립엔 머리 크기 트랙이 없어 매번 다시
     applyPose(v, dt); // 11-28 포즈판(멈춤 중에도 — mixer.update(0) 이 클립 자세로 되돌리므로 매번 다시)
-    const k = Math.min(1, RS.t / 0.35), pop = k < 1 ? 1 + Math.sin(k * Math.PI) * 0.18 : 1;
+    const k = Math.min(1, RS.t / 0.35), pop = k < 1 ? 1 + TG.dm.sin(k * Math.PI) * 0.18 : 1;
     let s = k * pop;
     if (RS.mode === 'welcome') { if (RS.t > 4.2) s *= Math.max(0, 1 - (RS.t - 4.2) / 0.35); if (RS.t > 4.6) { TG.FX.popBurst(RS.x, 1.6, RS.z, 1.0); RS.hide(); return; } }
-    v.root.scale.setScalar(Math.max(0.01, s)); v.root.position.y = RS.mode === 'cheer' ? Math.abs(Math.sin(RS.t * 5.2)) * 0.25 : 0;
-    v.ring.material.opacity = 0.5 + 0.3 * Math.sin(RS.t * 6);
+    v.root.scale.setScalar(Math.max(0.01, s)); v.root.position.y = RS.mode === 'cheer' ? Math.abs(TG.dm.sin(RS.t * 5.2)) * 0.25 : 0;
+    v.ring.material.opacity = 0.5 + 0.3 * TG.dm.sin(RS.t * 6);
     if (TG.fr() < 0.05) TG.FX.emit(TG.FX.CELL.note, RS.x + TG.fra(-0.8, 0.8), 3.2 + TG.fra(0, 0.8), RS.z, { vy: TG.fra(1, 2), life: 0.8, size: 0.5, size1: 0.2, color: [2.4, 2.0, 0.6], rot: 0, pop: true });
   };
 
@@ -222,10 +222,10 @@
   const shNow = () => { const G = TG.G; return PZ.fixShift != null ? PZ.fixShift : G.titleShiftT != null ? G.titleShiftT : (G.titleShift || 0); };
   function titleCams(shList) {
     const G = TG.G, c0 = TG.R.camera, f = (G.titleFitT || G.titleFit || 1) * (PZ.camK || 1), sh = G.titleShiftT != null ? G.titleShiftT : (G.titleShift || 0), px = 0, pz = 3.5;
-    const tz = pz - 0.6 * f, ty = 2.0 * f, d = 9.6 * f, pitch = 0.36, cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const tz = pz - 0.6 * f, ty = 2.0 * f, d = 9.6 * f, pitch = 0.36, cp = TG.dm.cos(pitch), sp = TG.dm.sin(pitch);
     const shs = shList ? shList.map((v) => (v === 'cur' ? sh : v === 'max' ? 1.6 * f : v)) : PZ.fixShift != null ? [PZ.fixShift] : [sh].filter((v, i, a) => a.findIndex((w) => Math.abs(w - v) < 0.05) === i); // 주민이 있으면 주인공 옆 밀기(titleShift)는 「3줄 말풍선 자리」 기준으로 고정(RS.plazaBub → game.js) → 지금 값 하나로 봄
     const out = []; for (const sx of shs) for (const yaw of [-0.31, -0.18, -0.05]) out.push([sx, yaw]);
-    return out.map(([sx, yaw]) => { const tx = px - 3.0 * f + sx; const c = _cam.clone(); c.copy(c0); c.position.set(tx + Math.sin(yaw) * cp * d, ty + sp * d, tz + Math.cos(yaw) * cp * d); c.lookAt(tx, ty, tz); c.updateMatrixWorld(); c.updateProjectionMatrix(); return c; });
+    return out.map(([sx, yaw]) => { const tx = px - 3.0 * f + sx; const c = _cam.clone(); c.copy(c0); c.position.set(tx + TG.dm.sin(yaw) * cp * d, ty + sp * d, tz + TG.dm.cos(yaw) * cp * d); c.lookAt(tx, ty, tz); c.updateMatrixWorld(); c.updateProjectionMatrix(); return c; });
   }
   function rectAt(c, x, z, H, cv) { // 몸(발~머리)·이름표 화면 사각형
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, ty0 = 1e9, ty1 = -1e9, tx0 = 1e9, tx1 = -1e9;
@@ -241,7 +241,7 @@
     const hh = ((TG.hero && TG.hero.height) || 2.75) * 1.08, hcams = PZ.heroAll ? titleCams([0, 'cur', 'max']) : cams, hero = cams.map((c, i) => { // 주인공(첫 자리) 화면 칸 — heroAll 이면 옆 밀기 0~최대 전부 합침(주민은 화면에 붙어 있고 주인공만 미끄러짐)
       let u = null; for (let j = 0; j < hcams.length; j++) { if (hcams.length !== cams.length && (j % 2) !== (i % 2)) continue; if (hcams.length === cams.length && j !== i) continue; const b = rectAt(hcams[j], 0, 3.5, hh, cv).body; u = u ? { x0: Math.min(u.x0, b.x0), y0: Math.min(u.y0, b.y0), x1: Math.max(u.x1, b.x1), y1: Math.max(u.y1, b.y1) } : b; } return u; });
     const cols = (TG.AR && TG.AR.colliders) || [], ids = PLAZA_IDS.filter((id) => PZ.list[id]);
-    const cand = []; for (let x = -7; x <= 7.01; x += 0.25) for (let z = -3; z <= 7.51; z += 0.25) { if (Math.hypot(x, z - 3.5) < 2.1) continue; if (cols.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 0.6)) continue; cand.push([x, z]); }
+    const cand = []; for (let x = -7; x <= 7.01; x += 0.25) for (let z = -3; z <= 7.51; z += 0.25) { if (TG.dm.hypot(x, z - 3.5) < 2.1) continue; if (cols.some((c) => TG.dm.hypot(x - c.x, z - c.z) < c.r + 0.6)) continue; cand.push([x, z]); }
     const lowK = PZ.lowK == null ? 0.4 : PZ.lowK, upK = PZ.upK == null ? 0.22 : PZ.upK; if (PZ.tagY != null) TAG_Y = PZ.tagY;
     const feas = (id, k) => { // 혼자 설 수 있는 칸(화면 밖·글·단추·쎌·주인공 X), 방향 점수 순
       const dv = PLAZA_DIR[id], H = (HEIGHT[id] || 2.75) * k, out = [];
@@ -256,12 +256,12 @@
           else if (z >= 3.5 && ov(r.all, hero[i])) ok = false;                            // 주인공 앞: 주인공을 가리면 X
         }
         if (!ok) continue;
-        const dx = x, dz = z - 3.5, L = Math.hypot(dx, dz) || 1; out.push({ id, x, z, k, rs, s: (dx * dv[0] + dz * dv[1]) / L - Math.abs(L - 3.2) * 0.05 });
+        const dx = x, dz = z - 3.5, L = TG.dm.hypot(dx, dz) || 1; out.push({ id, x, z, k, rs, s: (dx * dv[0] + dz * dv[1]) / L - Math.abs(L - 3.2) * 0.05 });
       }
       return out.sort((a, b) => b.s - a.s).slice(0, 160);
     };
     const head = (r) => ({ x0: r.body.x0, y0: r.body.y0, x1: r.body.x1, y1: r.body.y0 + (r.body.y1 - r.body.y0) * upK });
-    const clash = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 0.95 || a.rs.some((r, i) => { const t = b.rs[i], fr = a.z > b.z ? r : t, bk = a.z > b.z ? t : r; // 앞 사람이 뒤 사람의 머리·이름표를 가리면 X(다리·몸 일부는 겹쳐도 됨 — 광장에 모여 선 모습)
+    const clash = (a, b) => TG.dm.hypot(a.x - b.x, a.z - b.z) < 0.95 || a.rs.some((r, i) => { const t = b.rs[i], fr = a.z > b.z ? r : t, bk = a.z > b.z ? t : r; // 앞 사람이 뒤 사람의 머리·이름표를 가리면 X(다리·몸 일부는 겹쳐도 됨 — 광장에 모여 선 모습)
       return ov(r.tag, t.tag) || ov(fr.all, bk.tag) || ov(fr.all, head(bk)) || ov(bk.tag, head(fr)); });
     const ks = PZ.ks || [1, 0.9, 0.8, 0.7, 0.6, 0.55, 0.5];
     for (let want = ids.length; want >= 1; want--) {
@@ -273,7 +273,7 @@
           if (ids.length - i - 1 >= want - got.length) pick(i + 1, got); // 이 사람 빼고(셋이 안 될 때만 의미)
         };
         pick(0, []);
-        if (best) { const res = {}; best.forEach((h) => { res[h.id] = { x: h.x, z: h.z, k: h.k, ry: Math.atan2(0 - h.x, 3.5 - h.z) * 0.35 }; }); PZ.sh0 = shNow(); return res; } // 몸은 주인공 쪽으로 35%만(얼굴은 카메라 쪽)
+        if (best) { const res = {}; best.forEach((h) => { res[h.id] = { x: h.x, z: h.z, k: h.k, ry: TG.dm.atan2(0 - h.x, 3.5 - h.z) * 0.35 }; }); PZ.sh0 = shNow(); return res; } // 몸은 주인공 쪽으로 35%만(얼굴은 카메라 쪽)
       }
     }
     return {};
@@ -343,18 +343,18 @@
       p.t += dt; v.mixer.update(dt); if (v.head && v.hs !== 1) v.head.scale.setScalar(v.head0 * v.hs);
       if (p.joy > 0) { p.joy -= dt; if (p.joy <= 0) plazaPlace(p, id, p.slot); }
       applyPose(v, 0, p.t);
-      const H = HEIGHT[id] || 2.75, bob = Math.sin(p.t * 2.2) * 0.04;
+      const H = HEIGHT[id] || 2.75, bob = TG.dm.sin(p.t * 2.2) * 0.04;
       const kk = p.k || 1; p.deco.tag.scale.setScalar(1 / kk); p.deco.tag.position.set(0, H + (TAG_Y + bob) / kk, 0); /* 이름표는 키 배율과 무관하게 같은 크기(작게 선 주민도 글씨 그대로) */ p.deco.tag.quaternion.copy(TG.R.camera.quaternion);
-      const on = sel === PLAZA_DUN[id]; p.deco.sel.visible = on; if (on) p.deco.sel.material.opacity = 0.6 + 0.25 * Math.sin(p.t * 5);
+      const on = sel === PLAZA_DUN[id]; p.deco.sel.visible = on; if (on) p.deco.sel.material.opacity = 0.6 + 0.25 * TG.dm.sin(p.t * 5);
       // 가까이 가면 고름(들어오는 순간 한 번 — 주인공 첫 자리에서 저절로 안 고름)
-      if (PL && PL.root && PL.root.visible && !G.heroWait) { const dd = Math.hypot(PL.x - v.root.position.x, PL.z - v.root.position.z), nearNow = dd < 1.7; if (nearNow && PZ.near[id] === false) plazaPick(id, 'near'); PZ.near[id] = nearNow; }
+      if (PL && PL.root && PL.root.visible && !G.heroWait) { const dd = TG.dm.hypot(PL.x - v.root.position.x, PL.z - v.root.position.z), nearNow = dd < 1.7; if (nearNow && PZ.near[id] === false) plazaPick(id, 'near'); PZ.near[id] = nearNow; }
     }
   }
   // 누르기(짧게 탭·클릭, 단추·창 위 X): 주민 화면 사각형 안이면 그 던전으로
   let pdn = null;
   window.addEventListener('pointerdown', (e) => { pdn = { x: e.clientX, y: e.clientY, t: performance.now(), ok: !(e.target && e.target.closest && e.target.closest('button, input, a, .panel, #charPick, #dunPick, #sselTitle')) }; }, true);
   window.addEventListener('pointerup', (e) => {
-    const d = pdn; pdn = null; if (!d || !d.ok || !PZ.on || performance.now() - d.t > 600 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+    const d = pdn; pdn = null; if (!d || !d.ok || !PZ.on || performance.now() - d.t > 600 || TG.dm.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
     let best = null, bz = -1e9;
     for (const id in PZ.list) { const p = PZ.list[id]; if (p.placed !== true) continue; const r = plazaRect(p); if (e.clientX >= r.x0 && e.clientX <= r.x1 && e.clientY >= r.y0 && e.clientY <= r.y1 && p.v.root.position.z > bz) { best = id; bz = p.v.root.position.z; } }
     if (best) plazaPick(best, 'tap');

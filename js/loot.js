@@ -41,7 +41,7 @@
   // ── 그림: 톱니 모양(이빨 8개) 납작 압출 · 등급 색(wallet.js GRADES) ──
   function gearShape(teeth, R, r, hole) {
     const s = new T.Shape(), n = teeth * 4, step = (Math.PI * 2) / n;
-    for (let i = 0; i <= n; i++) { const k = i % 4, rad = k === 0 || k === 3 ? r : R, a = (i + (k === 1 ? 0.15 : k === 2 ? -0.15 : 0)) * step; const x = Math.cos(a) * rad, y = Math.sin(a) * rad; if (i === 0) s.moveTo(x, y); else s.lineTo(x, y); }
+    for (let i = 0; i <= n; i++) { const k = i % 4, rad = k === 0 || k === 3 ? r : R, a = (i + (k === 1 ? 0.15 : k === 2 ? -0.15 : 0)) * step; const x = TG.dm.cos(a) * rad, y = TG.dm.sin(a) * rad; if (i === 0) s.moveTo(x, y); else s.lineTo(x, y); }
     const h = new T.Path(); h.absarc(0, 0, hole, 0, Math.PI * 2, true); s.holes.push(h); return s;
   }
   function ensure() {
@@ -64,11 +64,11 @@
     L.total = L.sum(obj) + L.petTotal; L.got = 0; L.gotV = {};
     ps.forEach((q, i) => {
       const a = (i / Math.max(1, ps.length)) * 6.283 + Math.random() * 0.5, sp = 3.2 + Math.random() * 4.2;
-      L.list.push({ g: q.g, v: q.v, x: TG.clamp(bx, -bxm, bxm), z: TG.clamp(bz, -bzm, bzm), y: 1.6, px: bx, pz: bz, py: 1.6, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: 6 + Math.random() * 4, t: -i * 0.012, mag: false, ph: Math.random() * 6.28 });
+      L.list.push({ g: q.g, v: q.v, x: TG.clamp(bx, -bxm, bxm), z: TG.clamp(bz, -bzm, bzm), y: 1.6, px: bx, pz: bz, py: 1.6, vx: TG.dm.cos(a) * sp, vz: TG.dm.sin(a) * sp, vy: 6 + Math.random() * 4, t: -i * 0.012, mag: false, ph: Math.random() * 6.28 });
     });
     pps.forEach((q, i) => { // 펫 몫: 퐁 0.35초 뒤 펫 자리에서 작게 퐁(조금만 튀어 둘레에 떨어짐)
       const a = (i / pps.length) * 6.283 + Math.random() * 0.4, sp = 1.6 + Math.random() * 1.6, x = TG.clamp(pet.x, -bxm, bxm), z = TG.clamp(pet.z, -bzm, bzm), y = pet.y || 2.4;
-      L.list.push({ g: q.g, v: q.v, pet: 1, x, z, y, px: x, pz: z, py: y, vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vy: 3 + Math.random() * 2, t: -0.35 - i * 0.05, mag: false, ph: Math.random() * 6.28 });
+      L.list.push({ g: q.g, v: q.v, pet: 1, x, z, y, px: x, pz: z, py: y, vx: TG.dm.cos(a) * sp, vz: TG.dm.sin(a) * sp, vy: 3 + Math.random() * 2, t: -0.35 - i * 0.05, mag: false, ph: Math.random() * 6.28 });
     });
     return ps.length + pps.length;
   };
@@ -80,15 +80,15 @@
     for (let i = 0; i < L.list.length; i++) {
       const n = L.list[i]; n.px = n.x; n.pz = n.z; n.py = n.y; n.t += dt;
       if (n.t < 0) continue;
-      const dx = px - n.x, dz = pz - n.z, d = Math.hypot(dx, dz);
+      const dx = px - n.x, dz = pz - n.z, d = TG.dm.hypot(dx, dz);
       if (!n.mag && ((n.t > 0.45 && d < magR) || (vac && n.t > 0.05))) { n.mag = true; n.magT = 0; n.vac = !!vac; }
       if (n.mag) {
         n.magT += dt; const acc = (n.vac ? 70 : 40) + n.magT * 30;
         n.vx += (dx / (d || 1)) * acc * dt; n.vz += (dz / (d || 1)) * acc * dt; n.vy += (1.1 - n.y) * 20 * dt;
-        n.vx *= Math.exp(-3 * dt); n.vz *= Math.exp(-3 * dt); n.vy *= Math.exp(-4 * dt);
+        n.vx *= TG.dm.exp(-3 * dt); n.vz *= TG.dm.exp(-3 * dt); n.vy *= TG.dm.exp(-4 * dt);
         if (d < 0.8 || n.magT > (n.vac ? L.VAC : 2.5)) { got.push(n); L.got += n.v; if (n.pet) L.petGot += n.v; L.gotV[n.g] = (L.gotV[n.g] || 0) + n.v; L.list.splice(i, 1); i--; continue; }
       } else {
-        n.vy -= 18 * dt; n.vx *= Math.exp(-1.6 * dt); n.vz *= Math.exp(-1.6 * dt);
+        n.vy -= 18 * dt; n.vx *= TG.dm.exp(-1.6 * dt); n.vz *= TG.dm.exp(-1.6 * dt);
         if (n.y < 0.25 && n.vy < 0) { n.y = 0.25; n.vy = -n.vy * 0.4; if (Math.abs(n.vy) < 0.8) n.vy = 0; n.vx *= 0.6; n.vz *= 0.6; }
       }
       n.x += n.vx * dt; n.y += n.vy * dt; n.z += n.vz * dt;
@@ -102,8 +102,8 @@
     for (const n of L.list) {
       if (n.t < 0 || k >= 30) continue;
       const s = (n.v >= L.HUGE ? 2.3 : n.v >= L.BIG ? 1.7 : 1) * Math.min(1, n.t * 6 + 0.2);
-      tmpQ.setFromEuler(tmpE.set(0.55 + Math.sin(t * 3 + n.ph) * 0.2, t * 4 + n.ph, 0, 'YXZ'));
-      tmpM.compose(tmpP.set(lerp(n.px, n.x), lerp(n.py, n.y) + (n.v > 1 ? 0.15 : 0) + Math.sin(t * 5 + n.ph) * 0.06, lerp(n.pz, n.z)), tmpQ, tmpS.set(s, s, s));
+      tmpQ.setFromEuler(tmpE.set(0.55 + TG.dm.sin(t * 3 + n.ph) * 0.2, t * 4 + n.ph, 0, 'YXZ'));
+      tmpM.compose(tmpP.set(lerp(n.px, n.x), lerp(n.py, n.y) + (n.v > 1 ? 0.15 : 0) + TG.dm.sin(t * 5 + n.ph) * 0.06, lerp(n.pz, n.z)), tmpQ, tmpS.set(s, s, s));
       L.mesh.setMatrixAt(k, tmpM);
       col.set(GR && GR[n.g] ? GR[n.g].c2 : '#c9a23a'); if (n.v > 1) col.offsetHSL(0, 0.1, 0.06); if (n.g === 1) col.set(n.v > 1 ? '#ffd23f' : '#e9b949'); // 1등급은 바닥에서 잘 보이게 금빛
       if (n.pet && L.petCol) col.set(L.petCol); // 11-30 펫이 챙겨 온 몫 = 펫 색(쎌 민트·꼬마 쎌 분홍)

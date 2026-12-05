@@ -62,7 +62,7 @@
   // 별(5각) 돌출 — 쎄니 댄스홀
   function starGeo(R, r, d) {
     const s = new T.Shape();
-    for (let i = 0; i < 10; i++) { const a = PI / 2 + (i / 10) * PI * 2, rr = i % 2 ? r : R; if (i) s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    for (let i = 0; i < 10; i++) { const a = PI / 2 + (i / 10) * PI * 2, rr = i % 2 ? r : R; if (i) s.lineTo(TG.dm.cos(a) * rr, TG.dm.sin(a) * rr); else s.moveTo(TG.dm.cos(a) * rr, TG.dm.sin(a) * rr); }
     s.closePath();
     const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 1 });
     g.translate(0, 0, -d / 2); return g;
@@ -140,8 +140,8 @@
       if (r === 0) addFar(RED, box, 0, 0.4, zz, 0, K.W + 4, 0.8, d);
     }
     for (let i = 0; i < 7; i++) { // 돔 뼈대(멀리·높이): 북쪽 반원 갈비뼈 7 + 고리 — 남쪽(카메라 쪽)엔 안 둠(주인공을 가림)
-      const a = PI + (i / 6) * PI, rr = 36, top = 24, cz = -12, L = Math.hypot(rr, top);
-      addFar(CREAM, cyl, Math.cos(a) * rr / 2, top / 2, cz + Math.sin(a) * rr / 2, Math.atan2(-Math.cos(a), -Math.sin(a)), 0.45, L, 0.45, Math.atan2(rr, top), 0);
+      const a = PI + (i / 6) * PI, rr = 36, top = 24, cz = -12, L = TG.dm.hypot(rr, top);
+      addFar(CREAM, cyl, TG.dm.cos(a) * rr / 2, top / 2, cz + TG.dm.sin(a) * rr / 2, TG.dm.atan2(-TG.dm.cos(a), -TG.dm.sin(a)), 0.45, L, 0.45, TG.dm.atan2(rr, top), 0);
     }
     addFar(RED, new T.TorusGeometry(34, 0.5, 5, 40), 0, 11.5, -12, 0, 1, 1, 1, PI / 2, 0);
     addFar(BRASS, sph, 0, 24.5, -12, 0, 1.6, 1.0, 1.6);
@@ -161,7 +161,7 @@
     // 콘 표지(화분 자리)
     S.planters.forEach(([x, z]) => { add(CREAM, cyl, x, 0.04, z, 0, 0.6, 0.08, 0.6); add(RED, new T.CylinderGeometry(0.08, 0.42, 0.9, 8), x, 0.52, z, 0, 1); add(CREAM, new T.TorusGeometry(0.3, 0.05, 4, 10), x, 0.56, z, 0, 1, 1, 1, PI / 2, 0); });
     // 깃발 기둥(가로등 자리)
-    S.lamps.forEach(([x, z, ry], i) => { add(BRASS, cyl, x, 2.0, z, 0, 0.08, 4.0, 0.08); add(BRASS, sph, x, 4.05, z, 0, 0.14); add(i % 2 ? RED : CREAM, box, x + Math.cos(ry) * 0.55, 3.55, z - Math.sin(ry) * 0.55, ry, 1.0, 0.62, 0.06); });
+    S.lamps.forEach(([x, z, ry], i) => { add(BRASS, cyl, x, 2.0, z, 0, 0.08, 4.0, 0.08); add(BRASS, sph, x, 4.05, z, 0, 0.14); add(i % 2 ? RED : CREAM, box, x + TG.dm.cos(ry) * 0.55, 3.55, z - TG.dm.sin(ry) * 0.55, ry, 1.0, 0.62, 0.06); });
     // 트램펄린(분출구 자리)
     S.vents.forEach(([x, z]) => { add(BLUE, cyl, x, 0.12, z, 0, 0.82, 0.22, 0.82); add(BRASS, new T.TorusGeometry(0.86, 0.1, 5, 18), x, 0.24, z, 0, 1, 1, 1, PI / 2, 0); });
     S.vents2.forEach(([x, z], i) => { add(i % 2 ? RED : BLUE, cyl, x, 0.03, z, 0, 0.9, 0.06, 0.9); add(CREAM, new T.TorusGeometry(0.9, 0.05, 4, 16), x, 0.06, z, 0, 1, 1, 1, PI / 2, 0); });
@@ -223,7 +223,7 @@
       for (let i = 0; i <= n; i++) { const t = -len / 2 + (len / n) * i, px = ry === 0 ? cx + t : cx, pz = ry === 0 ? cz : cz + t; add(CON2, box, px, h / 2 + 0.1, pz, 0, 1.3, h + 0.2, 1.3); if (i < n) { const lx = ry === 0 ? cx + t + len / n / 2 : cx + (cx < 0 ? 0.56 : -0.56), lz = ry === 0 ? cz + 0.56 : cz + t + len / n / 2; add('win', box, lx, h - 0.9, lz, 0, 0.5, 0.3, 0.14); add(STEEL, box, lx, h - 0.7, lz, 0, 0.6, 0.1, 0.2); } }
     }, 4.2, 1.0);
     // 모래주머니(상자 자리) — 11-27 포대 모양(끈·주름 선): 둥근 통 + 끈 고리 + 위 묶음
-    S.crates.forEach(([x, z, ry]) => { [[-0.5, 0.3, 0.15, 0], [0.5, 0.3, -0.15, 1], [0, 0.78, 0, 0], [-0.1, 0.3, 0.75, 1], [0.25, 0.3, -0.72, 0]].forEach(([ox, y, oz, k]) => { const px = x + Math.cos(ry) * ox + Math.sin(ry) * oz, pz = z - Math.sin(ry) * ox + Math.cos(ry) * oz; add(k ? TAN : 0xc9b486, new T.CylinderGeometry(0.4, 0.46, 0.58, 9), px, y, pz, ry, 1, 1, 1, 0, PI / 2); add(ROPE, new T.TorusGeometry(0.42, 0.04, 4, 12), px, y, pz, ry, 1, 1, 1, 0, 0); add(ROPE, sph, px + Math.sin(ry) * 0.38, y + 0.12, pz + Math.cos(ry) * 0.38, 0, 0.11, 0.09, 0.11); }); });
+    S.crates.forEach(([x, z, ry]) => { [[-0.5, 0.3, 0.15, 0], [0.5, 0.3, -0.15, 1], [0, 0.78, 0, 0], [-0.1, 0.3, 0.75, 1], [0.25, 0.3, -0.72, 0]].forEach(([ox, y, oz, k]) => { const px = x + TG.dm.cos(ry) * ox + TG.dm.sin(ry) * oz, pz = z - TG.dm.sin(ry) * ox + TG.dm.cos(ry) * oz; add(k ? TAN : 0xc9b486, new T.CylinderGeometry(0.4, 0.46, 0.58, 9), px, y, pz, ry, 1, 1, 1, 0, PI / 2); add(ROPE, new T.TorusGeometry(0.42, 0.04, 4, 12), px, y, pz, ry, 1, 1, 1, 0, 0); add(ROPE, sph, px + TG.dm.sin(ry) * 0.38, y + 0.12, pz + TG.dm.cos(ry) * 0.38, 0, 0.11, 0.09, 0.11); }); });
     // 타이어 더미(스피커 자리)
     S.speakers.forEach(([x, z], i) => { for (let k = 0; k < 3; k++) { add(TIRE, new T.TorusGeometry(0.7, 0.27, 5, 14), x + (k === 2 ? 0.1 : 0), 0.28 + k * 0.5, z, 0, 1, 1, 1, PI / 2, 0); add(HUB, cyl, x + (k === 2 ? 0.1 : 0), 0.28 + k * 0.5, z, 0, 0.36, 0.3, 0.36); } });
     // 낮은 철망 장애물(난간 자리)
@@ -249,7 +249,7 @@
       const bulbs = () => { for (const z of [-7, 5]) { add(STEEL, box, 0, 3.9, z, 0, K.W, 0.05, 0.05); for (let x = -17; x <= 17; x += 3.4) { add(STEEL, cyl, x, 3.72, z, 0, 0.04, 0.3, 0.04); add('win', sph, x, 3.5, z, 0, 0.2); } } };
       bulbs(); flMesh(flGroup(g, rec, 'bulbs'));
       bulbs(); for (let i = 0; i < 12; i++) { const x = -16.5 + i * 3.0; add(i % 2 ? OLIVE : YEL, new T.ConeGeometry(0.42, 1.1, 4), x, 4.9, -K.fz + 0.2, 0, 1, 1, 0.5, PI, 0); add(STEEL, cyl, x, 4.9, -K.fz + 0.2, 0, 0.04, 1.4, 0.04); } flMesh(flGroup(g, rec, 'flags'));
-      [[-K.fx + 1, -K.fz + 1], [K.fx - 1, -K.fz + 1], [-K.fx + 1, 4], [K.fx - 1, 4]].forEach(([x, z]) => { add(STEEL, cyl, x, 2.8, z, 0, 0.08, 5.6, 0.08); add({ hex: 0xffd27a, k: 1.9 }, new T.CylinderGeometry(0.75, 0.25, 1.1, 10), x, 5.6, z, Math.atan2(-x, -z), 1, 1, 1, 1.25, 0); }); flMesh(flGroup(g, rec, 'horns'));
+      [[-K.fx + 1, -K.fz + 1], [K.fx - 1, -K.fz + 1], [-K.fx + 1, 4], [K.fx - 1, 4]].forEach(([x, z]) => { add(STEEL, cyl, x, 2.8, z, 0, 0.08, 5.6, 0.08); add({ hex: 0xffd27a, k: 1.9 }, new T.CylinderGeometry(0.75, 0.25, 1.1, 10), x, 5.6, z, TG.dm.atan2(-x, -z), 1, 1, 1, 1.25, 0); }); flMesh(flGroup(g, rec, 'horns'));
       rec.flShow = [null, [], ['bulbs'], ['flags'], ['horns']];
       rec.flLook = [null, { hemi: 0.96, sun: 1.18, sunCol: 0xfff3d0 }, { hemi: 1.0, sun: 0.92, sunCol: 0xfff6e0 }, { hemi: 1.0, sun: 1.0, sunCol: 0xfff1dc }, { hemi: 0.95, sun: 1.12, sunCol: 0xffe0a0 }];
     }
@@ -288,7 +288,7 @@
     { const rnd = seeded(77); // 밖 거울 미로(멀리): 유리 판 + 네온 기둥
       for (let k = 0; k < 22; k++) { const side = k % 4, L = 3 + rnd() * 4, h = 2.4 + rnd() * 2.2, ry = rnd() < 0.5 ? 0 : PI / 2; let x, z; if (side === 0) { x = -34 + rnd() * 68; z = -17 - rnd() * 14; } else if (side === 1) { x = -36 - rnd() * 10; z = -14 + rnd() * 28; } else if (side === 2) { x = 24 + rnd() * 12; z = -14 + rnd() * 28; } else { x = -30 + rnd() * 60; z = 17 + rnd() * 8; }
         addFar(LAV, box, x, h / 2, z, ry, L, h, 0.5); addFar(k % 2 ? CY : PK, box, x, h + 0.08, z, ry, L, 0.14, 0.6); }
-      for (let k = 0; k < 10; k++) { const a = (k / 10) * PI * 2, x = Math.cos(a) * 38, z = Math.sin(a) * 26 - 4; addFar(LAV2, box, x, 3.5, z, 0, 0.8, 7, 0.8); addFar(k % 3 ? CY : PK, box, x, 3.5, z, 0, 0.3, 6.6, 0.95); }
+      for (let k = 0; k < 10; k++) { const a = (k / 10) * PI * 2, x = TG.dm.cos(a) * 38, z = TG.dm.sin(a) * 26 - 4; addFar(LAV2, box, x, 3.5, z, 0, 0.8, 7, 0.8); addFar(k % 3 ? CY : PK, box, x, 3.5, z, 0, 0.3, 6.6, 0.95); }
     }
     // 거울 큐브(상자 자리)
     S.crates.forEach(([x, z, ry], i) => { add(LAV, box, x, 0.78, z, ry, 1.5, 1.5, 1.5); add(i % 2 ? CY : PK, box, x, 1.56, z, ry, 1.56, 0.1, 1.56); add(DARK, box, x, 0.06, z, ry, 1.6, 0.12, 1.6); });
@@ -345,8 +345,8 @@
     rec.floorMat = floor(g, tex, K.W / 8, K.D / 8, 'vec3(0.12, 0.08, 0.26)', { spec: 0.5 });
     deco(g, (c, X, Z, u, w, h) => { // 가운데 큰 별(보스 자리)·무대 앞 반원·반짝 점 · 11-27 접지 그늘·미러볼 빛 조각
       groundShadows(c, X, Z, u, w, h, 0.4, '10,4,30');
-      { const rnd2 = seeded(23); c.fillStyle = 'rgba(255,255,255,0.16)'; for (let k = 0; k < 60; k++) { const a = rnd2() * 6.283, r = 3 + rnd2() * 12, px = X(Math.cos(a) * r), pz = Z(1 + Math.sin(a) * r * 0.7), sz = (0.22 + rnd2() * 0.2) * u; c.beginPath(); c.moveTo(px, pz - sz); c.lineTo(px + sz * 0.6, pz); c.lineTo(px, pz + sz); c.lineTo(px - sz * 0.6, pz); c.closePath(); c.fill(); } } // 미러볼 빛 조각(마름모)
-      const st = (cx, cz, Rr, a) => { c.beginPath(); for (let i = 0; i < 10; i++) { const an = -PI / 2 + (i / 10) * PI * 2, rr = i % 2 ? Rr * 0.45 : Rr; c.lineTo(X(cx) + Math.cos(an) * rr * u, Z(cz) + Math.sin(an) * rr * u); } c.closePath(); c.fillStyle = a; c.fill(); };
+      { const rnd2 = seeded(23); c.fillStyle = 'rgba(255,255,255,0.16)'; for (let k = 0; k < 60; k++) { const a = rnd2() * 6.283, r = 3 + rnd2() * 12, px = X(TG.dm.cos(a) * r), pz = Z(1 + TG.dm.sin(a) * r * 0.7), sz = (0.22 + rnd2() * 0.2) * u; c.beginPath(); c.moveTo(px, pz - sz); c.lineTo(px + sz * 0.6, pz); c.lineTo(px, pz + sz); c.lineTo(px - sz * 0.6, pz); c.closePath(); c.fill(); } } // 미러볼 빛 조각(마름모)
+      const st = (cx, cz, Rr, a) => { c.beginPath(); for (let i = 0; i < 10; i++) { const an = -PI / 2 + (i / 10) * PI * 2, rr = i % 2 ? Rr * 0.45 : Rr; c.lineTo(X(cx) + TG.dm.cos(an) * rr * u, Z(cz) + TG.dm.sin(an) * rr * u); } c.closePath(); c.fillStyle = a; c.fill(); };
       st(0, 1, 5.0, 'rgba(255,244,176,0.28)'); st(0, 1, 2.2, 'rgba(255,255,255,0.22)');
       c.strokeStyle = 'rgba(255,244,176,0.6)'; c.lineWidth = 0.2 * u; c.beginPath(); c.arc(X(0), Z(-5.2), 5.4 * u, 0, PI); c.stroke();
       const rnd = seeded(5); for (let k = 0; k < 40; k++) st(-18 + rnd() * 36, -12 + rnd() * 24, 0.35 + rnd() * 0.3, 'rgba(255,255,255,0.35)');
@@ -359,19 +359,19 @@
       for (let i = 0; i <= n; i++) { const t = -len / 2 + (len / n) * i, px = ry === 0 ? cx + t : cx + (cx < 0 ? 0.4 : -0.4), pz = ry === 0 ? cz + (cz < 0 ? 0.4 : -0.4) : cz + t; add(side === 's' ? 0xeadcff : PUR2, box, px, h / 2, pz, 0, 0.22, h - 0.1, 0.22); if (side !== 's' && i % 2 === 0) add(STAR, knob, px, h + 0.45, pz, 0, 0.22, 0.2, 0.22); }
     }, 3.2, 1.4);
     { const rnd = seeded(91); // 멀리: 별 기둥·큰 별 배경
-      for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2 + 0.2, x = Math.cos(a) * 36, z = Math.sin(a) * 25 - 3, h = 6 + rnd() * 4; addFar(GOLD, cyl, x, h / 2, z, 0, 0.18, h, 0.18); addFar(k % 2 ? STAR : PKL, star, x, h + 0.6, z, 0, 0.9); }
+      for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2 + 0.2, x = TG.dm.cos(a) * 36, z = TG.dm.sin(a) * 25 - 3, h = 6 + rnd() * 4; addFar(GOLD, cyl, x, h / 2, z, 0, 0.18, h, 0.18); addFar(k % 2 ? STAR : PKL, star, x, h + 0.6, z, 0, 0.9); }
       for (let k = 0; k < 14; k++) addFar(k % 3 ? STAR : CYL, star, -40 + rnd() * 80, 8 + rnd() * 10, -40 + rnd() * 20, 0, 0.6 + rnd() * 0.8);
     }
     // 무대 블록(상자 자리)
-    S.crates.forEach(([x, z, ry], i) => { add(i % 2 ? PUR : PINK, box, x, 0.5, z, ry, 1.7, 1.0, 1.4); add(LAV, box, x, 1.05, z, ry, 1.76, 0.12, 1.46); add(STAR, starS, x + Math.sin(ry) * 0.72, 0.5, z + Math.cos(ry) * 0.72, ry, 0.3); });
+    S.crates.forEach(([x, z, ry], i) => { add(i % 2 ? PUR : PINK, box, x, 0.5, z, ry, 1.7, 1.0, 1.4); add(LAV, box, x, 1.05, z, ry, 1.76, 0.12, 1.46); add(STAR, starS, x + TG.dm.sin(ry) * 0.72, 0.5, z + TG.dm.cos(ry) * 0.72, ry, 0.3); });
     // 조명 스탠드(스피커 자리)
-    S.speakers.forEach(([x, z, ry], i) => { add(DARK, cyl, x, 0.05, z, 0, 0.8, 0.1, 0.8); add(GOLD, cyl, x, 1.0, z, 0, 0.09, 2.0, 0.09); add(i % 2 ? PKL : CYL, new T.CylinderGeometry(0.55, 0.22, 0.7, 10), x + Math.sin(ry) * 0.2, 2.25, z + Math.cos(ry) * 0.2, ry, 1, 1, 1, 0.9, 0); add(GOLD, sph, x, 2.05, z, 0, 0.16); });
+    S.speakers.forEach(([x, z, ry], i) => { add(DARK, cyl, x, 0.05, z, 0, 0.8, 0.1, 0.8); add(GOLD, cyl, x, 1.0, z, 0, 0.09, 2.0, 0.09); add(i % 2 ? PKL : CYL, new T.CylinderGeometry(0.55, 0.22, 0.7, 10), x + TG.dm.sin(ry) * 0.2, 2.25, z + TG.dm.cos(ry) * 0.2, ry, 1, 1, 1, 0.9, 0); add(GOLD, sph, x, 2.05, z, 0, 0.16); });
     // 벨벳 줄 기둥(난간 자리)
     S.bars.forEach((b) => { const m = barMid(b); for (let i = -1; i <= 1; i++) { add(GOLD, cyl, m.x + m.dx * 1.2 * i, 0.5, m.z + m.dz * 1.2 * i, 0, 0.07, 1.0, 0.07); add(GOLD, cyl, m.x + m.dx * 1.2 * i, 0.06, m.z + m.dz * 1.2 * i, 0, 0.3, 0.12, 0.3); add(GOLD, sph, m.x + m.dx * 1.2 * i, 1.06, m.z + m.dz * 1.2 * i, 0, 0.12); } add(PINK, cyl, m.x, 0.82, m.z, 0, 0.06, 2.4, 0.06, m.dx ? 0 : PI / 2, m.dx ? PI / 2 : 0); });
     // 별 등(화분 자리)
     S.planters.forEach(([x, z], i) => { add(DARK, cyl, x, 0.06, z, 0, 0.55, 0.12, 0.55); add(GOLD, cyl, x, 0.9, z, 0, 0.07, 1.7, 0.07); add(i % 2 ? STAR : PKL, star, x, 2.0, z, i * 0.5, 0.42); });
     // 조명 탑(가로등 자리)
-    S.lamps.forEach(([x, z, ry], i) => { add(DARK, box, x, 2.0, z, 0, 0.5, 4.0, 0.5); add(GOLD, box, x, 4.1, z, 0, 0.7, 0.2, 0.7); add(i % 2 ? CYL : PKL, new T.CylinderGeometry(0.5, 0.2, 0.6, 10), x + Math.cos(ry) * 0.4, 3.6, z - Math.sin(ry) * 0.4, ry, 1, 1, 1, 0, 1.0); add(STAR, star, x, 4.6, z, 0, 0.35); });
+    S.lamps.forEach(([x, z, ry], i) => { add(DARK, box, x, 2.0, z, 0, 0.5, 4.0, 0.5); add(GOLD, box, x, 4.1, z, 0, 0.7, 0.2, 0.7); add(i % 2 ? CYL : PKL, new T.CylinderGeometry(0.5, 0.2, 0.6, 10), x + TG.dm.cos(ry) * 0.4, 3.6, z - TG.dm.sin(ry) * 0.4, ry, 1, 1, 1, 0, 1.0); add(STAR, star, x, 4.6, z, 0, 0.35); });
     // 빛 원반(분출구 자리)
     S.vents.forEach(([x, z]) => { add(DARK, cyl, x, 0.04, z, 0, 0.9, 0.08, 0.9); add(PKL, cyl, x, 0.08, z, 0, 0.78, 0.04, 0.78); });
     S.vents2.forEach(([x, z], i) => { add(i % 2 ? CYL : STAR, cyl, x, 0.03, z, 0, 0.9, 0.06, 0.9); });
@@ -387,7 +387,7 @@
     { // 11-27 층별 모습: 1층 조명 1색 → 2층 리듬 타일 켜짐(밝은 타일 조각) → 3층 미러볼 켜짐·조명 콘 4색 → 보스전 먹구름 그늘(어둑)
       const tiles = () => [[-9, -6, PKL], [6, -8, CYL], [-13, 4, STAR], [11, 6, PKL], [-3, 9, CYL], [15, -2, STAR], [-16, -1, CYL], [3, -1, PKL]].forEach(([x, z, col]) => add(col, box, x, 0.03, z, 0, 2.2, 0.05, 2.2));
       tiles(); flMesh(flGroup(g, rec, 'tiles'));
-      tiles(); add({ hex: 0xffffff, k: 1.8 }, ico, S.tower.x, 6.3, S.tower.z - 0.6, 0, 1.55); S.lamps.forEach(([x, z, ry], i) => add([CYL, PKL, STAR, { hex: 0xc8ff9c, k: 1.5 }][i % 4], new T.CylinderGeometry(0.2, 1.1, 3.2, 10), x + Math.cos(ry) * 1.4, 2.0, z - Math.sin(ry) * 1.4, ry, 1, 1, 1, 0, 1.0)); flMesh(flGroup(g, rec, 'ball'));
+      tiles(); add({ hex: 0xffffff, k: 1.8 }, ico, S.tower.x, 6.3, S.tower.z - 0.6, 0, 1.55); S.lamps.forEach(([x, z, ry], i) => add([CYL, PKL, STAR, { hex: 0xc8ff9c, k: 1.5 }][i % 4], new T.CylinderGeometry(0.2, 1.1, 3.2, 10), x + TG.dm.cos(ry) * 1.4, 2.0, z - TG.dm.sin(ry) * 1.4, ry, 1, 1, 1, 0, 1.0)); flMesh(flGroup(g, rec, 'ball'));
       rec.flShow = [null, [], ['tiles'], ['ball'], []];
       rec.flLook = [null, { hemi: 1.0, sun: 1.0, sunCol: 0xe0d0ff }, { hemi: 1.0, sun: 1.0, sunCol: 0xffc8f0 }, { hemi: 1.02, sun: 1.05, sunCol: 0xfff4c0 }, { hemi: 0.9, sun: 0.8, sunCol: 0xc8c0e0 }];
     }
@@ -405,7 +405,7 @@
       c.fillStyle = '#8fc06b'; c.fillRect(0, 0, 512, 512);
       for (let k = 0; k < 360; k++) { c.fillStyle = rnd() < 0.5 ? 'rgba(85,150,70,0.28)' : 'rgba(170,215,125,0.3)'; c.beginPath(); c.arc(rnd() * 512, rnd() * 512, 4 + rnd() * 12, 0, 6.3); c.fill(); }
       c.strokeStyle = 'rgba(70,130,55,0.35)'; c.lineWidth = 2; for (let k = 0; k < 140; k++) { const x = rnd() * 512, y = rnd() * 512; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd() - 0.5) * 6, y - 6 - rnd() * 6); c.stroke(); }
-      for (let k = 0; k < 46; k++) { const x = rnd() * 512, y = rnd() * 512, col = ['#ff9ccb', '#fff6ee', '#f2d26a', '#ffb3d9'][(rnd() * 4) | 0]; c.fillStyle = col; for (let p = 0; p < 5; p++) { const a = (p / 5) * 6.283; c.beginPath(); c.arc(x + Math.cos(a) * 3.2, y + Math.sin(a) * 3.2, 2.4, 0, 6.3); c.fill(); } c.fillStyle = '#f7d35a'; c.beginPath(); c.arc(x, y, 1.6, 0, 6.3); c.fill(); }
+      for (let k = 0; k < 46; k++) { const x = rnd() * 512, y = rnd() * 512, col = ['#ff9ccb', '#fff6ee', '#f2d26a', '#ffb3d9'][(rnd() * 4) | 0]; c.fillStyle = col; for (let p = 0; p < 5; p++) { const a = (p / 5) * 6.283; c.beginPath(); c.arc(x + TG.dm.cos(a) * 3.2, y + TG.dm.sin(a) * 3.2, 2.4, 0, 6.3); c.fill(); } c.fillStyle = '#f7d35a'; c.beginPath(); c.arc(x, y, 1.6, 0, 6.3); c.fill(); }
     }, { repeat: true });
     rec.floorMat = floor(g, tex, K.W / 8, K.D / 8, 'vec3(0.24, 0.42, 0.16)');
     deco(g, (c, X, Z, u, w, h) => { // 내리막 느낌(위로 갈수록 밝은 띠 3줄) + 흙길(아래 가운데 → 큰 나무) + 꽃밭 무늬 · 11-27 등고선 띠·긴 그림자·접지 그늘
@@ -417,7 +417,7 @@
       c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(154,114,80,0.9)'; c.lineWidth = 2.4 * u; c.beginPath(); c.moveTo(X(0), Z(14)); c.quadraticCurveTo(X(-3), Z(8), X(0.5), Z(4.5)); c.quadraticCurveTo(X(3), Z(1.5), X(0), Z(-0.9)); c.stroke();
       c.strokeStyle = 'rgba(210,170,120,0.5)'; c.lineWidth = 1.7 * u; c.beginPath(); c.moveTo(X(0), Z(14)); c.quadraticCurveTo(X(-3), Z(8), X(0.5), Z(4.5)); c.quadraticCurveTo(X(3), Z(1.5), X(0), Z(-0.9)); c.stroke();
       const rnd = seeded(8); c.fillStyle = 'rgba(120,90,60,0.5)'; for (let k = 0; k < 26; k++) { const t = rnd(), px = X(-3 * (1 - t) * t * 2 + (rnd() - 0.5) * 1.6), pz = Z(14 - 15 * t); c.beginPath(); c.arc(px, pz, (0.12 + rnd() * 0.14) * u, 0, 6.3); c.fill(); }
-      [[-15, -10, 3.2], [15, -10, 3.0], [-15.5, 10, 2.6], [15.5, 10, 2.6]].forEach(([x, z, r]) => { c.fillStyle = 'rgba(255,156,203,0.22)'; c.beginPath(); c.arc(X(x), Z(z), r * u, 0, 6.3); c.fill(); for (let k = 0; k < 18; k++) { const a = rnd() * 6.283, d = rnd() * r * 0.9; c.fillStyle = ['rgba(255,156,203,0.8)', 'rgba(255,246,238,0.8)', 'rgba(242,210,106,0.8)'][(rnd() * 3) | 0]; c.beginPath(); c.arc(X(x) + Math.cos(a) * d * u, Z(z) + Math.sin(a) * d * u, 0.16 * u, 0, 6.3); c.fill(); } });
+      [[-15, -10, 3.2], [15, -10, 3.0], [-15.5, 10, 2.6], [15.5, 10, 2.6]].forEach(([x, z, r]) => { c.fillStyle = 'rgba(255,156,203,0.22)'; c.beginPath(); c.arc(X(x), Z(z), r * u, 0, 6.3); c.fill(); for (let k = 0; k < 18; k++) { const a = rnd() * 6.283, d = rnd() * r * 0.9; c.fillStyle = ['rgba(255,156,203,0.8)', 'rgba(255,246,238,0.8)', 'rgba(242,210,106,0.8)'][(rnd() * 3) | 0]; c.beginPath(); c.arc(X(x) + TG.dm.cos(a) * d * u, Z(z) + TG.dm.sin(a) * d * u, 0.16 * u, 0, 6.3); c.fill(); } });
     });
     ground(g, 0x79b05c);
     // 나무 울타리(사방 낮게) + 밖 언덕·과일나무·꽃밭
@@ -433,7 +433,7 @@
         if (kind === 1) { f(LEAF2, new T.ConeGeometry(1.0, 2.6, 7), x, 2.6 * s, z, rnd() * 3, s); f(LEAF, new T.ConeGeometry(0.75, 1.8, 7), x, 3.4 * s, z, rnd() * 3, s); }
         else if (kind === 2) { f(0xffb3d9, ico, x, 2.2 * s, z, rnd() * 3, 1.15 * s); f(PINK, ico, x + 0.5 * s, 1.8 * s, z + 0.3 * s, rnd() * 3, 0.7 * s); f(WHITE, ico, x - 0.5 * s, 2.5 * s, z - 0.2 * s, rnd() * 3, 0.5 * s); }
         else { f(LEAF, ico, x, 2.2 * s, z, rnd() * 3, 1.1 * s); f(LEAF2, ico, x + 0.5 * s, 1.8 * s, z + 0.3 * s, rnd() * 3, 0.75 * s); }
-        for (let k = 0; k < 4; k++) { const a = rnd() * 6.283; f(k % 2 ? PINK : BERRY, sph, x + Math.cos(a) * 0.9 * s, (1.9 + rnd() * 0.8) * s, z + Math.sin(a) * 0.9 * s, 0, 0.17 * s); } };
+        for (let k = 0; k < 4; k++) { const a = rnd() * 6.283; f(k % 2 ? PINK : BERRY, sph, x + TG.dm.cos(a) * 0.9 * s, (1.9 + rnd() * 0.8) * s, z + TG.dm.sin(a) * 0.9 * s, 0, 0.17 * s); } };
       [[-30, -18, 1.5], [30, -18, 1.5], [-23, 17, 1.2], [23, 17, 1.2], [-32, 5, 1.6], [32, 5, 1.6], [-13, -19.5, 1.2], [13, -19.5, 1.2], [-4, -20.5, 1.1], [5, -21, 1.1], [-27, -8, 1.3], [27, -8, 1.3], [-18, 18, 1.0], [18, 18, 1.0]].forEach(([x, z, s]) => tree(x, z, s, true));
       for (let k = 0; k < 16; k++) { const x = -30 + rnd() * 60, z = 16 + rnd() * 6; addFar(k % 3 ? PINK : WHITE, cyl, x, 0.05, z, 0, 0.6 + rnd() * 0.6, 0.1, 0.6 + rnd() * 0.6); }
       // 소품: 바구니(상자 자리)
@@ -445,9 +445,9 @@
       // 꽃밭(화분 자리)
       S.planters.forEach(([x, z], i) => { add(DIRT, cyl, x, 0.1, z, 0, 0.66, 0.2, 0.66); add(LEAF3, ico, x, 0.3, z, i, 0.5, 0.25, 0.5); [[0.3, 0.2, PINK], [-0.3, 0.1, YEL], [0.05, -0.3, WHITE], [-0.15, 0.35, BERRY]].forEach(([ox, oz, col]) => { add(LEAF2, cyl, x + ox, 0.55, z + oz, 0, 0.03, 0.5, 0.03); add(col, sph, x + ox, 0.82, z + oz, 0, 0.17); }); });
       // 큰 나무(가로등 자리)
-      S.lamps.forEach(([x, z], i) => { add(TRUNK, cyl, x, 1.2, z, 0, 0.22, 2.4, 0.22); add(i % 2 ? LEAF : LEAF2, ico, x, 3.3, z, i, 1.3, 1.1, 1.3); add(LEAF3, ico, x + 0.6, 2.7, z + 0.4, i + 1, 0.8); for (let k = 0; k < 5; k++) { const a = k * 1.3 + i; add(k % 2 ? PINK : BERRY, sph, x + Math.cos(a) * 1.1, 2.9 + (k % 3) * 0.4, z + Math.sin(a) * 1.0, 0, 0.2); } });
+      S.lamps.forEach(([x, z], i) => { add(TRUNK, cyl, x, 1.2, z, 0, 0.22, 2.4, 0.22); add(i % 2 ? LEAF : LEAF2, ico, x, 3.3, z, i, 1.3, 1.1, 1.3); add(LEAF3, ico, x + 0.6, 2.7, z + 0.4, i + 1, 0.8); for (let k = 0; k < 5; k++) { const a = k * 1.3 + i; add(k % 2 ? PINK : BERRY, sph, x + TG.dm.cos(a) * 1.1, 2.9 + (k % 3) * 0.4, z + TG.dm.sin(a) * 1.0, 0, 0.2); } });
       // 꽃 원반(분출구 자리)
-      S.vents.forEach(([x, z], i) => { add(i % 2 ? PINK : WHITE, cyl, x, 0.05, z, 0, 0.88, 0.1, 0.88); for (let k = 0; k < 6; k++) { const a = (k / 6) * 6.283; add(i % 2 ? PINK : WHITE, sph, x + Math.cos(a) * 0.62, 0.1, z + Math.sin(a) * 0.62, 0, 0.3, 0.1, 0.3); } add(YEL, sph, x, 0.14, z, 0, 0.3, 0.14, 0.3); });
+      S.vents.forEach(([x, z], i) => { add(i % 2 ? PINK : WHITE, cyl, x, 0.05, z, 0, 0.88, 0.1, 0.88); for (let k = 0; k < 6; k++) { const a = (k / 6) * 6.283; add(i % 2 ? PINK : WHITE, sph, x + TG.dm.cos(a) * 0.62, 0.1, z + TG.dm.sin(a) * 0.62, 0, 0.3, 0.1, 0.3); } add(YEL, sph, x, 0.14, z, 0, 0.3, 0.14, 0.3); });
       S.vents2.forEach(([x, z], i) => { add(LEAF3, cyl, x, 0.03, z, 0, 0.95, 0.06, 0.95); add(i % 2 ? YEL : PINK, sph, x, 0.08, z, 0, 0.35, 0.1, 0.35); });
       K.mergeLists(g, null);
       // 가운데: 언덕 + 과일 수레(나무 상자·바퀴·열매 더미) + 팻말 + 큰 꽃 — 키 낮게(보스 「잠꾸러기 큰 나무」가 바로 앞(0,1)에 서니 뒤 소품이 나무면 겹쳐 보임)
@@ -456,7 +456,7 @@
         add(WOOD, box, tp.x, 1.55, tp.z - 0.4, 0, 3.6, 1.2, 2.2); add(TRUNK, box, tp.x, 1.55, tp.z - 0.4, 0, 3.7, 0.16, 2.3); add(TRUNK, box, tp.x, 1.1, tp.z - 0.4, 0, 3.7, 0.16, 2.3);
         [[-1.9, 0.6], [1.9, 0.6], [-1.9, -1.4], [1.9, -1.4]].forEach(([ox, oz]) => { add(TRUNK, new T.TorusGeometry(0.55, 0.16, 6, 14), tp.x + ox, 1.0, tp.z + oz, 0, 1, 1, 1, 0, PI / 2); add(YEL, cyl, tp.x + ox, 1.0, tp.z + oz, 0, 0.14, 0.4, 0.14, 0, PI / 2); });
         add(TRUNK, cyl, tp.x + 2.6, 1.7, tp.z + 1.3, 0, 0.1, 2.2, 0.1, 0.6, 0); add(TRUNK, cyl, tp.x - 2.6, 1.7, tp.z + 1.3, 0, 0.1, 2.2, 0.1, 0.6, 0);
-        for (let k = 0; k < 16; k++) { const a = k * 1.1, rr = 0.5 + (k % 4) * 0.35; add(k % 3 ? PINK : BERRY, sph, tp.x + Math.cos(a) * rr * 1.5, 2.35 + (k % 3) * 0.3 - rr * 0.25, tp.z - 0.4 + Math.sin(a) * rr * 0.8, 0, 0.36); }
+        for (let k = 0; k < 16; k++) { const a = k * 1.1, rr = 0.5 + (k % 4) * 0.35; add(k % 3 ? PINK : BERRY, sph, tp.x + TG.dm.cos(a) * rr * 1.5, 2.35 + (k % 3) * 0.3 - rr * 0.25, tp.z - 0.4 + TG.dm.sin(a) * rr * 0.8, 0, 0.36); }
         add(LEAF, ico, tp.x + 0.6, 2.9, tp.z - 0.6, 1, 0.5); add(LEAF3, ico, tp.x - 0.8, 2.8, tp.z - 0.2, 2, 0.45);
         add(TRUNK, cyl, tp.x - 3.0, 1.6, tp.z - 2.2, 0, 0.1, 3.2, 0.1); add(WOOD, box, tp.x - 3.0, 2.9, tp.z - 2.2, 0.3, 1.6, 0.8, 0.1); add(BERRY, sph, tp.x - 3.0, 2.9, tp.z - 2.1, 0, 0.22); // 팻말
         [[2.9, -2.0, PINK], [3.2, 0.4, YEL], [-2.4, 2.4, WHITE], [1.6, 2.9, PINK]].forEach(([ox, oz, col]) => { add(LEAF2, cyl, tp.x + ox, 0.9, tp.z + oz, 0, 0.06, 1.2, 0.06); add(col, K.geos.sph, tp.x + ox, 1.55, tp.z + oz, 0, 0.42, 0.26, 0.42); add(YEL, sph, tp.x + ox, 1.6, tp.z + oz, 0, 0.14); });
@@ -464,7 +464,7 @@
     }
     center(g, rec);
     { // 11-27 층별 모습: 1층 아침 → 2층 꽃잎 바람(꽃잎 입자 ↑) → 3층 열매 전부 익어 분홍(큰 나무·과일나무에 익은 열매) → 보스전 큰 나무 아래 그늘(어둑)
-      const ripe = () => { S.lamps.forEach(([x, z], i) => { for (let k = 0; k < 6; k++) { const a = k * 1.05 + i + 0.5; add(k % 2 ? { hex: 0xff7fb6, k: 1.3 } : { hex: 0xff5f93, k: 1.3 }, K.geos.sph, x + Math.cos(a) * 1.25, 2.7 + (k % 3) * 0.45, z + Math.sin(a) * 1.15, 0, 0.24); } }); S.speakers.forEach(([x, z], i) => { for (let k = 0; k < 4; k++) { const a = k * 1.5 + i; add({ hex: 0xff7fb6, k: 1.3 }, K.geos.sph, x + Math.cos(a) * 1.0, 1.9 + (k % 2) * 0.4, z + Math.sin(a) * 0.95, 0, 0.2); } }); };
+      const ripe = () => { S.lamps.forEach(([x, z], i) => { for (let k = 0; k < 6; k++) { const a = k * 1.05 + i + 0.5; add(k % 2 ? { hex: 0xff7fb6, k: 1.3 } : { hex: 0xff5f93, k: 1.3 }, K.geos.sph, x + TG.dm.cos(a) * 1.25, 2.7 + (k % 3) * 0.45, z + TG.dm.sin(a) * 1.15, 0, 0.24); } }); S.speakers.forEach(([x, z], i) => { for (let k = 0; k < 4; k++) { const a = k * 1.5 + i; add({ hex: 0xff7fb6, k: 1.3 }, K.geos.sph, x + TG.dm.cos(a) * 1.0, 1.9 + (k % 2) * 0.4, z + TG.dm.sin(a) * 0.95, 0, 0.2); } }); };
       ripe(); flMesh(flGroup(g, rec, 'ripe'));
       rec.flShow = [null, [], [], ['ripe'], []];
       rec.flLook = [null, { hemi: 1.0, sun: 1.1, sunCol: 0xfff6d8 }, { hemi: 1.0, sun: 1.0, sunCol: 0xffe8f0 }, { hemi: 1.0, sun: 1.05, sunCol: 0xffd8e8 }, { hemi: 0.92, sun: 0.85, sunCol: 0xe0f0d0 }];

@@ -204,13 +204,13 @@
       const w = vis.warned.get(u.id);
       if (u.dash || u.dashT > PET.NUM.warn * 1.5) { if (w) vis.warned.delete(u.id); continue; }
       if (w || u.dashT > PET.NUM.warn) continue;
-      const p = TG.PL; if (Math.hypot(u.x - p.x, u.z - p.z) > 10.5) continue;
+      const p = TG.PL; if (TG.dm.hypot(u.x - p.x, u.z - p.z) > 10.5) continue;
       vis.warned.set(u.id, 1); warn(dirWord(u.x, u.z) + ' 조심!', 'clump', u.x, u.z);
     }
   }
   function nearestFreeNote() {
     const F = TG.F, p = TG.PL; let n = 0, best = null, bd = 1e18;
-    for (const q of F.notes) { if (q.mag) continue; n++; if (n > PET.NUM.arrowFew) return null; const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < bd) { bd = d; best = q; } }
+    for (const q of F.notes) { if (q.mag) continue; n++; if (n > PET.NUM.arrowFew) return null; const d = TG.dm.ipow((q.x - p.x), 2) + TG.dm.ipow((q.z - p.z), 2); if (d < bd) { bd = d; best = q; } }
     return best ? { q: best, d: Math.sqrt(bd) } : null;
   }
   // 그리기(game.js draw 에서 매 프레임) — 규칙 상태는 읽기만
@@ -224,7 +224,7 @@
     const on3 = PET.ready3d(pet.id), tx = px - (on3 ? 2.2 : 1.35), tz = pz + (on3 ? 0.15 : 0.45), k = Math.min(1, (vdt || 0) * 4.5); // 3D 는 몸이 있어 주인공 옆구리에 붙어 보임 → 조금 더 옆으로(12-01 폰 캡처 보고)
     if (!vis.placed) { vis.x = tx; vis.z = tz; vis.placed = true; } else { vis.x += (tx - vis.x) * k; vis.z += (tz - vis.z) * k; }
     const t = G.drawT || 0; vis.hop = Math.max(0, vis.hop - (vdt || 0));
-    vis.y = 2.35 + Math.sin(t * 2.6) * 0.16 + Math.sin(Math.min(1, vis.hop / 0.5) * Math.PI) * 0.7 + (vis.near ? Math.abs(Math.sin(t * 9)) * 0.25 : 0);
+    vis.y = 2.35 + TG.dm.sin(t * 2.6) * 0.16 + TG.dm.sin(Math.min(1, vis.hop / 0.5) * Math.PI) * 0.7 + (vis.near ? Math.abs(TG.dm.sin(t * 9)) * 0.25 : 0);
     if (D3.on && !D3.g[pet.id]) PET.load3d(pet.id);
     const g3 = PET.ready3d(pet.id) ? D3.g[pet.id] : null;
     for (const k in D3.g) if (D3.g[k].root && (!g3 || k !== pet.id)) D3.g[k].root.visible = false;
@@ -233,16 +233,16 @@
       vis.spr.visible = false;
       const dt = vdt || 0, y3 = vis.y + 0.15, r = g3.root, h = inf.h3d;
       const vx = vis.px0 ? (vis.x - vis.px0[0]) / Math.max(dt, 1e-3) : 0, vz = vis.px0 ? (vis.z - vis.px0[1]) / Math.max(dt, 1e-3) : 0; vis.px0 = [vis.x, vis.z];
-      const sp = Math.hypot(vx, vz), cam = TG.R.camera.position;
-      let ty = sp > 0.6 ? Math.atan2(vx, vz) : Math.atan2(cam.x - vis.x, cam.z - vis.z) * 0.75 + Math.atan2(px - vis.x, pz - vis.z) * 0.25; // 움직이면 가는 쪽, 쉬면 카메라 쪽(주인공 쪽 살짝)
-      if (vis.look) { vis.look.t -= dt; ty = Math.atan2(vis.look.x - vis.x, vis.look.z - vis.z); if (vis.look.t <= 0) vis.look = null; } // 위험 쪽 돌아보기
+      const sp = TG.dm.hypot(vx, vz), cam = TG.R.camera.position;
+      let ty = sp > 0.6 ? TG.dm.atan2(vx, vz) : TG.dm.atan2(cam.x - vis.x, cam.z - vis.z) * 0.75 + TG.dm.atan2(px - vis.x, pz - vis.z) * 0.25; // 움직이면 가는 쪽, 쉬면 카메라 쪽(주인공 쪽 살짝)
+      if (vis.look) { vis.look.t -= dt; ty = TG.dm.atan2(vis.look.x - vis.x, vis.look.z - vis.z); if (vis.look.t <= 0) vis.look = null; } // 위험 쪽 돌아보기
       if (vis.yaw == null) vis.yaw = ty;
       let dy = ty - vis.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI; vis.yaw += dy * Math.min(1, dt * (vis.look ? 10 : 5));
       let spinA = 0; if (vis.spin > 0) { vis.spin = Math.max(0, vis.spin - dt); const q = 1 - vis.spin / SPIN; spinA = (1 - (1 - q) * (1 - q)) * Math.PI * 2; }
-      r.position.set(vis.x, y3, vis.z); r.rotation.set(Math.min(0.18, sp * 0.03), vis.yaw + spinA, Math.sin(t * 2.6 + 1) * 0.08 + (vis.look ? Math.sin(t * 22) * 0.12 : 0), 'YXZ');
-      const sq = Math.sin(t * 5.2) * 0.05; r.scale.set(1 - sq * 0.6, 1 + sq, 1 - sq * 0.6); r.visible = true;
+      r.position.set(vis.x, y3, vis.z); r.rotation.set(Math.min(0.18, sp * 0.03), vis.yaw + spinA, TG.dm.sin(t * 2.6 + 1) * 0.08 + (vis.look ? TG.dm.sin(t * 22) * 0.12 : 0), 'YXZ');
+      const sq = TG.dm.sin(t * 5.2) * 0.05; r.scale.set(1 - sq * 0.6, 1 + sq, 1 - sq * 0.6); r.visible = true;
       bubY = y3 + h * 0.62;
-    } else { vis.spr.position.set(vis.x, vis.y, vis.z); const s = inf.scale * (1 + Math.sin(t * 5.2) * 0.03); vis.spr.scale.set(s, s, 1); vis.spr.visible = true; }
+    } else { vis.spr.position.set(vis.x, vis.y, vis.z); const s = inf.scale * (1 + TG.dm.sin(t * 5.2) * 0.03); vis.spr.scale.set(s, s, 1); vis.spr.visible = true; }
     vis.faceT -= vdt || 0; if (vis.faceT <= 0 && vis.face !== 'smile' && !vis.near) vis.setFace('smile');
     if (!pet.greet && ((ph === 'floor' && (G.time || 0) >= 3.5) || ph === 'boss')) { /* 1층 이름 띠(약 3초)가 사라진 뒤 인사 */ pet.greet = 1; vis.say(pet.fx ? inf.hi : (pet.id === 'kkoma' ? '꼬마 쎌은 구경하며 응원할게~' : '여긴 실력으로! 나는 옆에서 응원할게~'), 'wink', 2.6, true); }
     // 말풍선 자리
@@ -255,7 +255,7 @@
     let arrowOn = false;
     if (live && pet.id === 'ssel' && pet.arrow) {
       const nf = nearestFreeNote(), magR = (4.2 + (G.mod ? G.mod.magnet : 0)) * (G.eq && G.eq.note ? 1 + G.eq.note : 1) * PET.magK();
-      if (nf && nf.d > magR) { arrowOn = true; const a = Math.atan2(nf.q.x - px, nf.q.z - pz); vis.arrow.position.set(px + Math.sin(a) * 2.4, 0.3, pz + Math.cos(a) * 2.4); vis.arrow.rotation.set(0, a, 0); const sc = 1.7 + Math.sin(t * 8) * 0.18; /* 주인공 몸에 안 가리게 2.4 떨어져 크게 */ vis.arrow.scale.set(sc, 1, sc); }
+      if (nf && nf.d > magR) { arrowOn = true; const a = TG.dm.atan2(nf.q.x - px, nf.q.z - pz); vis.arrow.position.set(px + TG.dm.sin(a) * 2.4, 0.3, pz + TG.dm.cos(a) * 2.4); vis.arrow.rotation.set(0, a, 0); const sc = 1.7 + TG.dm.sin(t * 8) * 0.18; /* 주인공 몸에 안 가리게 2.4 떨어져 크게 */ vis.arrow.scale.set(sc, 1, sc); }
     }
     if (arrowOn && !vis.arrowOn) { vis.arrowN++; if (vis.arrowN === 1) vis.say('저기 음표 남았어!', 'think', 1.6, true); }
     vis.arrowOn = arrowOn; vis.arrow.visible = arrowOn;
