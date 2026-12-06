@@ -1144,6 +1144,7 @@
         else { const q = TG.dm.sin((u.sqT / 0.13) * Math.PI); sx = 1 + q * 0.5; sy = 1 - q * 0.46; } // 11-18 타격감: 찌그러짐 0.4/0.38 → 0.5/0.46 (뜀·돌진 등 맞힘 아닌 찌그러짐은 그대로)
       }
       if (u.kind !== 'tick') { const w = TG.dm.sin(t * 3.1 + u.ph) * 0.04; sx += w; sy -= w; }
+      if (u.meltT > 0) { const e = TG.dm.sin(TG.clamp(u.meltT / 0.5, 0, 1) * Math.PI); sx *= 1 + 0.08 * e; sy *= 1 - 0.15 * e; u.meltT -= dt; } // 12-06 해나 「쨍쨍 햇님!」 노곤노곤 말랑 납작(그림만 — js/heroes4.js 가 박마다 meltT 를 켬)
       if (u.state === 'dying') { // 눌렸다 → 부풀며 터짐
         const q = u.dieT / 0.12;
         if (q < 0.5) { sx *= 1 + 0.16 * (q / 0.5); sy *= 1 - 0.3 * (q / 0.5); } else { const e = (q - 0.5) / 0.5; sx *= 1.16 + 0.06 * e; sy *= 0.7 + 0.45 * e; } // 작게 부풂(최대 약 1.2배)

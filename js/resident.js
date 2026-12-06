@@ -20,15 +20,22 @@
     const M = (c, o) => R.toon(Object.assign({ color: c, rim: 0.5, spec: 0.5, gain: 1.1 }, o || {}));
     if (id === 'poy') { const d = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 0.022, 20), M(0xdfe4ec)); d.rotation.z = Math.PI / 2; const k = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.03, 10), M(0x5fe08a)); k.rotation.z = Math.PI / 2; k.position.x = -0.018; g.add(d, k); }
     else if (id === 'loki') { const h = new T.Mesh(new T.CylinderGeometry(0.012, 0.016, 0.11, 10), M(0xe0ae2c)); h.position.y = -0.02; const b = new T.Mesh(new T.SphereGeometry(0.028, 12, 9), M(0xf2c84b, { spec: 0.7 })); b.position.y = 0.05; g.add(h, b); }
+    // 12-06 주민4플레이(주인공일 때만 — 아래 HPROP_BONE, 던전 주인 모습은 그대로): 로건 줄무늬 말랑 공 · 애나콘다 마젠타 네온 마이크 · 해나 주황 손부채 · 데타 라임 물풍선
+    else if (id === 'rogun') { const cols = [0x3d7bff, 0xffd23f, 0xff5a4a]; for (let i = 0; i < 3; i++) { const q = new T.Mesh(new T.SphereGeometry(0.062, 14, 10, i * Math.PI * 2 / 3, Math.PI * 2 / 3), M(cols[i], { spec: 0.3 })); g.add(q); } g.position.set(0, 0.06, 0.02); }
+    else if (id === 'annaconda') { const h = new T.Mesh(new T.CylinderGeometry(0.012, 0.016, 0.11, 10), M(0x3a2030)); h.position.y = -0.02; const b = new T.Mesh(new T.SphereGeometry(0.03, 12, 9), M(0xf2459b, { spec: 0.8, gain: 1.4 })); b.position.y = 0.05; const r = new T.Mesh(new T.TorusGeometry(0.03, 0.006, 6, 18), M(0xffd23f)); r.position.y = 0.05; r.rotation.x = Math.PI / 2; g.add(h, b, r); }
+    else if (id === 'haena') { const f = new T.Mesh(new T.CircleGeometry(0.085, 18, Math.PI * 0.25, Math.PI * 0.5), M(0xff9a3d, { side: T.DoubleSide })); f.position.y = 0.02; const hd = new T.Mesh(new T.CylinderGeometry(0.008, 0.01, 0.07, 8), M(0x7a4a9c)); hd.position.y = -0.02; g.add(f, hd); }
+    else if (id === 'deta') { const b = new T.Mesh(new T.SphereGeometry(0.05, 14, 10), M(0xb8f23a, { spec: 0.7 })); b.scale.set(1, 1.12, 1); b.position.y = 0.05; const k = new T.Mesh(new T.ConeGeometry(0.012, 0.02, 8), M(0x8fdc3a)); k.position.y = -0.006; k.rotation.x = Math.PI; g.add(b, k); }
     else if (id === 'killaton') { const d = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.008, 28), M(0x22222c, { spec: 0.8 })); d.rotation.z = Math.PI / 2; const l = new T.Mesh(new T.CylinderGeometry(0.026, 0.026, 0.01, 16), M(0xc39bff)); l.rotation.z = Math.PI / 2; g.add(d, l); }
     g.traverse((o) => { if (o.isMesh) { o.castShadow = true; R.addOutline(o, 1.15); } });
     return g;
   }
   const PROP_BONE = { poy: 'LeftHand', loki: 'RightHand', killaton: 'LeftHand' };
   // 12-01 3인주인공: 포이·로키·킬라톤을 주인공(js/player.js)·광장 주인공 칸(js/plaza.js)으로 쓸 때도 같은 손 소품 — model = 키(height)만큼 키운 gltf.scene. 붙인 소품 그룹을 돌려줌(없으면 null)
+  const HPROP_BONE = { rogun: 'RightHand', annaconda: 'RightHand', haena: 'RightHand', deta: 'LeftHand' }; // 12-06 주민4플레이: 주인공 손 소품만(데타 오른손은 GLB 깃발 → 왼손에 물풍선)
   RS.makeProp = function (id, model, height) {
-    if (!PROP_BONE[id] || !model) return null;
-    let hand = null; model.traverse((o) => { if (!hand && o.isBone && o.name.endsWith(PROP_BONE[id])) hand = o; });
+    const bone = PROP_BONE[id] || HPROP_BONE[id];
+    if (!bone || !model) return null;
+    let hand = null; model.traverse((o) => { if (!hand && o.isBone && o.name.endsWith(bone)) hand = o; });
     if (!hand) return null;
     model.updateMatrixWorld(true); const pg = prop(id), ws = new T.Vector3(); hand.getWorldScale(ws);
     const rs = new T.Vector3(); (model.parent || model).getWorldScale(rs); // 부모(주인공 root·body)가 이미 키워져 있어도 키 기준 그대로

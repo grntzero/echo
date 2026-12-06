@@ -24,7 +24,8 @@
   // ── 캐릭터 목록(펫 자리: kind 'pet' + follow 를 여기에) ──
   const CAST = [
     { id: 'sefo', kind: 'hero' }, { id: 'gunner', kind: 'hero' }, { id: 'moshee', kind: 'hero' }, { id: 'sseni', kind: 'hero' }, { id: 'berri', kind: 'hero' },
-    { id: 'poy', kind: 'hero', dun: 'poy_dial' }, { id: 'loki', kind: 'hero', dun: 'loki_train' }, { id: 'killaton', kind: 'hero', dun: 'killaton_jungle' }, // 12-01 대표: 포이·로키·킬라톤도 주인공(「이 캐릭터로 시작」) — 'res'(곧 만나요·던전 가기) 틀은 코드에 남김
+    { id: 'poy', kind: 'hero', dun: 'poy_dial' }, { id: 'loki', kind: 'hero', dun: 'loki_train' }, { id: 'killaton', kind: 'hero', dun: 'killaton_jungle' },
+    { id: 'rogun', kind: 'hero', dun: 'rogun_track' }, { id: 'annaconda', kind: 'hero', dun: 'annaconda_stage' }, { id: 'haena', kind: 'hero', dun: 'haena_sunrise' }, { id: 'deta', kind: 'hero', dun: 'deta_pool' }, // 12-06 주민4플레이: 로건·애나콘다·해나·데타도 주인공 // 12-01 대표: 포이·로키·킬라톤도 주인공(「이 캐릭터로 시작」) — 'res'(곧 만나요·던전 가기) 틀은 코드에 남김
   ];
   const INTRO = { // 자기소개 말풍선(기획 3장, 실제 이름·개인정보 X)
     sefo: '안녕! 난 세포예요. 확성기 한 번이면 톱니골 안개도 싹~ 같이 세포체조 해 볼래요?',
@@ -35,11 +36,15 @@
     poy: '다이얼 돌리는 포이예요! 다이얼 파동 딸깍~ 큰 소리는 볼륨 바늘 휙! 같이 가요!',
     loki: '로키예요! 마이크로 말풍선 퐁! 안개가 깜짝 멈춰요. 다 같이 뛰어 볼까요?',
     killaton: '킬라톤이에요~ 둥둥 파동으로 북을 깨워요. 둥! 떼창 같이 해요!',
+    rogun: '로건 선생님이에요! 통통 공 하나·둘·셋! 알록달록 낙하산 놀이 같이 해요!',
+    annaconda: '애나콘다예요! 어깨 친구 콘다가 쪼르르~ 큰 소리는 콘다 별 그리기!',
+    haena: '해나예요! 햇살 바람 살랑~ 쨍쨍 햇님이 뜨면 안개가 노곤노곤해요!',
+    deta: '데타예요, 히히! 몰래 물풍선 휙~ 깜짝 물통도 몰래 놓아 둘게요!',
   };
   const SFX = { sefo: ['sfx_wave', 1.0], gunner: ['sfx_whistle_gunner', 1.0], moshee: ['sfx_wave', 1.6], sseni: ['sfx_twinkle_sseni', 1.0], berri: ['sfx_maraca_berri', 1.0] }; // 효과음만(사람 목소리 X)
   // 집 자리(광장 바닥 — 박동탑 앞, 맨홀 (0, 6.2) 둘레). 0번 = 지금 주인공(맨홀 앞 가운데). 걷기는 집 둘레 반지름 WANDER 안
-  const HOMES = [[0, 5.3], [-3.8, 5.6], [4.0, 5.5], [-7.0, 2.9], [-2.2, 2.6], [2.5, 2.8], [4.7, 1.7], [1.3, 0.6]]; // 앞줄 3 · 가운데 4 · 뒤 1(가운데 주인공 머리 위로 보이게) — 화면에서 서로 덜 가리게 지그재그(844×390·1280×720 캡처로 맞춤)
-  const LOWSKIP = { poy: 1, loki: 1, killaton: 1 }; // 12-01 느려짐 ② 에서 빼는 셋(옛 주민 자리)
+  const HOMES = [[0, 5.3], [-3.8, 5.6], [4.0, 5.5], [-7.0, 2.9], [-2.2, 2.6], [2.5, 2.8], [4.7, 1.7], [1.3, 0.6], [-5.0, 0.4], [-1.8, -0.4], [-0.2, -1.6], [5.4, -1.2]]; // 12-06 주민4플레이: 뒤 4자리(로건·애나콘다·해나·데타 — 해나는 로고와 안 겹치게 가운데 뒤, 시험 plaza2 3b) // 앞줄 3 · 가운데 4 · 뒤 1(가운데 주인공 머리 위로 보이게) — 화면에서 서로 덜 가리게 지그재그(844×390·1280×720 캡처로 맞춤)
+  const LOWSKIP = { poy: 1, loki: 1, killaton: 1, rogun: 1, annaconda: 1, haena: 1, deta: 1 }; // 12-06 넷도 느려짐 ② 에선 뺌(지금 주인공이면 둠) // 12-01 느려짐 ② 에서 빼는 셋(옛 주민 자리)
   const WANDER = 1.6, GAP = 1.6, WALK_SPD = 1.35, CAP = 3;
   const MANHOLE = [0, 6.2];
 

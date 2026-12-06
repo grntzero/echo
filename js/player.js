@@ -185,7 +185,7 @@
       x: 0, z: 3.5, y: 0, vy: 0, vx: 0, vz: 0, kx: 0, kz: 0, yaw: Math.PI * 0, tyaw: 0, speed: 0,
       hp: 3, maxHp: 3, shield: 0, inv: 0, flash: 0, glow: 0, sq: 0, sqv: 0, lean: 0, side: 0, recoil: -1, recoilDir: 0,
       faceLock: 0, airborne: false, cheerT: -1, cheerOut: false, resting: false, restT: 0, slow: 1, spdMul: 1, onLand: null, noHurt: 0,
-      chargeVis: 0, chargeLevel: 0, charging: false, introFly: false, lastHurt: 99, zoneT: 0, inZone: false, keepFace: false, aimK: 0, aimDir: 0, aimR: 8, aimA: 0, spin: null, headSpin: 0,
+      chargeVis: 0, chargeLevel: 0, charging: false, introFly: false, lastHurt: 99, zoneT: 0, inZone: false, keepFace: false, aimK: 0, aimDir: 0, aimR: 8, aimA: 0, spin: null, headSpin: 0, traitK: 1, // 12-06 traitK(js/heroes4.js 특성 이동 배율)
     });
     PL.px = PL.rx = PL.x; PL.pz = PL.rz = PL.z; PL.py = PL.ry = PL.y;
     PL.root.position.set(PL.x, 0, PL.z);
@@ -209,6 +209,7 @@
   // 안개에 닿음: 「소리 크기」 1칸 줄고 뒤로 통 밀림 (보호 방울이 있으면 대신 톡). 돌려줌: false | 'shield' | true
   PL.hurt = function (fx, fz) {
     if (PL.inv > 0 || PL.resting || TG.Q.god || PL.noHurt > 0) return false;
+    if (TG.H4 && TG.H4.coat(PL, fx, fz)) return 'coat'; // 12-06 데타 「장난 우비」: 층·보스전마다 처음 한 번 튕겨 냄(꽃잎 보호막보다 먼저 — 설계 v3)
     const sh = PL.shield > 0; let gd = false;
     if (sh) PL.shield--;
     else {
@@ -217,7 +218,7 @@
       if (gk > 0) { PL.guardAcc = (PL.guardAcc || 0) + 1 / (1 + gk); if (PL.guardAcc < 1 - 1e-9) gd = true; else PL.guardAcc -= 1; }
       if (!gd) PL.hp = Math.max(0, PL.hp - 1);
     }
-    PL.inv = 1.5; PL.flash = 1; // 닿은 뒤 1.5초는 다시 안 닿음 (다시 일어나기가 없어져 1.2 → 1.5초)
+    PL.inv = PL.hero.invT || 1.5; PL.flash = 1; // 12-06 invT: 애나콘다 「반짝 보호」 1.8초(다른 주인공은 칸 없음 = 1.5 그대로) // 닿은 뒤 1.5초는 다시 안 닿음 (다시 일어나기가 없어져 1.2 → 1.5초)
     const dx = PL.x - fx, dz = PL.z - fz, d = TG.dm.hypot(dx, dz) || 1;
     PL.kx = (dx / d) * 9; PL.kz = (dz / d) * 9;
     PL.kick(-6);
@@ -276,7 +277,7 @@
     const ax = input ? input.x : 0, az = input ? input.z : 0;
     const mag = Math.min(1, TG.dm.hypot(ax, az));
     const cheering = PL.cheerT >= 0;
-    const maxs = PL.MAXSPD * PL.spdMul * (TG.AS ? TG.AS.spdMul() : 1) * (TG.PET ? TG.PET.spdMul() : 1) * PL.slow * (cheering ? 0.35 : 1) * (PL.resting ? 0 : 1) * (PL.special === 'arise' ? 0.2 : 1); // AS.spdMul = 쎄니 「퍼플팡팡」 뒤 잠깐 빨라짐(규칙 쪽) · 11-30 PET.spdMul = 꼬마 쎌 펫 하트 1칸 「힘내!」 2초 +10%(규칙 — 기록 rec.pet)
+    const maxs = PL.MAXSPD * PL.spdMul * (TG.AS ? TG.AS.spdMul() : 1) * (TG.PET ? TG.PET.spdMul() : 1) * PL.slow * (cheering ? 0.35 : 1) * (PL.resting ? 0 : 1) * (PL.special === 'arise' ? 0.2 : 1) * (PL.traitK || 1); // 12-06 traitK = 로건 깡총 출발·해나 아침 걸음(js/heroes4.js, 다른 주인공은 없음 = 1) // AS.spdMul = 쎄니 「퍼플팡팡」 뒤 잠깐 빨라짐(규칙 쪽) · 11-30 PET.spdMul = 꼬마 쎌 펫 하트 1칸 「힘내!」 2초 +10%(규칙 — 기록 rec.pet)
     if (simOn && !PL.introFly) {
       const tx = ax * maxs, tz = az * maxs;
       PL.vx = TG.damp(PL.vx, tx, mag > 0.05 ? 16 : 20, dt);

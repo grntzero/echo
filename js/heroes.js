@@ -86,6 +86,42 @@
       big: 'drum', bigSay: '둥! 떼창!', ult: 'ult_killaton', bigFx: { c: 0x8999e8, c2: 0x9ff5c0, c3: 0xd6dcff, word: '둥!' },
       guide: { auto: '가까운 안개에 둥둥 파동이 저절로 퍼져요', man: '「둥둥 파동」 버튼을 꾹! 북소리 파동이 퍼져요' },
     },
+    // ── 12-06 대표 「시작」(주민4플레이_20261206, 설계 주민5명_20261202/주민4명_평타필살기_설계.md v3): 로건·애나콘다·해나·데타도 주인공 ──
+    //   모델 = 던전 주인 3D 그대로(js/pack_hero_<id>.js — 24뼈·동작 9개, 새 그림·크레딧 0). 키·머리 = js/resident.js HEIGHT·HEADS 와 같은 값
+    //   평타·필살기·특성 규칙은 js/heroes4.js(TG.H4) — style.h4 / big 키가 이 넷일 때만 탐(다른 주인공 기록·해시 영향 0)
+    //   손 소품 = 코드 도형(codeProp → resident.js RS.makeProp 의 주인공 전용 칸 — 던전 주인 모습은 그대로)
+    rogun: { // 유아체육 선생님: 「통통 공」(굴러가는 관통 공, 하나·둘·셋! 셋째 큰 공) · 「알록달록 낙하산!」(세 번 펄럭) · 깡총 출발
+      id: 'rogun', name: '로건', model: 'rogun', height: 2.68, kid: false,
+      color: 0x3d7bff, colorCss: '#3d7bff', xray: 0x5a8fff, aim: 0x7aa6ff, charge: [0xb8d0ff, 0x3d7bff, 0xffd23f],
+      prop: 'ball', codeProp: 'rogun', badge: null, headScale: 1.08, faceCam: [2.7, 4.3, 2.4],
+      shot: 'ball', shotName: '통통 공', style: { in: 0xd6e4ff, out: 0x3d7bff, edge: [0.08, 0.18, 0.5], cell: 'note', spark: [0.9, 1.5, 2.6], h4: 'ball' },
+      big: 'parachute', bigSay: '알록달록 낙하산!', ult: 'ult_rogun', trait: 'hop',
+      guide: { auto: '가까운 안개에 통통 공이 저절로 굴러가요 — 하나·둘·셋!', man: '「통통 공」 버튼을 꾹! 공이 줄줄이 통통 굴러가요' },
+    },
+    annaconda: { // 네온 DJ & 어깨 친구 콘다: 「콘다 쪼르르!」(부메랑 왕복) · 「콘다 별 그리기!」(금빛 별 그 자리 팡) · 반짝 보호(맞은 뒤 1.8초)
+      id: 'annaconda', name: '애나콘다', model: 'annaconda', height: 2.75, kid: false,
+      color: 0xf2459b, colorCss: '#f2459b', xray: 0xff5aa8, aim: 0xff8cc4, charge: [0xffc2e0, 0xf2459b, 0xffd23f],
+      prop: 'mic', codeProp: 'annaconda', badge: null, headScale: 1.0, faceCam: [2.7, 4.3, 2.4],
+      shot: 'konda', shotName: '콘다 쪼르르!', style: { in: 0xffd6ea, out: 0xf2459b, edge: [0.5, 0.08, 0.3], cell: 'heart', spark: [2.5, 1.1, 1.8], h4: 'konda' },
+      big: 'star', bigSay: '콘다 별 그리기!', ult: 'ult_annaconda', invT: 1.8, trait: 'blink',
+      guide: { auto: '가까운 안개에 콘다가 저절로 쪼르르 나갔다 돌아와요', man: '「콘다 쪼르르!」 버튼을 꾹! 콘다가 갔다가 휙 돌아와요' },
+    },
+    haena: { // 햇살 DJ: 「햇살 바람」(짧고 넓은 손부채 파형) · 「쨍쨍 햇님!」(맵 전체 노곤노곤 녹이기, 충전 ×0.85) · 아침 걸음
+      id: 'haena', name: '해나', model: 'haena', height: 2.93, kid: false,
+      color: 0xff9a3d, colorCss: '#ff9a3d', xray: 0xffa852, aim: 0xffc07a, charge: [0xffe0b8, 0xff9a3d, 0xffd23f],
+      prop: 'fan', codeProp: 'haena', badge: null, headScale: 1.06, faceCam: [2.75, 4.5, 2.45],
+      shot: 'wave', shotName: '햇살 바람', style: { in: 0xffe6c2, out: 0xff9a3d, edge: [0.55, 0.25, 0.05], cell: 'sparkle', spark: [2.6, 1.7, 0.7], h4: 'fan', fan: true },
+      big: 'sunny', bigSay: '쨍쨍 햇님!', ult: 'ult_haena', bigChargeK: 0.85, trait: 'morning',
+      guide: { auto: '가까운 안개에 햇살 바람이 저절로 넓게 불어요', man: '「햇살 바람」 버튼을 꾹! 가까이에서 넓게 불어요' },
+    },
+    deta: { // 장난꾸러기 DJ: 「몰래 물풍선」(멀리 포물선 착탄, 멀리 던질수록 큰 촤악) · 「깜짝 물통!」(다가오면 꽃 물뿌리개) · 장난 우비(층마다 1번 막음)
+      id: 'deta', name: '데타', model: 'deta', height: 2.88, kid: false,
+      color: 0xb8f23a, colorCss: '#b8f23a', xray: 0xc4f75a, aim: 0xd4ff7a, charge: [0xe8ffb8, 0xb8f23a, 0xffd23f],
+      prop: 'balloon', codeProp: 'deta', badge: null, headScale: 1.0, faceCam: [2.7, 4.3, 2.4],
+      shot: 'balloon', shotName: '몰래 물풍선', style: { in: 0xeaffc4, out: 0xb8f23a, edge: [0.25, 0.45, 0.05], cell: 'drop', spark: [1.6, 2.5, 0.6], h4: 'balloon' },
+      big: 'prank', bigSay: '깜짝 물통!', ult: 'ult_deta', trait: 'coat',
+      guide: { auto: '가까운 안개에 물풍선이 저절로 멀리 날아가요', man: '「몰래 물풍선」 버튼을 꾹! 멀리 던질수록 촤악 커져요' },
+    },
   };
   TG.ASSISTS = {
     none: { id: 'none', name: '없음' },

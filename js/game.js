@@ -737,6 +737,7 @@
   G.onHurt = function (src, res) {
     const FX = TG.FX, p = P();
     { const k = src && src.kind ? src.kind : src === TG.F.boss ? 'boss' : '?'; (G.hurtBy || (G.hurtBy = {}))[k] = (G.hurtBy[k] || 0) + 1; } // 시험용 셈(무엇에 맞았나) — api.state().hurtBy
+    if (res === 'coat') return; // 12-06 데타 「장난 우비」가 막음(그림·글은 js/heroes4.js H4.coat)
     if (res === 'shield') {
       TG.A.syn('shield'); FX.shake(0.12); vib('shield');
       FX.text('보호 방울 톡!', p.x, 3.6, p.z, 'word');
@@ -1008,6 +1009,7 @@
       if (kind === 'push') return bigPush(x, z, pow, lv);
       if (kind === 'beam') return bigBeam(x, z, pow, lv);
       if (kind === 'paint') return bigPaint(x, z, pow, lv);
+      if (TG.H4 && TG.H4.BIG[kind]) return TG.H4.BIG[kind](x, z, pow, lv, G); // 12-06 주민4플레이: parachute(로건)·star(애나콘다)·sunny(해나)·prank(데타) — js/heroes4.js
       const flower = kind === 'flower', R2 = (flower ? BIG.flower.R : 12.5) * pow, bf = TG.hero.bigFx || {}; // 12-01 킬라톤 'drum' 「둥! 떼창!」 = 옛 둥근 파동 틀 그대로(색·글만 bigFx)
       FX.hitstop(80); FX.shake(flower ? 0.4 : 0.75); FX.punch(flower ? 0.05 : 0.1); TG.R.bloomPulse = 0.32; vib('big');
       TG.A.play('sfx_big', { gain: flower ? 0.6 : 1, rate: flower ? 1.15 : 1 }); if (!flower) TG.A.boom(); else TG.A.syn('rescue');
@@ -1960,6 +1962,7 @@
       if (inp.star && TG.U) TG.U.press(); if (inp.starSkip && TG.U) TG.U.skip(); // 11-25 유니크 ★(기록 깃발과 같은 길)
       reviveTick(dt); // 11-18 다시 일어나기 카운트(쓰러진 채)
       TG.C.sim(dt, p, G);
+      if (TG.H4) TG.H4.sim(dt, p, G, input); // 12-06 주민4플레이: 특성(깡총 출발·아침 걸음·장난 우비)·낙하산 박자·햇님 박자·깜짝 물통·별 반짝이(그 주인공일 때만)
       TG.WV.zones(dt, G); // 11-17 쎄니 물감 구역(느려짐·도트) — 안개 움직임 전에, 카드가 되돌린 slowK 에 곱함
       if (RULE.dial || RULE.bubble) resSim(dt, p);
       if ((RULE.tempo || RULE.coil || RULE.splash || RULE.sun) && (G.phase === 'floor' || G.phase === 'boss')) res5Sim(dt, p); // 12-06 주민5던전 장치(템포·고리 끌기·분수·햇살 시계) // 11-28 주민 던전 장치(POY 다이얼 발판 느려짐·LOKI 점프 시계) — slowK 에 곱함

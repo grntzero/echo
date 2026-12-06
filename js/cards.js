@@ -24,7 +24,7 @@
     { id: 'charge', name: '충전 빠르게', col: '#ffd23f' },
     { id: 'poy', name: '다이얼 링', tag: 'POY', col: '#00FF00' },
     { id: 'woad', name: '거품 자국', tag: 'WOAD', col: '#FF6F61' },
-    { id: 'rogun', name: '째깍 원판', tag: 'ROGUN', col: '#3D7BFF' },
+    { id: 'rogun', name: '째깍 원판', tag: 'ROGUN', col: '#3D7BFF', notHero: 'rogun' }, // 12-06 notHero: 로건이 주인공이면 친구 카드 「ROGUN 째깍 원판」은 안 나옴(같은 사람 둘 X)
     // 11-17 모쉬 전용(hero): 「푸슝 빔」을 키우는 카드 — 다른 주인공에게는 안 나옴
     { id: 'bounce', name: '튕기는 빔', col: '#2fe0f0', hero: 'moshee', max: 4 }, // 맞은 안개에서 가까운 다른 안개로 튕김: 1단 2명·2단 3명·3단 4명·4단 5명
     { id: 'pierce', name: '지나는 빔', col: '#8ff4ff', hero: 'moshee', max: 3 }, // 뚫고 지나감: 단마다 +1 명
@@ -45,6 +45,19 @@
     { id: 'notex2', name: '음표 두 배', col: '#ffc21f' },
     { id: 'cheer', name: '친구 응원 더', col: '#c9a6ff', needAssist: true },
     { id: 'revive', name: '다시 일어나기', col: '#8cf06a', max: 1, noRank: true },
+    // 12-06 주민4플레이(설계 4절): 로건·애나콘다·해나·데타 전용 각 3장 — 맨 뒤에 붙여 기존 주인공의 3택1 뽑기 순서·난수 그대로(전용은 그 주인공 때만 목록에 듦)
+    { id: 'r_twin', name: '쌍둥이 공', col: '#3d7bff', hero: 'rogun' },        // 셋째 큰 공 때 작은 공 1/2/2개 옆으로(세기 50/50/75%)
+    { id: 'r_clap', name: '박수 짝짝', col: '#ffd23f', hero: 'rogun' },        // 「셋!」 때 둘레 2.5/3/3.5 안개 피해 1
+    { id: 'r_chute', name: '더 큰 낙하산', col: '#ff5a4a', hero: 'rogun' },    // 낙하산 반지름 9 → 10/11/12
+    { id: 'a_far', name: '콘다 더 멀리', col: '#f2459b', hero: 'annaconda' },  // 쪼르르 거리 6.5 → 7.5/8.5/9.5
+    { id: 'a_tail', name: '콘다 반짝 꼬리', col: '#ff8cc4', hero: 'annaconda' }, // 돌아올 때 톡 세기 +25/50/75%
+    { id: 'a_spark', name: '별 반짝이', col: '#ffd23f', hero: 'annaconda' },   // 「팡!」 자리 금빛 반짝이 1.5/2/2.5초 — 0.5초마다 1
+    { id: 'h_near', name: '가까운 햇볕', col: '#ff9a3d', hero: 'haena' },      // 3칸 안 맞힌 안개 세기 +20/35/50%
+    { id: 'h_long', name: '더 오래 햇님', col: '#ffd23f', hero: 'haena' },     // 녹이기 4박 → 5/5/6박
+    { id: 'h_star', name: '햇님 별 줍기', col: '#ffe08a', hero: 'haena' },     // 녹아 퐁한 자리 금별 1/1.5/2초, 가까이 가면 쏙 — 큰 소리 게이지 +1
+    { id: 'd_big', name: '큰 물풍선', col: '#b8f23a', hero: 'deta' },          // 촤악 둘레 +0.3/0.6/0.9(상한 3.2)
+    { id: 'd_twice', name: '물풍선 두 번', col: '#d4ff7a', hero: 'deta' },     // 0.3초 뒤 같은 자리 작은 촤악(50/65/80%)
+    { id: 'd_can', name: '물통 하나 더', col: '#8fdc3a', hero: 'deta' },  // 물통 4 → 5/5/6개, 3단은 통마다 4번
   ];
   // 기획 수치표(단계 0·1·2·3)
   C.NUM = {
@@ -85,7 +98,7 @@
   };
   C.lv = (id) => (TG.G.cards[id] || 0);
   const H = () => TG.heroId; // 전용 카드는 그 주인공일 때만 효과(다른 주인공이 시험용 give 로 받아도 0)
-  C.fits = (d) => (!d.hero || d.hero === H()) && (!d.for || d.for.indexOf(H()) >= 0); // 이 주인공에게 효과 있는 카드인가(전용·for)
+  C.fits = (d) => (!d.hero || d.hero === H()) && (!d.for || d.for.indexOf(H()) >= 0) && d.notHero !== H(); // 이 주인공에게 효과 있는 카드인가(전용·for)
   C.hlv = (id) => (C.byId[id] && C.byId[id].hero && C.byId[id].hero !== H() ? 0 : C.lv(id));
   // 카드 단계 → 실제 값
   C.recalc = function () {
@@ -163,6 +176,18 @@
     rogun: (l) => 'ROGUN 째깍 원판 안 안개가 느려져요 (둘레 ' + (3.6 + l * 0.9).toFixed(1) + ', 빠르기 ' + pct([1, 0.8, 0.68, 0.58][l]) + ')',
     bounce: (l) => '푸슝 빔이 가까운 안개로 ' + l + '번 튕겨요 (' + (l + 1) + '명)',
     pierce: (l) => '푸슝 빔이 안개 ' + l + '명을 더 뚫고 지나가요',
+    r_twin: (l) => '셋째 큰 공 때 작은 공 ' + [0, 1, 2, 2][l] + '개가 옆으로 같이 굴러가요 (세기 ' + pct([0, 0.5, 0.5, 0.75][l]) + ')',
+    r_clap: (l) => '「셋!」 때 박수 짝! 둘레 ' + [0, 2.5, 3, 3.5][l] + ' 안 안개도 톡',
+    r_chute: (l) => '알록달록 낙하산이 더 커져요 (반지름 ' + (9 + l) + ')',
+    a_far: (l) => '콘다가 더 멀리 쪼르르 (거리 ' + (6.5 + l) + ')',
+    a_tail: (l) => '콘다가 돌아올 때 톡이 +' + pct([0, 0.25, 0.5, 0.75][l]) + ' 세져요',
+    a_spark: (l) => '「팡!」 자리에 금빛 반짝이가 ' + [0, 1.5, 2, 2.5][l] + '초 남아 안개를 톡톡',
+    h_near: (l) => '가까이(3칸 안) 맞힌 안개에 소리 +' + pct([0, 0.2, 0.35, 0.5][l]),
+    h_long: (l) => '쨍쨍 햇님이 ' + [4, 5, 5, 6][l] + '박 동안 노곤노곤 녹여요',
+    h_star: (l) => '녹아 퐁한 자리에 작은 금별이 ' + [0, 1, 1.5, 2][l] + '초 — 가까이 가면 쏙, 큰 소리 +1',
+    d_big: (l) => '물풍선 촤악이 +' + (l * 0.3).toFixed(1) + ' 넓어져요',
+    d_twice: (l) => '0.3초 뒤 같은 자리에 작은 촤악 한 번 더 (' + pct([0, 0.5, 0.65, 0.8][l]) + ')',
+    d_can: (l) => '깜짝 물통이 ' + [4, 5, 5, 6][l] + '개' + (l >= 3 ? ', 통마다 4번' : ''),
     thick: (l) => '빔이 ' + C.NUM.thickK[l] + '배 굵어져 옆 안개 ' + C.NUM.thickN[l] + '마리도 같이' + (l >= 3 ? ', 세기 +10%' : ''),
     echo: (l) => '파동이 끝에서 튕겨 돌아와요 (돌아온 세기 ' + pct(C.NUM.echoK[l]) + ')',
     beat: (l) => '3초 안에 연속으로 터뜨리면 소리 +' + pct(C.NUM.beatPct[l]) + '씩, 최대 3겹' + (l >= 3 ? ' · 34연속이면 음표 비' : ''),
@@ -488,6 +513,30 @@
     [[34, 44], [64, 44], [94, 44]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x - 13, y - 14); c.lineTo(x + 13, y - 14); c.quadraticCurveTo(x + 17, y - 14, x + 17, y - 9); c.lineTo(x + 17, y + 8); c.quadraticCurveTo(x + 17, y + 13, x + 13, y + 13); c.lineTo(x, y + 13); c.lineTo(x - 8, y + 24); c.lineTo(x - 7, y + 13); c.lineTo(x - 13, y + 13); c.quadraticCurveTo(x - 17, y + 13, x - 17, y + 8); c.lineTo(x - 17, y - 9); c.quadraticCurveTo(x - 17, y - 14, x - 13, y - 14); c.closePath(); ol(c, '#ff5a4a', 6); });
     c.beginPath(); c.moveTo(64, 78); c.lineTo(64, 110); c.moveTo(50, 96); c.lineTo(64, 80); c.lineTo(78, 96); c.lineWidth = 13; c.strokeStyle = INK; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); c.lineWidth = 6; c.strokeStyle = '#8cf06a'; c.stroke();
   };
+  // 12-06 주민4플레이 전용 카드 12장 아이콘(순한 그림 — 공·콘다·햇님·물풍선, 0크레딧)
+  function circ(c, x, y, r, fill, w) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); ol(c, fill, w); }
+  function ball(c, x, y, r) { circ(c, x, y, r, '#ffffff', 6); c.save(); c.beginPath(); c.arc(x, y, r - 3, 0, Math.PI * 2); c.clip(); ['#3d7bff', '#ffd23f', '#ff5a4a'].forEach((col, i) => { c.fillStyle = col; c.fillRect(x - r + i * (2 * r / 3), y - r, 2 * r / 3 + 1, 2 * r); }); c.restore(); circ(c, x, y, r, null, 6); }
+  function konda(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); c.beginPath(); c.moveTo(-34, 18); c.quadraticCurveTo(-14, -6, 0, 12); c.quadraticCurveTo(14, 30, 26, 4); c.lineWidth = 22; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); c.lineWidth = 13; c.strokeStyle = '#ff8cc4'; c.stroke(); circ(c, 30, -4, 15, '#ff8cc4', 6); heart(c, 25, -7, 5, '#f2459b'); heart(c, 36, -7, 5, '#f2459b'); c.restore(); }
+  function heart(c, x, y, r, col) { c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 1.6, y - r * 0.2, x - r * 0.6, y - r * 1.4, x, y - r * 0.4); c.bezierCurveTo(x + r * 0.6, y - r * 1.4, x + r * 1.6, y - r * 0.2, x, y + r); c.fillStyle = col; c.fill(); }
+  function star5(c, x, y, R, r, fill, w) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); ol(c, fill, w); }
+  function sun(c, x, y, r) { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.beginPath(); c.moveTo(x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3)); c.lineTo(x + Math.cos(a) * (r + 13), y + Math.sin(a) * (r + 13)); c.lineWidth = 9; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#ffd23f'; c.stroke(); } circ(c, x, y, r, '#ffb24a', 6); c.fillStyle = INK; c.fillRect(x - 9, y - 4, 5, 3); c.fillRect(x + 4, y - 4, 5, 3); c.beginPath(); c.arc(x, y + 3, 7, 0.15 * Math.PI, 0.85 * Math.PI); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
+  function balloon(c, x, y, r) { c.beginPath(); c.ellipse(x, y, r, r * 1.12, 0, 0, Math.PI * 2); ol(c, '#b8f23a', 6); c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.4, r * 0.22, r * 0.3, -0.5, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,0.75)'; c.fill(); }
+  function splash(c, x, y, r, col) { c.beginPath(); c.ellipse(x, y, r, r * 0.42, 0, 0, Math.PI * 2); c.lineWidth = 6; c.strokeStyle = col; c.stroke(); for (let i = 0; i < 6; i++) { const a = Math.PI + i * Math.PI / 5; circ(c, x + Math.cos(a) * r * 0.9, y - 8 + Math.sin(a) * r * 0.5, 4, col, 3); } }
+  function can(c, x, y) { c.beginPath(); c.roundRect ? c.roundRect(x - 16, y - 14, 32, 30, 8) : c.rect(x - 16, y - 14, 32, 30); ol(c, '#b8f23a', 6); c.beginPath(); c.moveTo(x + 12, y - 14); c.lineTo(x + 12, y - 40); ol(c, null, 5); c.beginPath(); c.moveTo(x + 12, y - 40); c.lineTo(x + 30, y - 33); c.lineTo(x + 12, y - 27); c.closePath(); ol(c, '#d4ff7a', 4); [[-8], [0], [8]].forEach(([dx]) => circ(c, x + dx, y - 6, 3, '#ffffff', 2)); }
+  Object.assign(ICON, {
+    r_twin(c) { ball(c, 58, 66, 26); ball(c, 96, 50, 13); ball(c, 96, 86, 13); },
+    r_clap(c) { ball(c, 64, 74, 22); ['짝', '!'].forEach((t, i) => { c.font = 'bold 30px sans-serif'; c.lineWidth = 7; c.strokeStyle = INK; c.strokeText(t, 22 + i * 62, 36); c.fillStyle = '#ffd23f'; c.fillText(t, 22 + i * 62, 36); }); },
+    r_chute(c) { const cols = ['#ff5a4a', '#ffd23f', '#5fd38a', '#3d7bff', '#a46bff', '#ff8cc4']; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(64, 70); c.arc(64, 70, 50, Math.PI + i * Math.PI / 6, Math.PI + (i + 1) * Math.PI / 6); c.closePath(); ol(c, cols[i], 5); } ball(c, 64, 98, 13); },
+    a_far(c) { konda(c, 52, 70, 1.0); c.beginPath(); c.moveTo(84, 92); c.lineTo(118, 92); c.moveTo(108, 84); c.lineTo(118, 92); c.lineTo(108, 100); ol(c, null, 7); },
+    a_tail(c) { konda(c, 58, 66, 1.0); star5(c, 22, 30, 12, 5, '#ffd23f', 4); star5(c, 104, 100, 10, 4, '#ffd23f', 4); },
+    a_spark(c) { star5(c, 64, 66, 46, 21, '#ffd23f', 7); star5(c, 64, 66, 18, 8, '#6ff0e0', 4); },
+    h_near(c) { sun(c, 50, 64, 20); arc3(c, 76, 64, 14, 12, 0.9, '#ff9a3d', 8); },
+    h_long(c) { sun(c, 64, 60, 24); c.font = 'bold 26px sans-serif'; c.lineWidth = 7; c.strokeStyle = INK; c.strokeText('+1', 84, 116); c.fillStyle = '#ffd23f'; c.fillText('+1', 84, 116); },
+    h_star(c) { sun(c, 46, 50, 18); star5(c, 92, 90, 20, 9, '#ffe08a', 5); },
+    d_big(c) { balloon(c, 64, 46, 24); splash(c, 64, 100, 46, '#8fdc3a'); },
+    d_twice(c) { balloon(c, 40, 44, 18); splash(c, 70, 96, 30, '#8fdc3a'); splash(c, 70, 96, 46, '#d4ff7a'); },
+    d_can(c) { can(c, 44, 84); can(c, 88, 84); plus(c, 98, 34, 26, '+1'); },
+  });
   C.icon = function (id, canvas) {
     const c = canvas.getContext('2d'), S = canvas.width;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S, S);
