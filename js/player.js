@@ -15,7 +15,7 @@
       if (PL.back34 && PL.back34.parent) PL.back34.parent.remove(PL.back34);
       const drop = []; PL.model.traverse((o) => { if (o.userData.isOutline || /_codeprop$/.test(o.name)) drop.push(o); }); drop.forEach((o) => o.parent && o.parent.remove(o)); // 지난번 외곽선·실루엣 껍데기 걷어냄 // 12-01: 코드 손 소품(포이·로키·킬라톤)도 걷어냄(같은 모델을 다시 고르면 새로 붙임 — 두 겹 X)
       if (PL.faceScr && PL.faceScr.material) PL.faceScr.material.dispose(); // MOSHEE 표정 재질(바꿀 때마다 새로 만듦)
-      PL.bones = null; PL._ovl = null; PL.headP0 = null; PL.flashT = 0; PL.outlines = null; PL.mats = null; PL.mega = null; PL.back34 = null; PL.wand = null; PL.xray = null; PL.special = null; PL.faceScr = null;
+      PL.bones = null; PL._ovl = null; PL.headP0 = null; PL.flashT = 0; PL.outlines = null; PL.mats = null; PL.mega = null; PL.back34 = null; PL.wand = null; PL.xray = null; PL.special = null; PL.faceScr = null; PL.konda = null; PL.kondaHide = false;
     }
     PL.init(scene);
   };
@@ -106,10 +106,14 @@
         xm.onBeforeCompile = src.onBeforeCompile; xm.customProgramCacheKey = src.customProgramCacheKey;
         const x = new T.SkinnedMesh(o.geometry, xm); x.bind(o.skeleton, o.bindMatrix); x.frustumCulled = false;
         x.position.copy(o.position); x.quaternion.copy(o.quaternion); x.scale.copy(o.scale);
-        x.userData.isOutline = true; x.renderOrder = 0.5; o.parent.add(x); PL.xray = x;
+        x.userData.isOutline = true; x.renderOrder = 0.5; o.parent.add(x); if (!PL.xray) PL.xray = x; // 12-06 몸(첫 메시) 것만 — 애나 뱀 분리 GLB 는 메시 2개(char1·konda_shoulder)
       }
     });
     PL.mainMesh = meshes[0];
+    // 12-06 애나 어깨 뱀(뱀 분리 GLB 의 konda_shoulder): 뱀 + 외곽선 + x-ray 실루엣은 같은 geometry → 그걸로 묶어 같이 숨김(js/heroes4.js 가 콘다 날아갈 때 부름)
+    PL.konda = []; PL.kondaHide = false;
+    { const kg = model.getObjectByName('konda_shoulder'); if (kg && kg.geometry) model.traverse((o) => { if (o.isMesh && o.geometry === kg.geometry) { o.userData.konda = true; PL.konda.push(o); } }); }
+    PL.setKondaHide = function (h) { PL.kondaHide = !!h; (PL.konda || []).forEach((o) => { o.visible = !h && !(PL._low && PL.outlines && PL.outlines.indexOf(o) >= 0); }); };
     PL.headP0 = PL.bones && PL.bones.Head ? PL.bones.Head.position.clone() : null; // 11-17 2차: 머리 뼈의 처음 자리(동작 클립에 Head 위치 트랙이 없어 매 프레임 여기서 다시 놓음 — 모쉬 머리 내밀기가 쌓이지 않게)
 
     // 애니메이션: 뿌리 이동 빼기 (Hips 위치 x,z 고정)
@@ -562,7 +566,7 @@
     if (low !== PL._low) {
       PL._low = low;
       PL.mats.forEach((m) => (m.opacity = low ? 0.4 : 1));
-      if (PL.outlines) PL.outlines.forEach((o) => (o.visible = !low));
+      if (PL.outlines) PL.outlines.forEach((o) => (o.visible = !low && !(PL.kondaHide && o.userData.konda))); // 12-06 숨긴 어깨 뱀 외곽선은 다시 켜지 않음
       if (PL.back34) PL.back34.material.opacity = low ? 0.4 : 1;
     }
     const play = TG.G && (TG.G.phase === 'floor' || TG.G.phase === 'boss');

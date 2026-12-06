@@ -429,8 +429,44 @@
     M.balls.forEach((m) => { m.visible = false; }); M.kondas.forEach((k) => { k.g.visible = false; }); M.bigKonda.g.visible = false; M.balloons.forEach((m) => { m.visible = false; });
     M.chute.visible = false; M.starLine.visible = false; M.starFill.visible = false; M.sun.visible = false; M.haze.visible = false; M.cans.forEach((c) => { c.g.visible = false; }); M.coat.visible = false;
   }
+  // ── 12-06 3D 콘다(뱀분리/konda_flying.glb — 애나 묶음 pack_hero_annaconda.js 에 같이 듦) ──
+  //  모델: 원점 = 머리 가운데, 앞(코) = +Z, 위 = +Y, 몸통 -Z, 전체 길이 1.0, 뼈 없음. 아직 안 풀렸거나 없으면 예전 코드 도형 그대로(그림만 다름 — 판정·숫자 같음)
+  //  쪼르르: 정점 x 를 sin 물결(머리는 안 흔들고 꼬리로 갈수록 크게) + 통째 살짝 yaw. 공유 기하 하나라 평타 여러 마리·별 콘다가 같이 흔들림(같은 t)
+  const K3 = { st: 0, geo: null, base: null, mat: null, matBig: null, LEN: 2.5, Y: 0.45, AMP: 0.09, wigT: -1 };
+  function k3Load() {
+    if (K3.st !== 0) return K3.st === 2;
+    if (!(window.TG_MODELS && window.TG_MODELS.konda_flying && TG.M && TG.M.parse)) return false;
+    K3.st = 1;
+    TG.M.parse('konda_flying').then((g) => {
+      let mesh = null; g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
+      const geo = mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld);
+      for (const a of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(a)) geo.deleteAttribute(a);
+      TG.R.addOutlineNormals(geo); geo.computeBoundingSphere();
+      const map = mesh.material.map || null; if (map) { map.colorSpace = T.SRGBColorSpace; map.anisotropy = TG.R.maxAniso || 4; }
+      K3.geo = geo; K3.base = Float32Array.from(geo.attributes.position.array);
+      K3.mat = toon(0xffffff, { map, gain: 1.05, gamma: 0.95, sat: 1.2, rim: 0.5, spec: 0.2 }); // 애나 몸(player.js PL.toon)과 비슷한 값 — 너무 하얗게 날지 않게
+      K3.matBig = toon(0xffffff, { map, gain: 1.1, gamma: 0.95, sat: 1.2, rim: 0.7, spec: 0.35, emissive: 0xffb020, ei: 0.18 }); // 별 그리기: 금빛 살짝
+      K3.st = 2;
+    }).catch((e) => { console.warn('konda_flying', e && e.message); K3.st = 3; });
+    return false;
+  }
+  function attach3D(k, big) {
+    const g3 = new T.Group(); const m = new T.Mesh(K3.geo, big ? K3.matBig : K3.mat); m.castShadow = true; m.frustumCulled = false; m.renderOrder = 9;
+    g3.add(m); TG.R.addOutline(m, 1.12).frustumCulled = false; // 외곽선은 같은 부모(g3)에 붙음 → 같이 돌고 같이 흔들림(같은 기하)
+    g3.scale.setScalar(K3.LEN); g3.position.y = K3.Y; k.g.add(g3); k.g3 = g3;
+    k.segs.forEach((o) => { o.visible = false; if (o.userData.outline) o.userData.outline.visible = false; }); [k.head, k.fs].forEach((o) => { o.visible = false; if (o.userData.outline) o.userData.outline.visible = false; });
+    k.bow.position.set(0, K3.Y + 0.17 * K3.LEN, -0.02 * K3.LEN); k.bow.scale.setScalar(1.3); // 금 리본은 머리 위에 그대로(설계서 그림)
+  }
+  function k3Wiggle(t) {
+    if (K3.st !== 2 || K3.wigT === t) return; K3.wigT = t;
+    const a = K3.geo.attributes.position, arr = a.array, b = K3.base, n = a.count;
+    for (let i = 0; i < n; i++) { const z = b[i * 3 + 2], w = z < -0.15 ? Math.min(1, (-z - 0.15) / 0.6) : 0; arr[i * 3] = b[i * 3] + w * w * K3.AMP * TG.dm.sin(t * 16 + z * 10); }
+    a.needsUpdate = true;
+  }
   function placeKonda(k, x, y, z, dir, t, s) {
     k.g.visible = true; k.g.position.set(x, y, z); k.g.scale.setScalar(s || 1);
+    if (k3Load() && !k.g3) attach3D(k, k === M.bigKonda);
+    if (k.g3) { k.g3.rotation.set(-0.06, dir + (k.back ? Math.PI : 0) + TG.dm.sin(t * 16 + 0.8) * 0.10, TG.dm.sin(t * 16) * 0.05); k.g3.position.y = K3.Y + TG.dm.sin(t * 9) * 0.04; k.bow.rotation.y = dir; return; } // 회전 = 날아가는 방향(+Z 가 (sin dir, cos dir) 로). 돌아올 땐 k.dir 이 애나→콘다 쪽이라 반 바퀴 돌려 머리가 애나 쪽(「휙」 돌아섬)
     const sn = TG.dm.sin(dir), cs = TG.dm.cos(dir);
     k.head.position.set(0, 0.42, 0); k.fs.position.set(0, 0.47, 0.2); k.bow.position.set(0, 0.86, -0.05); k.bow.rotation.y = dir;
     k.segs.forEach((m, i) => { const back = 0.45 + i * 0.4, wig = TG.dm.sin(t * 16 - i * 1.4) * 0.22; m.position.set(-sn * back + cs * wig, 0.3 - i * 0.03, -cs * back - sn * wig); }); // 몸 살랑(그림만)
@@ -458,8 +494,10 @@
     for (const b of S.balls) { if (i >= M.balls.length) break; const m = M.balls[i++]; const vr = b.r * 0.9, x = TG.lerp(b.px, b.x, al), z = TG.lerp(b.pz, b.z, al), hop = Math.abs(TG.dm.sin(b.trav * 1.5)) * 0.35 * (b.done ? 0 : 1); m.visible = true; m.material = b.big ? M.ballMatBig : M.ballMat; const s = vr * (b.done ? Math.max(0.01, b.fade) : 1); m.scale.setScalar(s); m.position.set(x, vr + hop, z); m.rotation.set(b.roll / Math.max(0.2, vr), b.dir, 0, 'YXZ'); if (!b.done && TG.fr() < 0.3) FX.emit(FX.CELL.dot, x, 0.1, z, { life: 0.3, size: 0.28, size1: 0, color: b.big ? [2.5, 2.0, 0.8] : [0.8, 1.4, 2.6], alpha: 0.7 }); }
     for (; i < M.balls.length; i++) M.balls[i].visible = false;
     // 콘다(평타)
+    if (K3.st === 0 && TG.heroId === 'annaconda') k3Load(); // 애나면 미리 풀어 둠(첫 평타부터 3D)
+    if (S.kondas.length || S.star) k3Wiggle(t); // 12-06 3D 콘다 쪼르르 물결(한 프레임 한 번)
     i = 0;
-    for (const k of S.kondas) { if (i >= M.kondas.length) break; const kk = M.kondas[i++]; const x = TG.lerp(k.px, k.x, al), z = TG.lerp(k.pz, k.z, al); placeKonda(kk, x, 0.3, z, k.dir, t, k.done ? Math.max(0.01, k.fade) : 1); if (TG.fr() < 0.5) FX.emit(FX.CELL.sparkle, x, 0.5, z, { life: 0.3, size: 0.3, size1: 0, color: [2.5, 1.4, 2.0] }); }
+    for (const k of S.kondas) { if (i >= M.kondas.length) break; const kk = M.kondas[i++]; kk.back = !k.out && !k.done; /* 12-06 3D 콘다: 돌아올 땐 머리를 애나 쪽으로 */ const x = TG.lerp(k.px, k.x, al), z = TG.lerp(k.pz, k.z, al); placeKonda(kk, x, 0.3, z, k.dir, t, k.done ? Math.max(0.01, k.fade) : 1); if (TG.fr() < 0.5) FX.emit(FX.CELL.sparkle, x, 0.5, z, { life: 0.3, size: 0.3, size1: 0, color: [2.5, 1.4, 2.0] }); }
     for (; i < M.kondas.length; i++) M.kondas[i].g.visible = false;
     // 물풍선
     i = 0;
@@ -479,6 +517,8 @@
       else if (end < 0.5) placeKonda(M.bigKonda, st.cx, 0.35, st.cz, st.dir + Math.PI, t, 2 * (1 - end / 0.5) + 0.01); else M.bigKonda.g.visible = false;
       if (end > 0 && st.spark > 0 && left > 0 && TG.fr() < 0.6) { const a = TG.fr() * 6.283, r = TG.fr() * st.R * 0.6; FX.emit(FX.CELL.star, st.cx + TG.dm.sin(a) * r, 0.5, st.cz + TG.dm.cos(a) * r, { vy: 1.5, life: 0.5, size: 0.45, size1: 0, color: [2.6, 2.2, 0.8], rot: 0, vrot: 5 }); } }
     else { M.starLine.visible = false; M.starFill.visible = false; M.bigKonda.g.visible = false; }
+    // 12-06 어깨 뱀 숨기기: 콘다가 날아가 있는 동안(평타) + 별 그리는 큰 콘다가 보이는 동안. 뱀·외곽선·실루엣 셋 같이(player.js PL.setKondaHide). 「쏙」 돌아오면(S.kondas 비면) 다시 보임
+    if (TG.PL && TG.PL.setKondaHide && TG.PL.konda && TG.PL.konda.length) { const hide = S.kondas.length > 0 || (!!S.star && M.bigKonda.g.visible); if (hide !== !!TG.PL.kondaHide) TG.PL.setKondaHide(hide); }
     // 햇님·아지랑이
     const su = S.sun;
     if (su) { const total = su.n * su.beat + 0.6, a = TG.clamp(su.t / 0.4, 0, 1) * TG.clamp((total - su.t) / 0.35, 0, 1), pop = TG.easeOutBack ? TG.easeOutBack(TG.clamp((su.t - 0.1) / 0.5, 0, 1)) : 1;
