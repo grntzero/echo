@@ -6,8 +6,14 @@
   'use strict';
   const TG = window.TG, T = THREE;
   const RS = (TG.RES = { on: false, id: null, mode: null, t: 0, ready: {}, vis: null });
-  const HEIGHT = { poy: 2.75, loki: 2.75, killaton: 2.62 }; // 킬라톤은 3D 머리가 작게 나와(2.71등신) 머리 1.15배 + 키를 낮춰 같은 키로(세포 0.82 때와 같은 방식, 3D_기록.md)
-  const HEADS = { killaton: 1.15 };
+  const HEIGHT = { poy: 2.75, loki: 2.75, killaton: 2.62, // 킬라톤은 3D 머리가 작게 나와(2.71등신) 머리 1.15배 + 키를 낮춰 같은 키로(세포 0.82 때와 같은 방식, 3D_기록.md)
+    // 12-06 주민 5명(주민5명_20261202/3D/<ID>/소품마감/<id>_game_final.glb — 깃발·보드는 GLB 안 뼈 자식 소품). 측정 = 주민5던전_20261206 기록(정면 직교 렌더 + 시안4 meas.py, 같은 자로 POY 2.44·허조교 2.38)
+    rogun: 2.68,     // 3D 머리 작음(2.58등신) → 머리 1.08배(2.46) + 키 낮춰 같은 겉키(bbox 3.39 → 3.30)
+    annaconda: 2.75, // 긴 머리 포함 2.50등신 — 그대로
+    haena: 2.93,     // 12-06 수정2(대표: 머리 장식 포함으로 재서 얼굴이 작아 보임) — 톱니 원반을 뺀 순수 머리(머리카락 위~턱)로 다시 잼: 원반 뺀 겉키 3.02(다른 어른 3.29)·2.66등신·얼굴 폭 0.85 → 머리 1.06배 + 키 2.93 = 원반 뺀 겉키 3.29·2.56등신(ANNACONDA 2.61·POY 2.52·WOAD 2.55 무리)·얼굴 폭 0.94(ANNACONDA 1.00). 원반은 머리 뼈에 같이 묶여 있어 같이 1.06배 · 원반 포함 겉키 3.60(장식이라 키 맞춤에서 뺌) · 측정 = 주민5명_20261202/던전5개_기록.md 수정2 절
+    deta: 2.88,      // 모히칸 낮춰 bbox 3.14(다른 사람 3.30) → 2.88 로 겉키 맞춤(모히칸 포함 2.31등신, 몸 Head 뼈 높이 1.96 = 허조교 1.98·POY 2.02 무리)
+    woad: 2.75 };    // 머리 숱 포함 2.44등신(= POY) — 그대로
+  const HEADS = { killaton: 1.15, rogun: 1.08, haena: 1.06 };
   // 손 소품(3D 생성에서 빠짐 → 코드 도형으로, 크레딧 0): 포이 은색 다이얼(왼손) · 로키 금 마이크(오른손) · 킬라톤 LP(왼손). 뼈 자식(모델 단위 — 키 1 기준)
   function prop(id) {
     const R = TG.R, g = new T.Group();
@@ -37,8 +43,11 @@
     loki: { side: 'Right', up: [-0.85, -0.3, 0.4], fore: [-0.1, 0.9, 0.4], prop: 'loki', ax: [0, 1, 0], dir: [0.3, 0.9, 0.3], off: 0.04, lift: [0, 0, 0.02], wob: 0.06 },
     killaton: { side: 'Right', up: [-0.55, -0.8, 0.25], fore: [-0.1, 0.75, 0.65], prop: 'thumb', ax: [0, 1, 0], dir: [0, 1, 0.12], off: 0.03, lift: [0, 0, 0.02], hand: 0.45, wob: 0.1 },
     poy: { side: 'Left', up: [0.55, -0.8, 0.25], fore: [0.45, 0.1, 0.9], prop: 'poy', ax: [-1, 0, 0], dir: [0.3, 0.55, 0.8], off: 0.04, lift: [0, 0.035, 0.02], wob: 0.03 },
+    // 12-06 DETA 깃발 흔들기: 오른팔 위로 — 깃발은 GLB 안 오른손 뼈 자식이라 손 따라감(코드 소품 없음 → prop 칸 없음, 팔만)
+    deta: { side: 'Right', up: [-0.9, 0.3, 0.3], fore: [-0.45, 0.85, 0.35], wob: 0.16 },
   };
   RS.POSE = POSE;
+  const CHEER_FRONT = { rogun: 0.45, annaconda: 0.45, haena: 0.45, deta: 0.45, woad: 0.45 }; // 12-06 주민 5명: 끝 환호 때 몸 방향(라디안) — 환호 동작이 몸을 주인공 쪽으로 돌려 -0.3·0.15 면 옆얼굴만 보임 → 카메라 쪽으로 더
   function thumbProp() { // 주먹(피부색 공) + 위로 선 엄지(캡슐) — 키 1 기준
     const R = TG.R, g = new T.Group(), M = (c) => R.toon({ color: c, rim: 0.5, spec: 0.2, gain: 1.1 });
     const f = new T.Mesh(new T.SphereGeometry(0.045, 16, 12), M(0xf0b385)); f.scale.set(1, 1.05, 0.95);
@@ -110,7 +119,7 @@
   };
   // 11-30 광장 새 설계(js/plaza.js): 주민 모델 받기·포즈판을 밖에서 씀(같은 모델·캐시 — 던전 입구·끝 주인과 공유)
   RS.load = function (id) { return HEIGHT[id] && scene ? load(id) : Promise.resolve(null); };
-  RS.applyPose = applyPose; RS.HEIGHT = HEIGHT;
+  RS.applyPose = applyPose; RS.HEIGHT = HEIGHT; RS.HEADS = HEADS; // 12-06 수정2: 시험 라인업이 머리 배율을 코드에서 읽게
   RS.preload = function (id) { if (id && HEIGHT[id] && scene) load(id); };
   function play(v, name) { for (const k in v.act) v.act[k].stop(); const a = v.act[name] || v.act.cheer || v.act.idle; if (!a) return; a.reset(); a.setLoop(T.LoopRepeat, Infinity); a.play(); }
   // mode: 'welcome'(입구 — 맨홀 옆에서 손 흔들고 4.5초 뒤 폴짝 사라짐) | 'cheer'(끝 확대 — 주인공 옆에서 같이 환호, 끝날 때까지)
@@ -119,7 +128,7 @@
     RS.on = true; RS.id = id; RS.mode = mode; RS.t = 0;
     const px = P ? P.x : 0, pz = P ? P.z : 3.2;
     RS.x = mode === 'cheer' ? px + 2.0 : 3.0; RS.z = mode === 'cheer' ? pz + 0.4 : 4.6;
-    load(id).then((v) => { if (!v || !RS.on || RS.id !== id) return; v.root.position.set(RS.x, 0, RS.z); v.root.rotation.y = mode === 'cheer' ? (POSE[id] ? 0.15 : -0.3) : -0.45; /* 포즈판: 끝 확대 땐 카메라 쪽으로 조금 더(환호 동작이 몸을 주인공 쪽으로 30° 돌려 포즈 팔이 가려짐) */ v.root.scale.setScalar(0.01); v.root.visible = true; v.pw = 0; shadowOn(v, true); v.ring.visible = true; v.plaza = false; /* 11-29 광장 주민과 같은 모델 — 던전에선 그림자·고리 켬 */ play(v, mode === 'cheer' ? (v.act.victory ? 'victory' : 'cheer') : 'cheer'); RS.vis = v; });
+    load(id).then((v) => { if (!v || !RS.on || RS.id !== id) return; v.root.position.set(RS.x, 0, RS.z); v.root.rotation.y = mode === 'cheer' ? (CHEER_FRONT[id] != null ? CHEER_FRONT[id] : POSE[id] ? 0.15 : -0.3) : -0.45; /* 포즈판: 끝 확대 땐 카메라 쪽으로 조금 더(환호 동작이 몸을 주인공 쪽으로 30° 돌려 포즈 팔이 가려짐) */ v.root.scale.setScalar(0.01); v.root.visible = true; v.pw = 0; shadowOn(v, true); v.ring.visible = true; v.plaza = false; /* 11-29 광장 주민과 같은 모델 — 던전에선 그림자·고리 켬 */ play(v, mode === 'cheer' ? (v.act.victory ? 'victory' : 'cheer') : 'cheer'); RS.vis = v; });
   };
   RS.hide = function () { RS.on = false; if (RS.vis) RS.vis.root.visible = false; RS.vis = null; RS.id = null; };
   RS.draw = function (dt) {
@@ -147,11 +156,11 @@
   TG.PLAZA_RES = false; // ← 설정 한 줄(true = 광장 주민 켬)
   if (/[?&]plaza=1(&|$)/.test(location.search)) TG.PLAZA_RES = true; // 시험용 켜기(?plaza=1 — 광장주민_20261129/test_plaza.py)
   const PLAZA_IDS = ['killaton', 'poy', 'loki']; // 자리 고르는 순서(남동 자리가 좁아 킬라톤 먼저)
-  const PLAZA_DUN = { poy: 'poy_dial', loki: 'loki_train', killaton: 'killaton_jungle' };
+  const PLAZA_DUN = { poy: 'poy_dial', loki: 'loki_train', killaton: 'killaton_jungle', rogun: 'rogun_track', annaconda: 'annaconda_stage', haena: 'haena_sunrise', deta: 'deta_pool', woad: 'woad_skate' }; // 12-06 주민 5명 던전(dungeons_res5.js) — 옛 광장(PLAZA_IDS)엔 안 세움(꺼 둔 설계)
   // 자리 = 화면에 맞춰 고름(plazaSolve): 광장 바닥 후보 칸 중 ① 던전 방향(동·남동)에 가깝고 ② 타이틀 글·단추·쎌 말풍선(3줄까지)·안내 줄과 안 겹치고(카메라 흔들림 양 끝 둘 다)
   //   ③ 주인공에 머리·이름표가 안 가리고 ④ 서로 안 겹치는 칸. 키 1배로 안 되면 0.9·0.8 까지만 줄여 봄, 그래도 없으면 그 주민은 안 세움. 화면 크기 바뀌면·광장 올 때마다 다시
   const TAG_W = 1.25, TAG_H = 0.47; let TAG_Y = 0.12; // 이름표 크기(세계, 키 1배일 때) · 머리 꼭대기에서 가운데까지
-  const PLAZA_DIR = { poy: [1, 0], loki: [1, 0], killaton: [0.7071, 0.7071] }; // 동 = +x, 남 = +z(타이틀 카메라에서 오른쪽·앞)
+  const PLAZA_DIR = { poy: [1, 0], loki: [1, 0], killaton: [0.7071, 0.7071], rogun: [-0.7071, -0.7071], annaconda: [-0.7071, 0.7071], haena: [0.7071, -0.7071], deta: [0, 1], woad: [-1, 0] }; // 12-06 주민 5명(dungeons_res5.js dir: 북서·남서·북동·남·서) // 동 = +x, 남 = +z(타이틀 카메라에서 오른쪽·앞)
   const PZ = (RS.plaza = { on: false, list: {}, started: false, failed: {}, fixed: null, near: {}, cool: {}, picks: 0, t: 0, solveAt: -1, key: '' });
   RS.PLAZA_DUN = PLAZA_DUN;
   function shadowOn(v, on) { v.model.traverse((o) => { if (o.isMesh && !o.userData.isOutline) o.castShadow = on; if (o.userData.isOutline) o.visible = on; }); } // 광장(작게 섬)에선 그림자·몸 외곽선 끔 = 그리기 반(폰 프레임), 던전에선 둘 다 켬

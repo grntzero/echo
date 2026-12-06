@@ -158,7 +158,7 @@
     const B = WV.LV[level], m = TG.G.mod || { size: 0, fast: 0 };
     const k = SIZES[m.size], st = TG.hero && TG.hero.style;
     const o = { range: B.range * k, speed: B.speed * (1 + m.size * 0.05), half: Math.min(1.25, B.half * (1 + (k - 1) * 0.8)), dmg: B.dmg, h: B.h * (1 + m.size * 0.1), band: B.band * k, cd: B.cd * [1, 0.88, 0.78, 0.7][m.fast], sizeLv: m.size };
-    if (st && st.bolt) { o.range = B.range * BOLT.rangeK * k; o.cd = o.cd * BOLT.cdK; o.dmg = B.dmg + BOLT.dmgAdd[level]; o.bossDmg = B.dmg * BOLT.bossK; o.r = BOLT.r + m.size * 0.08; o.bounce = m.bounce || 0; o.pierce = m.pierce || 0; } // bounce = 튕기는 횟수(1단 1번 → 2명 … 4단 4번 → 5명)
+    if (st && st.bolt) { o.range = Math.min(BOLT.rangeMax, B.range * BOLT.rangeK * k); o.cd = o.cd * BOLT.cdK; o.dmg = B.dmg + BOLT.dmgAdd[level]; o.bossDmg = B.dmg * BOLT.bossK; o.r = BOLT.r + m.size * 0.08; o.bounce = m.bounce || 0; o.pierce = m.pierce || 0; } // bounce = 튕기는 횟수(1단 1번 → 2명 … 4단 4번 → 5명)
     if (st && st.shout) { o.range = B.range * SHOUT.rangeK * k; o.cd = o.cd * SHOUT.cdK; o.dmg = B.dmg + SHOUT.dmgAdd[level]; o.bossDmg = B.dmg * SHOUT.bossK; o.stun = SHOUT.stun; o.splash = SHOUT.splash * k; }
     // 11-18 리믹스 카드 28종(cards.js C.NUM) — 전용 카드 수치. 전용은 그 주인공일 때만 0 이 아님(cards.js hlv)
     { const N = TG.C && TG.C.NUM, C = TG.C; if (N) {
@@ -177,7 +177,8 @@
   };
   // 11-17 기본 소리 개편 수치(초안 — 밸런스 측정으로 맞춤, 기록.md 3절)
   //  BOLT: 한 발 한 명이라 파형(세 마리 동시)보다 약함 → 간격 짧게·세기 보강. bounce = 튕기는 수(1단 2명 … 4단 5명), pierce = 뚫는 수
-  const BOLT = { spd: 30, len: 1.5, vis: 3.4, r: 0.42, rangeK: 1.0, cdK: 0.52, dmgAdd: [1, 1, 1, 2], chainR: 7.0, bossK: 0.69 }; // vis = 보이는 광선 길이(그림만, 3차) // 간격 0.42×0.52≈0.22초(푸슝푸슝 — 한 발 한 명이라 안개 치우기가 파형보다 느려 짧게), bossK: 보스엔 파형 표 세기 × 0.69 → 초당 보스 피해 ≈ 3.2(파형 2.4 보다 조금 위: 보스를 겨눌 땐 안개를 못 치우는 몫). 측정 r2 ×0.6/cd0.25 +12% · r3 ×1.2 −25% · r4 ×0.8 −10%(카드 있음) → r5. 튕김은 보스로 안 감(직접 맞을 때만)
+  // 12-06 모쉬 원거리 딜러화(대표): 단일 공격 약점을 사거리로 보상 — 기본 사거리 ×1.0 → ×1.3(8.2/9.0/10.0/11.5 → 10.7/11.7/13.0/15.0), 「파동 크게」 곱해도 15.0 상한(rangeMax). 세기·간격은 그대로
+  const BOLT = { spd: 30, len: 1.5, vis: 3.4, r: 0.42, rangeK: 1.3, rangeMax: 15.0, cdK: 0.52, dmgAdd: [1, 1, 1, 2], chainR: 7.0, bossK: 0.69 }; // vis = 보이는 광선 길이(그림만, 3차) // 간격 0.42×0.52≈0.22초(푸슝푸슝 — 한 발 한 명이라 안개 치우기가 파형보다 느려 짧게), bossK: 보스엔 파형 표 세기 × 0.69 → 초당 보스 피해 ≈ 3.2(파형 2.4 보다 조금 위: 보스를 겨눌 땐 안개를 못 치우는 몫). 측정 r2 ×0.6/cd0.25 +12% · r3 ×1.2 −25% · r4 ×0.8 −10%(카드 있음) → r5. 튕김은 보스로 안 감(직접 맞을 때만)
   //  SHOUT: 처음 맞은 하나만 피해 + 멈춤(stun 초), 둘레 splash 안 안개도 같이 멈춤(피해 X) → 세기 보강·간격 조금 짧게
   const SHOUT = { stun: 0.5, splash: 2.0, rangeK: 0.95, cdK: 0.58, dmgAdd: [1, 1, 2, 2], bossK: 1.02 }; // 간격 0.42×0.58≈0.24초(3차 g4: 둘레 2.0 으로 자동 모드 보스전이 104→115s 느려져 0.62→0.58 로 보완 — 대표: 범위 말고 간격·피해로), 둘레 2.0(11-17 3차 대표: 4.0 의 1/2), bossK 1.02 그대로(3차에 0.95·1.0 도 재 봤으나 보스 피해는 반올림이라 차이가 시드 흔들림 수준 → 원래 값). 측정 r2 ×0.8 +33% · r3 ×1.6 −16% · r4 ×1.15/cd0.29 −5%(카드 있음) → r5
   //  MIST(쎄니 큰 소리): dur 초 동안 느려짐(slow)+dot 초마다 dmg(보스는 bossEvery 초마다 bossDmg → 합 12), 끝나면 stainDur 초 바닥 물감(밟으면 stainSlow — floorSlow 스위치, 11-17 대표: 켜짐)

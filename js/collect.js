@@ -49,11 +49,11 @@
     { id: 'poy', name: '포이', col: '#00c853', dun: 'poy_dial', set: { eff: 'rainbow', pct: 2 } },
     { id: 'loki', name: '로키', col: '#ff9f1c', dun: 'loki_train', set: { eff: 'star', pct: 2 } }, // 11-28 대표 결정: 30장 응원 「음표 +3%」 → 「이동 +2%」(별 = 이동 속도, cards.js recalc spdMul). 유니크 능력치도 응원 종류를 따라 이동(K.effOf)
     { id: 'killaton', name: '킬라톤', col: '#2e7d32', dun: 'killaton_jungle', set: { eff: 'note', pct: 3 } },
-    { id: 'annaconda', name: '애나콘다', col: '#ff5fb8', dun: null, set: { eff: 'note', pct: 3 } },
-    { id: 'haena', name: '해나', col: '#ffb300', dun: null, set: { eff: 'note', pct: 3 } },
-    { id: 'deta', name: '데타', col: '#c6ff00', dun: null, set: { eff: 'petal', pct: 2 } },
-    { id: 'rogun', name: '로건', col: '#3d7bff', dun: null, set: { eff: 'star', pct: 2 } },
-    { id: 'woad', name: '오드', col: '#ff6f61', dun: null, set: { eff: 'spark', pct: 2 } }];
+    { id: 'annaconda', name: '애나콘다', col: '#ff5fb8', dun: 'annaconda_stage', set: { eff: 'note', pct: 3 } },
+    { id: 'haena', name: '해나', col: '#ffb300', dun: 'haena_sunrise', set: { eff: 'note', pct: 3 } },
+    { id: 'deta', name: '데타', col: '#c6ff00', dun: 'deta_pool', set: { eff: 'petal', pct: 2 } },
+    { id: 'rogun', name: '로건', col: '#3d7bff', dun: 'rogun_track', set: { eff: 'star', pct: 2 } },
+    { id: 'woad', name: '오드', col: '#ff6f61', dun: 'woad_skate', set: { eff: 'spark', pct: 2 } }]; // 12-06 주민5던전: 5명 dun = 새 던전(카드 나오는 던전) — 확률·상한·총 1,040장 그대로
   K.byId = {}; K.ARTISTS.forEach((a) => (K.byId[a.id] = a));
   K.TOTAL = K.ARTISTS.length * K.PER; // 1,040
   K.ownerOf = (dun) => { const a = K.ARTISTS.find((x) => x.dun === dun); return a ? a.id : null; };
