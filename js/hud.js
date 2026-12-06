@@ -71,6 +71,15 @@
     ['js/pack_assist_voice.js', 'js/assist_voice.js'].forEach((u) => { const sc = document.createElement('script'); sc.src = u; sc.async = false; document.head.appendChild(sc); });
   };
   H.sselVoice = function (text) { try { return !!(TG.SV && TG.SV.say(text)); } catch (e) { return false; } };
+  // 12-07 광장 끊김(오드광장 기록 4절): CSS 애니메이션 다시 틀기 — 예전 「class 빼기 → offsetWidth 읽기 → 다시 넣기」는 3.2초마다 화면 전체 배치를 억지로 계산(폰에서 한 프레임 멈칫).
+  //   같은 keyframes 두 벌(css: sselPop/sselPopB + sselBob/sselBobB, popInSsel/popInSsel2 — 기준처럼 pop 동안 흔들기가 0.55초 기다렸다 시작. 광장 쎌(#sselTitle)의 sselWave 는 기준도 이어 돌아 이름 그대로)을 부를 때마다 번갈아 씀 — 이름이 바뀌면 브라우저가 처음부터 다시 돌림(강제 배치·빈 프레임 없음, 검토 B ①② · 재검토)
+  //   쎌 그림: class pop ↔ popB (처음엔 pop) · 말풍선: class gtxtB 켜고 끄기
+  function replay(el, bubble) {
+    if (bubble) { el.classList.toggle('gtxtB'); return true; }
+    if (el.classList.contains('pop')) { el.classList.remove('pop'); el.classList.add('popB'); }
+    else { el.classList.remove('popB'); el.classList.add('pop'); }
+    return true;
+  }
   // el 안 쎌 그림을 face 표정으로. pop=true 면 통통 튀며 다시 등장
   H.sselFace = function (el, face, pop) {
     if (!el) return;
@@ -80,7 +89,7 @@
     const src = SSEL_DIR + face + '.webp';
     if (im.getAttribute('src') !== src) im.setAttribute('src', src);
     im.dataset.face = face;
-    if (pop) { im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); }
+    if (pop) { if (!replay(im)) { im.classList.remove('pop'); void im.offsetWidth; im.classList.add('pop'); } }
   };
   // 11-19 타이틀 = 톱니골 광장(모두의 출발지). tut = 튜토리얼(방송 파이프 굴) 끝냈나, back = 던전에서 막 돌아옴
   let hubTut = false, hubBack = false, hubNext = '';
@@ -522,7 +531,7 @@
         const [f, s] = lines[titleI % lines.length];
         txt.textContent = s; H.sselFace(box, f, true);
         if (!titleSaid[s] && H.sselVoice(s)) titleSaid[s] = 1;   // 11-14 목소리: 타이틀이 보이는 동안 줄마다 한 번만 (소리 켜지기 전 줄은 다음 바퀴에)
-        const g = box.querySelector('.gtxt'); if (g) { g.style.animation = 'none'; void g.offsetWidth; g.style.animation = ''; }
+        const g = box.querySelector('.gtxt'); if (g && !replay(g, true)) { g.style.animation = 'none'; void g.offsetWidth; g.style.animation = ''; }
         titleI++;
       } else titleSaid = {};   // 타이틀을 떠나면 다음에 다시 들려줌
       titleTO = setTimeout(tick, 3200);

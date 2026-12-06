@@ -25,7 +25,8 @@
   const CAST = [
     { id: 'sefo', kind: 'hero' }, { id: 'gunner', kind: 'hero' }, { id: 'moshee', kind: 'hero' }, { id: 'sseni', kind: 'hero' }, { id: 'berri', kind: 'hero' },
     { id: 'poy', kind: 'hero', dun: 'poy_dial' }, { id: 'loki', kind: 'hero', dun: 'loki_train' }, { id: 'killaton', kind: 'hero', dun: 'killaton_jungle' },
-    { id: 'rogun', kind: 'hero', dun: 'rogun_track' }, { id: 'annaconda', kind: 'hero', dun: 'annaconda_stage' }, { id: 'haena', kind: 'hero', dun: 'haena_sunrise' }, { id: 'deta', kind: 'hero', dun: 'deta_pool' }, // 12-06 주민4플레이: 로건·애나콘다·해나·데타도 주인공 // 12-01 대표: 포이·로키·킬라톤도 주인공(「이 캐릭터로 시작」) — 'res'(곧 만나요·던전 가기) 틀은 코드에 남김
+    { id: 'rogun', kind: 'hero', dun: 'rogun_track' }, { id: 'annaconda', kind: 'hero', dun: 'annaconda_stage' }, { id: 'haena', kind: 'hero', dun: 'haena_sunrise' }, { id: 'deta', kind: 'hero', dun: 'deta_pool' },
+    { id: 'woad', kind: 'hero', dun: 'woad_skate' }, // 12-07 오드광장: 오드도 주인공(13명) // 12-06 주민4플레이: 로건·애나콘다·해나·데타도 주인공 // 12-01 대표: 포이·로키·킬라톤도 주인공(「이 캐릭터로 시작」) — 'res'(곧 만나요·던전 가기) 틀은 코드에 남김
   ];
   const INTRO = { // 자기소개 말풍선(기획 3장, 실제 이름·개인정보 X)
     sefo: '안녕! 난 세포예요. 확성기 한 번이면 톱니골 안개도 싹~ 같이 세포체조 해 볼래요?',
@@ -40,12 +41,15 @@
     annaconda: '애나콘다예요! 어깨 친구 콘다가 쪼르르~ 큰 소리는 콘다 별 그리기!',
     haena: '해나예요! 햇살 바람 살랑~ 쨍쨍 햇님이 뜨면 안개가 노곤노곤해요!',
     deta: '데타예요, 히히! 몰래 물풍선 휙~ 깜짝 물통도 몰래 놓아 둘게요!',
+    woad: '오드예요! 보드 타고 슝~ 다섯 번째마다 잔향! 큰 소리는 드롭 더 라이드!',
   };
   const SFX = { sefo: ['sfx_wave', 1.0], gunner: ['sfx_whistle_gunner', 1.0], moshee: ['sfx_wave', 1.6], sseni: ['sfx_twinkle_sseni', 1.0], berri: ['sfx_maraca_berri', 1.0] }; // 효과음만(사람 목소리 X)
   // 집 자리(광장 바닥 — 박동탑 앞, 맨홀 (0, 6.2) 둘레). 0번 = 지금 주인공(맨홀 앞 가운데). 걷기는 집 둘레 반지름 WANDER 안
-  const HOMES = [[0, 5.3], [-3.8, 5.6], [4.0, 5.5], [-7.0, 2.9], [-2.2, 2.6], [2.5, 2.8], [4.7, 1.7], [1.3, 0.6], [-5.0, 0.4], [-1.8, -0.4], [-0.2, -1.6], [5.4, -1.2]]; // 12-06 주민4플레이: 뒤 4자리(로건·애나콘다·해나·데타 — 해나는 로고와 안 겹치게 가운데 뒤, 시험 plaza2 3b) // 앞줄 3 · 가운데 4 · 뒤 1(가운데 주인공 머리 위로 보이게) — 화면에서 서로 덜 가리게 지그재그(844×390·1280×720 캡처로 맞춤)
-  const LOWSKIP = { poy: 1, loki: 1, killaton: 1, rogun: 1, annaconda: 1, haena: 1, deta: 1 }; // 12-06 넷도 느려짐 ② 에선 뺌(지금 주인공이면 둠) // 12-01 느려짐 ② 에서 빼는 셋(옛 주민 자리)
+  const HOMES = [[0, 5.3], [-3.8, 5.6], [4.0, 5.5], [-7.0, 2.9], [-2.2, 2.6], [2.5, 2.8], [4.7, 1.7], [1.3, 0.6], [-5.0, 0.4], [-1.8, -0.4], [-0.2, -1.6], [5.4, -1.2], [2.9, -0.6]]; // 12-07 오드광장: 13번째(오드 — 뒤 줄 오른쪽 가운데) // 12-06 주민4플레이: 뒤 4자리(로건·애나콘다·해나·데타 — 해나는 로고와 안 겹치게 가운데 뒤, 시험 plaza2 3b) // 앞줄 3 · 가운데 4 · 뒤 1(가운데 주인공 머리 위로 보이게) — 화면에서 서로 덜 가리게 지그재그(844×390·1280×720 캡처로 맞춤)
+  const LOWSKIP = { poy: 1, loki: 1, killaton: 1, rogun: 1, annaconda: 1, haena: 1, deta: 1, woad: 1 }; // 12-07 오드도 // 12-06 넷도 느려짐 ② 에선 뺌(지금 주인공이면 둠) // 12-01 느려짐 ② 에서 빼는 셋(옛 주민 자리)
   const WANDER = 1.6, GAP = 1.6, WALK_SPD = 1.35, CAP = 3;
+  // 12-07 광장 캐릭터 겉키(이름표·확대·고를 수 있는 구역에 씀) = 예전 코드(Box3.setFromObject)가 잰 값 그대로(오드광장_20261207/시험/plaza_shot.py). 모델·키(heroes.js height)를 바꾸면 이 줄도 다시 재거나 그 id 를 지움(없으면 예전처럼 잼)
+  const PZ_H = { sefo: 3.600000136169527, gunner: 3.3359996334996684, moshee: 3.2400006431869257, sseni: 2.784000922973855, berri: 2.784000578503736, poy: 3.300000086915211, loki: 3.29891313040726, killaton: 3.144000126488255, rogun: 3.21518649727961, annaconda: 3.3000001119603093, haena: 3.515544931599194, deta: 3.2848468045142107, woad: 3.299995000457273 };
   const MANHOLE = [0, 6.2];
 
   const PZ = (TG.PZ2 = { OL_MIN: 80, swayT: 0, on: false, ok: null, list: {}, order: [], state: 'idle', zoom: null, lvl: 0, loadT: 0, started: false, failed: {}, t: 0, why: null, picks: 0, last: null });
@@ -75,6 +79,7 @@
   function teardown() {
     PZ.on = false; PZ.zoom = null; PZ.state = 'idle'; PZ.goCb = null; document.body.classList.remove('pz2', 'pzZoom', 'pzMenuOn', 'pzRes', 'pzIcOn');
     const tl = $('title'), cp = $('charPick'), ap = $('atkPick'), m = $('pzMenu');
+    hgUndo(); // 12-07 ☰ 주인공 그림 칸 → 원래 글 단추 줄로
     const sb = $('startBtn'), ref = sb && sb.parentElement === tl ? sb : null; // 원래 순서: 로고 · #charPick · #atkPick · #startBtn (#title 바로 아래)
     if (tl && ap && ap.parentElement === m) tl.insertBefore(ap, ref);
     if (tl && cp && cp.parentElement === m) tl.insertBefore(cp, ap && ap.parentElement === tl ? ap : ref);
@@ -91,6 +96,7 @@
     scene = TG.R.scene;
     const m = $('pzMenu'), cp = $('charPick'), ap = $('atkPick'), fs = $('pzFs');
     cp.style.top = ''; m.insertBefore(cp, m.firstChild); if (ap) m.insertBefore(ap, fs || null);
+    hgBuild();
     const btn = $('pzMenuBtn');
     btn.addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.0); menu(!document.body.classList.contains('pzMenuOn')); }));
     $('pzMenuClose').addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.ui(1.0); menu(false); }));
@@ -152,7 +158,48 @@
     if (n !== IC.n) { IC.n = n; uiCache = null; } // 아이콘 수가 바뀌면 「고를 수 있는 구역」·집 다시(zoneCheck 열쇠)
   }
   PZ.icOn = () => IC.on; PZ.icRefresh = icRefresh;
-  function menu(on) { document.body.classList.toggle('pzMenuOn', !!on); $('pzMenu').classList.toggle('hide', !on); $('pzMenuBtn').setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  function menu(on) { document.body.classList.toggle('pzMenuOn', !!on); $('pzMenu').classList.toggle('hide', !on); $('pzMenuBtn').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) hgOpen(); }
+
+  // ── 12-07 대표 「사람이 많아 고르기 어렵다」(오드광장_20261207): ☰ 주인공 줄 = 글 단추 3줄 → 얼굴 그림 칸 두 묶음(세포 크루 5 · 톱니골 친구들 8) ──
+  //    같은 단추를 옮겨 쓰기만 함(data-hero 단추·game.js 누르기 함수·.on/.busy 표시·저장 tg_hero 그대로). 얼굴 = 이미 있는 그림(카드 그림 ch_<id>_0_0.webp · 주민 초상 resident/<id>.webp — 새 그림·크레딧 0),
+  //    ☰ 를 처음 열 때 받음(광장 첫 화면 무게 그대로). 지금 주인공 = 노란 테 + 「지금」 + 맨 위 「지금: ○○」. 실패하면(teardown) 원래 글 단추 줄로 되돌림
+  const HG = { on: false, recs: [], imgs: false, now: null };
+  const HG_GROUPS = [['세포 크루', ['sefo', 'gunner', 'moshee', 'sseni', 'berri']], ['톱니골 친구들', ['poy', 'loki', 'killaton', 'rogun', 'annaconda', 'haena', 'deta', 'woad']]];
+  const HG_CROP = { sefo: [205, 17], gunner: [205, 17], moshee: [200, 16], sseni: [220, 30], berri: [220, 30] }; // 카드 그림(300×400 온몸)에서 얼굴만: 배경 크기 %·세로 자리 %
+  function hgBuild() {
+    const cp = $('charPick'); if (!cp || HG.on || $('pzHeroGrid')) return;
+    const all = [...cp.querySelectorAll('.atkB[data-hero]')]; if (!all.length) return;
+    const by = {}; all.forEach((b) => { by[b.dataset.hero] = b; });
+    const wrap = document.createElement('div'); wrap.id = 'pzHeroGrid'; wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', '주인공 고르기');
+    const used = {};
+    HG_GROUPS.forEach(([label, ids], gi) => {
+      const L = document.createElement('div'); L.className = 'pzHgL ol'; L.innerHTML = gi ? '<span></span>' : '<span></span><b class="pzHgNow"></b>'; L.firstChild.textContent = gi ? label : '주인공 · ' + label; wrap.appendChild(L); // 첫 줄 오른쪽 = 「지금: ○○」
+      const G = document.createElement('div'); G.className = 'pzHgG' + (gi ? ' pzHgG2' : ''); wrap.appendChild(G);
+      const rest = gi ? Object.keys(by).filter((id) => !used[id] && HG_GROUPS[0][1].indexOf(id) < 0 && ids.indexOf(id) < 0) : []; // 목록에 없는 새 주인공도 둘째 묶음 뒤에(빠지지 않게)
+      ids.concat(rest).forEach((id) => {
+        const b = by[id]; if (!b || used[id]) return; used[id] = 1;
+        HG.recs.push({ b, parent: b.parentNode, next: b.nextSibling });
+        const h = TG.HEROES[id] || {}, f = document.createElement('span'); f.className = 'pzHgF'; f.style.setProperty('--pc', h.colorCss || '#e5352b'); f.innerHTML = '<i></i>';
+        b.insertBefore(f, b.firstChild); b.classList.add('pzHg'); G.appendChild(b);
+      });
+    });
+    cp.insertBefore(wrap, cp.firstChild);
+    cp.querySelectorAll('.atkSeg').forEach((row) => { if (!row.querySelector('button') && row.querySelector('.atkL') && row !== wrap) row.classList.add('pzHgOld'); }); // 비게 된 옛 주인공 줄 숨김
+    HG.on = true;
+  }
+  function hgOpen() {
+    if (!HG.on) return;
+    if (!HG.imgs) { HG.imgs = true; HG.recs.forEach(({ b }) => { const id = b.dataset.hero, i = b.querySelector('.pzHgF i'), c = HG_CROP[id]; if (!i) return; if (c) { i.style.backgroundImage = 'url(assets/cards/ch_' + id + '_0_0.webp)'; i.style.backgroundSize = c[0] + '% auto'; i.style.backgroundPosition = '50% ' + c[1] + '%'; } else { i.style.backgroundImage = 'url(assets/img/resident/' + id + '.webp)'; i.style.backgroundSize = 'cover'; i.style.backgroundPosition = '50% 30%'; } }); }
+    hgNow();
+  }
+  function hgNow() { if (!HG.on || HG.now === TG.heroId) return; HG.now = TG.heroId; const el = document.querySelector('#pzHeroGrid .pzHgNow'); if (el) el.textContent = '지금: ' + ((TG.HEROES[TG.heroId] || {}).name || ''); }
+  function hgUndo() {
+    if (!HG.on) return; HG.on = false;
+    HG.recs.forEach(({ b, parent, next }) => { const f = b.querySelector('.pzHgF'); if (f) f.remove(); b.classList.remove('pzHg'); if (parent) parent.insertBefore(b, next && next.parentNode === parent ? next : null); });
+    HG.recs = []; HG.imgs = false; HG.now = null;
+    const w = $('pzHeroGrid'); if (w) w.remove(); document.querySelectorAll('#charPick .pzHgOld').forEach((r) => r.classList.remove('pzHgOld'));
+  }
+  PZ.hg = () => ({ on: HG.on, n: HG.recs.length, groups: [...document.querySelectorAll('#pzHeroGrid .pzHgG')].map((g) => [...g.querySelectorAll('[data-hero]')].map((b) => b.dataset.hero)), now: HG.now }); // 시험용
 
   // ── 광장 들어옴(game.js toTitle) · 나감 ──
   PZ.enter = function () {
@@ -195,7 +242,7 @@
         meshes.forEach((o) => {
           const map = o.material.map || null; if (map) map.anisotropy = R.maxAniso || 4;
           o.material = R.toon({ map, gain: 1.12, gamma: 0.95, sat: 1.12, rim: 0.5, spec: 0.12 }); o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; o.renderOrder = 9;
-          const ol = R.addOutline(o, 1.15); ol.renderOrder = 1; outlines.push(ol);
+          const ol = R.addOutline(o, 1.15); ol.renderOrder = 1; ol.frustumCulled = false; outlines.push(ol); // 12-07 끊김: 외곽선도 화면 밖 자르기 끔(몸과 같게 — 켜 두면 첫 그림 때 뼈 붙은 정점 전부로 둘레 구를 계산해 캐릭터마다 받을 때 한 번씩 멈칫, 측정 오드광장 기록 4절. 화면 밖은 measure()가 통째로 숨김)
         });
         if (face) { const map = face.material.map; if (map) { map.wrapS = map.wrapT = T.ClampToEdgeWrapping; map.repeat.set(1 / 7, 1); map.offset.set(0, 0); map.needsUpdate = true; } face.material = new T.MeshBasicMaterial({ map, color: 0xffffff }); face.castShadow = false; face.frustumCulled = false; face.renderOrder = 10; }
         if (h.propNode && h.propScale) model.traverse((o) => { if (o.name === h.propNode) o.scale.multiplyScalar(h.propScale); });
@@ -227,7 +274,8 @@
       gltf.animations.forEach((cl) => { cl.tracks.forEach((tr) => { if (/Hips\.position$/.test(tr.name)) { const q = tr.values, x0 = q[0], z0 = q[2]; for (let i = 0; i < q.length; i += 3) { q[i] = x0; q[i + 2] = z0; } } }); clips[cl.name] = cl; });
       ['idle', 'run', 'cheer', 'joy', 'victory'].forEach((n) => { if (clips[n]) act[n] = mixer.clipAction(clips[n]); });
     }
-    let H = 0; try { const bb = new T.Box3().setFromObject(model); H = bb.max.y - bb.min.y; } catch (e) { /* 아래 */ }
+    let H = PZ_H[c.id] || 0; // 12-07 끊김: 잰 키 표(아래) — 뼈 붙은 모델의 상자 재기는 정점마다 뼈 계산이라 캐릭터 받을 때마다 멈칫(측정 4절). 표에 없으면 예전처럼 잼
+    if (!H) try { const bb = new T.Box3().setFromObject(model); H = bb.max.y - bb.min.y; } catch (e) { /* 아래 */ }
     if (!(H > 1 && H < 8)) H = (model.scale.x || 2.8) * 1.2;
     const a = { id: c.id, kind: c.kind, cast: c, root, model, mixer, act, meshes, outlines, bones, v: v || null, H, x: 0, z: 0, yaw: 0, tyaw: 0, spd: 0, st: 'idle', stT: 0, wait: 1 + Math.random() * 2.5,
       tx: 0, tz: 0, pop: 0, olOn: true, shOn: false, vis: false, skip: 0, acc: 0, wave: 0, waveT: 0, intro: 0, ovl: null, t: Math.random() * 10 };
@@ -356,6 +404,7 @@
     const title = G.phase === 'title' && !G.themeId;
     if (!title) { hideAll(); return; }
     if (!PZ.inTitle) { PZ.inTitle = true; document.body.classList.add('pz2'); }
+    if (HG.on && HG.now !== TG.heroId && document.body.classList.contains('pzMenuOn')) hgNow(); // 12-07 ☰ 열린 채 주인공을 바꾸면 「지금: ○○」
     if (IC.on && G.isAuto() !== IC.auto) icRefresh(); // 다른 곳(멈춤 창·시험 훅)에서 바꿔도 아이콘 글자 따라감
     PZ.t += dt; PZ.since = (PZ.since || 0) + dt; if (!PZ.zoom) PZ.swayT += dt;
     if (TG.AS) TG.AS.hidden = true;

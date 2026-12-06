@@ -23,7 +23,7 @@
     { id: 'heart', name: '소리 +1', col: '#ff5a4a' },
     { id: 'charge', name: '충전 빠르게', col: '#ffd23f' },
     { id: 'poy', name: '다이얼 링', tag: 'POY', col: '#00FF00' },
-    { id: 'woad', name: '거품 자국', tag: 'WOAD', col: '#FF6F61' },
+    { id: 'woad', name: '거품 자국', tag: 'WOAD', col: '#FF6F61', notHero: 'woad' }, // 12-07 오드광장: 오드가 주인공이면 친구 카드 「WOAD 거품 자국」은 안 나옴(로건 째깍 원판과 같은 방식)
     { id: 'rogun', name: '째깍 원판', tag: 'ROGUN', col: '#3D7BFF', notHero: 'rogun' }, // 12-06 notHero: 로건이 주인공이면 친구 카드 「ROGUN 째깍 원판」은 안 나옴(같은 사람 둘 X)
     // 11-17 모쉬 전용(hero): 「푸슝 빔」을 키우는 카드 — 다른 주인공에게는 안 나옴
     { id: 'bounce', name: '튕기는 빔', col: '#2fe0f0', hero: 'moshee', max: 4 }, // 맞은 안개에서 가까운 다른 안개로 튕김: 1단 2명·2단 3명·3단 4명·4단 5명

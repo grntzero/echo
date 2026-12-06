@@ -122,6 +122,17 @@
       big: 'prank', bigSay: '깜짝 물통!', ult: 'ult_deta', trait: 'coat',
       guide: { auto: '가까운 안개에 물풍선이 저절로 멀리 날아가요', man: '「몰래 물풍선」 버튼을 꾹! 멀리 던질수록 촤악 커져요' },
     },
+    // ── 12-07 대표 확정(오드광장_20261207, 본인 희망 주민5명_20261202/WOAD_본인희망_20261205.md): 오드도 주인공 ──
+    //   모델 = 던전 주인 3D 그대로(js/pack_hero_woad.js — 보드·트럭·바퀴는 GLB 안 소품, 새 그림·크레딧 0). 키 2.75 = js/resident.js HEIGHT(머리 배율 없음)
+    //   규칙 = js/heroes4.js(TG.H4) style.h4 'echo' / big 'ride' / trait 'skate' 일 때만 탐(다른 주인공 기록·해시 영향 0)
+    woad: { // 스케이트보드 DJ: 「잔향 파동」(5번째마다 「잔향!」 ×1.2 + 밀쳐냄) · 「드롭 더 라이드!」(보드 착지 + 주황 잔향 8방향 세 번) · 보드 걸음(이동 조금 빠름)
+      id: 'woad', name: '오드', model: 'woad', height: 2.75, kid: false,
+      color: 0xff6f61, colorCss: '#ff6f61', xray: 0xff8577, aim: 0xffa08a, charge: [0xffd0b8, 0xff6f61, 0xff9a3d],
+      prop: 'board', badge: null, headScale: 1.0, faceCam: [2.7, 4.3, 2.4],
+      shot: 'wave', shotName: '잔향 파동', style: { in: 0xffdcbc, out: 0xff7a2e, edge: [0.55, 0.2, 0.05], cell: 'note', spark: [2.6, 1.3, 0.6], h4: 'echo' },
+      big: 'ride', bigSay: '드롭 더 라이드!', ult: 'ult_woad', trait: 'skate',
+      guide: { auto: '가까운 안개에 잔향 파동이 저절로 — 5번째마다 「잔향!」 더 세게 밀쳐내요', man: '「잔향 파동」 버튼을 꾹! 5번째마다 「잔향!」 안개를 밀쳐내요' },
+    },
   };
   TG.ASSISTS = {
     none: { id: 'none', name: '없음' },
