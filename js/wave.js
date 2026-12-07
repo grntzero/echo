@@ -150,7 +150,7 @@
     if (WV.beam) { WV.beam.on = false; WV.beam.g.visible = false; WV.beam.hit.clear(); } WV.beamPops = 0; WV.flowers = 0;
     if (WV.boltPool) WV.boltPool.forEach((b) => { b.on = false; b.g.visible = false; });
     WV.bolts.length = 0; WV.boltHits = 0; WV.boltChains = 0; WV.boltPierces = 0; WV.shoutStuns = 0; WV.shoutHits = 0;
-    WV.mists.length = 0; WV.mistDots = 0; WV.mistBoss = 0; if (WV.mistPool) WV.mistPool.forEach((m) => { m.visible = false; });
+    WV.mists.length = 0; WV.mistDots = 0; WV.mistBoss = 0; WV.mistPangs = 0; WV.mistPangPops = 0; if (WV.mistPool) WV.mistPool.forEach((m) => { m.visible = false; });
     if (TG.H4) TG.H4.reset(); // 12-06 주민4플레이
   };
   WV.activeCount = () => WV.pool.filter((w) => w.on).length;
@@ -451,7 +451,7 @@
   WV.mistStart = function (x, z, R, o) {
     o = o || {};
     if (WV.mists.length >= 3) WV.mists.shift();
-    const m = { x, z, R, t: 0, dur: o.dur != null ? o.dur : MIST.dur, stainDur: (o.stainDur != null ? o.stainDur : MIST.stainDur) + (TG.C && TG.C.stainAdd ? TG.C.stainAdd() : 0), dotT: 0.25, bossT: 0.25, boss: o.boss !== false, dots: 0, id: id++ }; // 11-18 「물감 오래」 +1/2/3초
+    const m = { x, z, R, t: 0, dur: o.dur != null ? o.dur : MIST.dur, stainDur: (o.stainDur != null ? o.stainDur : MIST.stainDur) + (TG.C && TG.C.stainAdd ? TG.C.stainAdd() : 0), dotT: 0.25, bossT: 0.25, boss: o.boss !== false, bossDmg: o.bossDmg || MIST.bossDmg, pang: !!o.pang, panged: false, dots: 0, id: id++ }; // 12-07 bossDmg·pang: 주인공 쎄니 「퍼플팡팡!」만(game.js bigPaint) — 보조 쎄니 물감은 없음 = 전과 같음 // 11-18 「물감 오래」 +1/2/3초
     WV.mists.push(m);
     return m;
   };
@@ -461,6 +461,7 @@
     for (let i = 0; i < WV.mists.length; i++) {
       const m = WV.mists[i]; m.t += dt;
       const live = m.t < m.dur, stain = !live && m.t < m.dur + m.stainDur;
+      if (!live && m.pang && !m.panged) mistPang(m, G); // 12-07 쎄니 상향: 구역이 끝나는 걸음에 「팡!」
       if (!live && !stain) { WV.mists.splice(i, 1); i--; continue; }
       if (stain && !MIST.floorSlow) continue;
       const k = live ? MIST.slow : MIST.stainSlow, R2 = m.R * m.R;
@@ -482,10 +483,26 @@
       const b = F.boss;
       if (b && b.state === 'fight' && TG.dm.hypot(b.x - m.x, b.z - m.z) < m.R + b.r * b.scale) {
         b.slowK = Math.min(b.slowK, Math.max(0.7, k));
-        if (live && m.boss) { m.bossT -= dt; if (m.bossT <= 0) { m.bossT += MIST.bossEvery; WV.mistBoss++; G.hitBoss(MIST.bossDmg, b.x, b.z, true, 1); } }
+        if (live && m.boss) { m.bossT -= dt; if (m.bossT <= 0) { m.bossT += MIST.bossEvery; WV.mistBoss++; G.hitBoss(m.bossDmg, b.x, b.z, true, 1); } }
       }
     }
   };
+  // 12-07 쎄니 「퍼플팡팡!」 끝 「팡!」(게임팀회의_20261206 안건 1 A안): 구역 안에서 보라로 물든 안개를 한꺼번에 별·반짝이로 퐁(피해 99 — 무거운 안개도, 보스 제외). 큰 소리 몫이라 게이지 X(byBig)
+  //  번쩍 블룸 0.24(0.28 이하) · 화면 흔들림 작게 · 아파하는 표현 X(별·반짝이). 보조 쎄니 물감(pang 없음)·베리에는 안 붙음
+  function mistPang(m, G) {
+    m.panged = true; WV.mistPangs = (WV.mistPangs || 0) + 1;
+    const F = TG.F, FX = TG.FX, R2 = m.R * m.R; let n = 0;
+    for (const u of F.list) {
+      if (u.state !== 'live' || u.kind === 'cocoon' || u.spawnT < 0.3) continue;
+      if (TG.dm.ipow((u.x - m.x), 2) + TG.dm.ipow((u.z - m.z), 2) > R2) continue;
+      if (u.kind === 'echo') u.shield = false;
+      const was = u.byBig; u.byBig = true; const r = G.hitUnit(u, 99, u.x, u.z, true, 3, [1.8, 1.2, 2.6]); if (r !== 'pop' && r !== 'convert') u.byBig = was; else n++;
+      FX.emit(FX.CELL.star, u.x, u.y + 1.2 * u.scale, u.z, { vy: 3, life: 0.45, size: 0.7, size1: 0, color: [2.2, 1.5, 2.6], rot: 0, vrot: 6 });
+    }
+    WV.mistPangPops = (WV.mistPangPops || 0) + n;
+    FX.text('팡!', m.x, 4.4, m.z, 'cheer'); FX.ring(m.x, m.z, { r0: 0.8, r1: m.R, dur: 0.4, color: 0xa46bff, width: 0.16, hdr: 1.3 }); FX.ring(m.x, m.z, { r0: 0.6, r1: m.R * 0.8, dur: 0.45, color: 0xfff0a8, width: 0.1, delay: 0.06, hdr: 1.25, alpha: 0.8 });
+    FX.shake(0.15); TG.R.bloomPulse = Math.max(TG.R.bloomPulse, 0.24); TG.A.play('sfx_pop', { rate: 1.3, gain: 0.6 }); TG.A.syn('rescue');
+  }
   function mistDraw(dt, t) {
     for (let i = 0; i < WV.mistPool.length; i++) {
       const mesh = WV.mistPool[i], m = WV.mists[i];

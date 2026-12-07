@@ -62,13 +62,16 @@
     //   · 로키(말풍선 객차): 「말풍선 퐁!」 = 허조교 고함 틀(처음 맞은 안개 멈춤) + 마이크를 입에 대는 동작(shotPose 'mega') · 큰 소리 「다 같이 뛰어!」 = 허조교 밀착 틀(둘레 안개 바깥으로 튕겨 퐁)
     //   · 킬라톤(정글 온실): 「둥둥 파동」 + 큰 소리 「둥! 떼창!」 = 옛 둥근 파동 틀(둘레 안개 차례로 퐁 + 보스 피해) — 북 링 세 겹
     //   전용 리믹스 카드는 없음(공통 카드만 나옴 — cards.js fits). 유니크 ★·30장 응원은 아직 없음(카드 도감 칸은 그대로)
+    //   ⇒ 12-07 캐릭터 공격 개편(캐릭터개편_20261207, 대표 「추천대로」): 위 「기존 틀 재사용」은 끝 — 셋 다 자기만의 평타·필살기(js/heroes5.js TG.H5, style.h4·big 키)
+    //     포이 「딸깍 음표」(따라가는 음표)·「딱 좋게 믹스!」(둘레 안개가 5초 내 편) / 킬라톤 「둥둥 박자 북」(360° 박자 북)·「둥! 떼창!」(북 친구 4마리)
+    //     로키·해나·애나콘다 새 공격(heroes5.js bub·jump / sun / heart·runway)은 코드만 들어 있고 이번 공개에선 옛 설정 그대로 — 5단계 측정이 합격 띠 밖(캐릭터개편_20261207/기록.md 3절)
     poy: {
       id: 'poy', name: '포이', model: 'poy', height: 2.75, kid: false,
       color: 0x5fd38a, colorCss: '#5fd38a', xray: 0x6fe39a, aim: 0x8ff0b0, charge: [0xb8f5cf, 0x5fd38a, 0xfff0a8],
       prop: 'dial', codeProp: 'poy', badge: null, headScale: 1.0, faceCam: [2.7, 4.3, 2.4],
-      shot: 'wave', shotName: '다이얼 파동', style: { in: 0xc8f7d8, out: 0x5fd38a, edge: [0.1, 0.42, 0.2], cell: 'note', spark: [1.0, 2.5, 1.4] },
-      big: 'beam', bigSay: '볼륨 바늘 휙!', ult: 'ult_poy', bigFx: { c: 0x5fd38a, c2: 0x9ff5c0, core: 0xeffff4, spark: [0.9, 2.5, 1.3], word: '딸깍!', spin: 'body' },
-      guide: { auto: '가까운 안개에 다이얼 파동이 저절로 퍼져요', man: '「다이얼 파동」 버튼을 꾹! 초록 파동이 퍼져요' },
+      shot: 'note', shotName: '딸깍 음표', style: { in: 0xc8f7d8, out: 0x5fd38a, edge: [0.1, 0.42, 0.2], cell: 'note', spark: [1.0, 2.5, 1.4], h4: 'note' },
+      big: 'mix', bigSay: '딱 좋게 믹스!', ult: 'ult_poy',
+      guide: { auto: '가까운 안개에 딸깍 음표가 저절로 따라가 맞혀요', man: '「딸깍 음표」 버튼을 꾹! 초록 음표가 안개를 따라가요' },
     },
     loki: {
       id: 'loki', name: '로키', model: 'loki', height: 2.75, kid: false,
@@ -82,9 +85,9 @@
       id: 'killaton', name: '킬라톤', model: 'killaton', height: 2.62, kid: false,
       color: 0x8999e8, colorCss: '#8999e8', xray: 0x99a8f0, aim: 0xb4bfff, charge: [0xd6dcff, 0x8999e8, 0x9ff5c0],
       prop: 'lp', codeProp: 'killaton', badge: null, headScale: 1.15, faceCam: [2.65, 4.3, 2.35],
-      shot: 'wave', shotName: '둥둥 파동', style: { in: 0xd6dcff, out: 0x8999e8, edge: [0.18, 0.2, 0.48], cell: 'note', spark: [1.4, 1.6, 2.6] },
-      big: 'drum', bigSay: '둥! 떼창!', ult: 'ult_killaton', bigFx: { c: 0x8999e8, c2: 0x9ff5c0, c3: 0xd6dcff, word: '둥!' },
-      guide: { auto: '가까운 안개에 둥둥 파동이 저절로 퍼져요', man: '「둥둥 파동」 버튼을 꾹! 북소리 파동이 퍼져요' },
+      shot: 'drum', shotName: '둥둥 박자 북', style: { in: 0xd6dcff, out: 0x8999e8, edge: [0.18, 0.2, 0.48], cell: 'note', spark: [1.4, 1.6, 2.6], h4: 'drum' },
+      big: 'drums', bigSay: '둥! 떼창!', ult: 'ult_killaton',
+      guide: { auto: '가까이 온 안개에 박자마다 북이 둥 울려요', man: '「둥둥 박자 북」을 꾹! 발밑 링이 줄어들 때 맞춰 누르면 「딱!」 더 크게' },
     },
     // ── 12-06 대표 「시작」(주민4플레이_20261206, 설계 주민5명_20261202/주민4명_평타필살기_설계.md v3): 로건·애나콘다·해나·데타도 주인공 ──
     //   모델 = 던전 주인 3D 그대로(js/pack_hero_<id>.js — 24뼈·동작 9개, 새 그림·크레딧 0). 키·머리 = js/resident.js HEIGHT·HEADS 와 같은 값

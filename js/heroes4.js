@@ -20,7 +20,9 @@
                  = 선셋 스케이트장 장치 echo5 와 같은 셈 → 그 던전(RULE.echo5)에선 던전 장치가 셈(겹쳐 ×1.44 X)
      필살기 ride 「드롭 더 라이드!」 보드 착지 「탁!」(둘레 3.2 피해 2) → 0.4초 간격 세 번 주황 잔향이 8방향(둘째는 22.5° 돌림)으로 반지름 9까지 방사
                  — 줄 폭 1.3 안 안개 피해 2 + 바깥으로 1.5칸 밀쳐냄, 보스 4씩(합 12×(1+0.25·단계) — 다른 필살기 보스 몫과 같은 틀)
-     특성 skate  보드 걸음: 이동 늘 ×1.08(다른 주인공보다 조금 빠름 — 측정으로 정함, 오드광장 기록 3절) */
+     특성 skate  보드 걸음: 이동 늘 ×1.08(다른 주인공보다 조금 빠름 — 측정으로 정함, 오드광장 기록 3절)
+   · 12-07 캐릭터 공격 개편(캐릭터개편_20261207, 대표 「추천대로」): 포이 note·mix / 로키 bub·jump / 킬라톤 drum·drums / 해나 sun / 애나 heart·runway 는 js/heroes5.js(TG.H5)
+     — 아래 stat·fire·launch·update·sim·draw·init·reset 이 맨 앞(끝)에서 H5 를 한 줄로 부르고, 필살기는 H5 가 H4.BIG 에 칸을 더함. 옛 애나 konda·star · 해나 fan 갈래는 코드만 남음(heroes.js 가 더는 안 씀 — 되돌리기용) */
 (function () {
   'use strict';
   const TG = window.TG, T = THREE;
@@ -50,11 +52,12 @@
       n: { ball: 0, ballHits: 0, bigBalls: 0, twin: 0, claps: 0, konda: 0, kondaOut: 0, kondaBack: 0, balloon: 0, splash: 0, splashHits: 0, far: 0, twice: 0, flaps: 0, flapHits: 0, starPops: 0, starOuter: 0, sparkHits: 0, sunBeats: 0, sunHits: 0, sunPops: 0, sunStars: 0, canTrig: 0, canHits: 0, canEnd: 0, coat: 0, hop: 0, morn: 0, echo5: 0, echoPush: 0, ridePulses: 0, rideHits: 0, rideCore: 0, boss: { chute: 0, star: 0, sun: 0, prank: 0, ride: 0 } } };
   }
   S = fresh();
-  H4.reset = function () { S = fresh(); if (TG.PL) TG.PL.traitK = 1; hideAll(); };
+  H4.reset = function () { S = fresh(); if (TG.PL) TG.PL.traitK = 1; hideAll(); if (TG.H5) TG.H5.reset(); };
   H4.state = () => JSON.parse(JSON.stringify({ n: S.n, coatN: S.coatN, cnt: S.cnt, hopT: +S.hopT.toFixed(2), mornT: +S.mornT.toFixed(2), traitK: TG.PL ? TG.PL.traitK : 1, balls: S.balls.length, kondas: S.kondas.length, balloons: S.balloons.length, cans: S.cans.map((c) => c.uses), chute: !!S.chute, star: !!S.star, sun: !!S.sun, prank: !!S.prank, echoSeq: S.echoSeq, ride: !!S.ride }));
 
   // ── 수치(wave.js WV.stat 에서 부름 — style.h4 일 때만) ──
   H4.stat = function (o, B, level, m, k) {
+    if (TG.H5 && TG.H5.stat(o, B, level, m, k)) return; // 12-07 개편 5명(js/heroes5.js)
     const h = TG.hero && TG.hero.style && TG.hero.style.h4;
     if (h === 'ball') { const b = N.ball; o.range = B.range * b.rangeK * k; o.cd *= b.cdK; o.bossDmg = B.dmg * b.bossK; o.r = b.r + m.size * 0.08; o.spd = b.spd; }
     else if (h === 'konda') { const q = N.konda; o.range = B.range * q.rangeK * k + q.farAdd[cl('a_far')]; o.cd *= q.cdK; o.bossDmg = B.dmg * q.bossK; o.r = q.r + m.size * 0.06; o.tailK = q.tailK[cl('a_tail')]; o.spd = q.spd; }
@@ -66,6 +69,7 @@
   // ── 평타 내보내기(wave.js WV.fire → 여기) ──
   H4.fire = function (dir, level, n) {
     const h = TG.hero.style.h4, g = G(), p = P(), FX = TG.FX;
+    if (TG.H5 && TG.H5.fire(h, dir, level, n)) return; // 12-07 개편 5명(js/heroes5.js)
     if (h === 'ball') {
       if (g.time - S.lastFire > N.ball.resetT) S.cnt = 0; // 1.5초 안 쏘면 「하나」부터
       S.lastFire = g.time; S.cnt = S.cnt % 3 + 1;
@@ -129,6 +133,7 @@
 
   // ── 발사(WV.update 의 pending 이 때가 되면) ──
   H4.launch = function (q) {
+    if (TG.H5 && TG.H5.launch(q)) return; // 12-07 개편: 포이 음표·로키 말풍선·애나 하트
     const p = P(), L = WV().stat(q.level), dk = q.dmgK || 1;
     if (q.h4 === 'ball') {
       const r = q.big ? N.ball.rBig + (L.r - N.ball.r) : q.small ? L.r * 0.7 : L.r, mk = q.big ? N.ball.bigK : 1;
@@ -155,6 +160,7 @@
   // ── 규칙: 평타 움직임·판정(WV.update 에서, 매 걸음) ──
   H4.update = function (dt, g) {
     if (S.echoW.length) echoUpdate(dt); // 12-07 오드 잔향 밀쳐내기
+    if (TG.H5) TG.H5.update(dt, g); // 12-07 개편: 음표·말풍선·하트 움직임·판정
     if (!S.balls.length && !S.kondas.length && !S.balloons.length) return;
     const F = TG.F, bs = F.boss && F.boss.state === 'fight' ? F.boss : null, FX = TG.FX;
     for (let i = 0; i < S.balls.length; i++) {
@@ -378,6 +384,7 @@
     }
     // 햇님 별 줍기(카드)
     for (let i = 0; i < S.sunStars.length; i++) { const q = S.sunStars[i]; q.t -= dt; if (hy(q.x - p.x, q.z - p.z) <= N.sunny.starR) { S.n.sunStars++; S.starG += 1; FX.emit(FX.CELL.star, q.x, 1.2, q.z, { vy: 3, life: 0.35, size: 0.6, size1: 0, color: [2.6, 2.2, 0.8] }); S.sunStars.splice(i, 1); i--; continue; } if (q.t <= 0) { S.sunStars.splice(i, 1); i--; } }
+    if (TG.H5) TG.H5.sim(dt, p, g, input); // 12-07 개편: 킬라톤 박자·로키 「뛰어!」 기다림·북 친구·애나 런웨이
     if (S.starG > 0 && g.gaugeLock <= 0) { g.addGauge(S.starG); S.starG = 0; } // 큰 소리 잠금(3초) 동안 주운 별은 잠금이 풀리면 더함
     // 깜짝 물통
     const pr = S.prank;
@@ -417,6 +424,8 @@
     }
   };
 
+  // ── 큰 소리 버튼(game.js step — bigSound 보다 먼저): 로키 「한 번 더!」를 여기서 씀(돌려줌 true). 다른 주인공은 늘 false → 기록·흐름 그대로 ──
+  H4.press = (g) => !!(TG.H5 && TG.H5.press(g));
   // ── 데타 「장난 우비」(player.js PL.hurt 에서 — 막으면 true) ──
   H4.coat = function (PL, fx, fz) {
     if (TG.heroId !== 'deta' || !(S.coatN > 0)) return false;
@@ -507,6 +516,7 @@
       const cream = toon(0xfff1d6, { spec: 0.5 }), wg = new T.CylinderGeometry(0.11, 0.11, 0.1, 12); [[-0.55, 0.2], [-0.55, -0.2], [0.55, 0.2], [0.55, -0.2]].forEach(([x, z]) => { const w = new T.Mesh(wg, cream); w.rotation.x = Math.PI / 2; w.position.set(x, -0.13, z); g.add(w); });
       g.visible = false; g.frustumCulled = false; scene.add(g); M.deck = g; }
     hideAll();
+    if (TG.H5) TG.H5.init(sc); // 12-07 개편 그림(코드 도형)
   };
   function hideAll() {
     if (!M.balls) return;
@@ -573,6 +583,7 @@
 
   H4.draw = function (al, dt, t) {
     if (!M.balls) return;
+    if (TG.H5) TG.H5.draw(al, dt, t); // 12-07 개편 그림
     const p = P(), FX = TG.FX;
     // 공
     let i = 0;

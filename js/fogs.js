@@ -402,7 +402,7 @@
   F.count = function (kind) { let n = 0; for (const u of F.list) if (u.kind === kind) n++; return n; };
   F.alive = function () { let n = 0; for (const u of F.list) if (u.state === 'live' && u.kind !== 'cocoon') n++; return n; };
   // 지금 떠 있는 안개의 게이지 양 합
-  F.liveVal = function () { let n = 0; for (const u of F.list) if (u.state === 'live' || u.state === 'dying') n += u.val; return n; };
+  F.liveVal = function () { let n = 0; for (const u of F.list) if (u.state === 'live' || u.state === 'dying' || u.state === 'ally') n += u.val; return n; }; // 12-07 ally(포이 믹스 친구)도 아직 남은 몫 — 곧 퐁 하며 fogPop 에 들어감(새로 더 나오지 않게)
 
   // 째깍이 줄 행진: 가장자리에서 SEFO 쪽으로 한 줄
   F.spawnTickLine = function (n, px, pz) {
@@ -500,6 +500,7 @@
         continue;
       }
       if (u.spawnT < 0) continue;
+      if (u.state === 'ally') { if (TG.H5) TG.H5.allyStep(u, dt, G); else u.state = 'live'; continue; } // 12-07 포이 「딱 좋게 믹스!」 믹스 친구(내 편 — 주인공을 안 건드림, js/heroes5.js). 다른 주인공 판엔 안 생김
       // 11-17 표시 시계: 쎄니 물감 구역 안(보라 물듦)·바닥 물감 위 — wave.js WV.zones 가 매 걸음 다시 켬
       if (u.mistT > 0) u.mistT -= dt; if (u.stainT > 0) u.stainT -= dt;
       // 11-17 허조교 고함 「올려놔!」: 뚱 멈춤(u.stun 초) — 제자리에 서서 어질, 다가오지 않음(닿는 판정은 그대로 — 홀린 게 아니라 멈춘 것). 뛰는 중인 째깍이는 뛰기 끝나고

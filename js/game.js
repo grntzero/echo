@@ -25,7 +25,7 @@
     { budget: 120, cap: 28, iv: [1.15, 0.8], grp: [4, 7], clump: 5, echo: 0, tick: 0, spd: 1.65, split: 2, cocoonAt: 0.45, title: '2층 · 안개 뭉치가 굴러와요!', sub: '터지면 둘로 나뉘어요' },
     { budget: 150, cap: 36, iv: [1.0, 0.7], grp: [5, 8], clump: 6, echo: 4, tick: 8, spd: 1.85, split: 3, cocoonAt: 0.45, title: '3층 · 메아리 안개 등장!', sub: '한 번은 통! 튕겨요. 두 번째에 퐁' },
   ];
-  const REC_V = 11;                 // 입력 기록 판 번호(12-06 밸런스 너프: 세포 확성기 메아리·34 박자·세포런 수치↓ · 베리 꽃길 회복 간격↑ · 모쉬 푸슝 빔 사거리 ×1.3 — 규칙 수치가 바뀌어 v10 이하 기록은 재생 안 함 → 11. 11-30 펫: 기록에 펫 칸 pet('ssel'|'kkoma' — 자석·끌림·콤보 게이지·하트 1칸 이동·「같이!」 음표가 규칙에 들어감) → 10, v9 이하 재생 안 함. 11-30 능력 별·보스 톱니 줍기: 기록에 넣은 별 칸 st · 결과(시간·해시·음표·퐁 수)는 보스 퐁 순간에 찍음 · 퐁 뒤 걸음은 기록·해시에 안 넣음 → 9, v8 이하 재생 안 함. 11-27 던전 개선: 걸음 7종·보스 행동 3종·모쉬 깜깜 안개 뭉치 슬롯 → 8, v7 이하 재생 안 함. 11-18 리믹스 카드 28종·전용 최대 1장 뽑기 → 7. 11-17 3차: 고함 둘레 2.0·보스 0.95·세포체조 층 전체·보스 16·충전 0.85 → 6. 11-16 오후 밸런스 개편 → 4, 11-17 필살기·평타 개편(세포체조 길이·모쉬/허조교 평타·쎄니 구역) → 5: v4 이하는 재생 안 함)
+  const REC_V = 12;                 // 입력 기록 판 번호(12-07 캐릭터 공격 개편: 포이·킬라톤 평타·필살기 새 규칙(로키·해나·애나는 코드만 — 이번 공개 X) + 쎄니 「퍼플팡팡」 끝 「팡!」·범위 10.5·보스 2.5·전용 카드 수치 → 12, v11 이하 재생 안 함. 12-06 밸런스 너프: 세포 확성기 메아리·34 박자·세포런 수치↓ · 베리 꽃길 회복 간격↑ · 모쉬 푸슝 빔 사거리 ×1.3 — 규칙 수치가 바뀌어 v10 이하 기록은 재생 안 함 → 11. 11-30 펫: 기록에 펫 칸 pet('ssel'|'kkoma' — 자석·끌림·콤보 게이지·하트 1칸 이동·「같이!」 음표가 규칙에 들어감) → 10, v9 이하 재생 안 함. 11-30 능력 별·보스 톱니 줍기: 기록에 넣은 별 칸 st · 결과(시간·해시·음표·퐁 수)는 보스 퐁 순간에 찍음 · 퐁 뒤 걸음은 기록·해시에 안 넣음 → 9, v8 이하 재생 안 함. 11-27 던전 개선: 걸음 7종·보스 행동 3종·모쉬 깜깜 안개 뭉치 슬롯 → 8, v7 이하 재생 안 함. 11-18 리믹스 카드 28종·전용 최대 1장 뽑기 → 7. 11-17 3차: 고함 둘레 2.0·보스 0.95·세포체조 층 전체·보스 16·충전 0.85 → 6. 11-16 오후 밸런스 개편 → 4, 11-17 필살기·평타 개편(세포체조 길이·모쉬/허조교 평타·쎄니 구역) → 5: v4 이하는 재생 안 함)
   const XP0 = 10, XP_STEP = 24;      // 레벨업 필요 음표: XP0 + XP_STEP × (레벨 − 1)
   const REROLL_MAX = 2;             // 11-18 대표: 리믹스 카드 「다시 뽑기」 한 판에 2번(모두 같은 조건 — 순위 공정). 기록 cards 에 −1 로 들어가 재현 때 같은 순서로 다시 뽑음
   const REST_HEAL = 2;              // 쉼터 「소리 회복」: 2칸 (전에는 가득)
@@ -981,7 +981,7 @@
     push: { R: 11.5, spd: 26, max: 1.6, dmg: 3, boss: 12 }, // 밀려 나는 빠르기, 최대 비행 초, 체력 많은 안개 피해
     beam: { R: 12.5 },                                   // 보스 피해는 wave.js BEAM.bossDmg(빔이 직접 맞힘)
     flower: { R: 12.5, boss: 12 },
-    paint: { R: 9.0, spin: 0.5 }, // 11-17 쎄니 「퍼플팡팡!」: 한 바퀴(spin 초) 돌며 둘레 R 에 물감 → 물감 구역(wave.js WV.mist: 3초 느려짐+도트, 바닥 물감 4초 밟으면 느려짐). (옛) 11-16 밤 쎄니 「퍼플팡팡!」: 넓은 부채꼴(겨눈 쪽 ±half 라디안 ≈ 275° — 처음 ±1.8(206°)은 자동 모드 봇이 뒤쪽 안개에 맞아 보스전 1판 짐 → 넓힘)·반경 R 안 안개가 dur 초 보라로 물들며 작아짐 → 별·반짝이로 퐁. 체력 많은 안개도 퐁(큰 소리 판정 99), 보스는 피해만
+    paint: { R: 10.5, spin: 0.5, bossDmg: 2.5 }, // 12-07 쎄니 상향(게임팀회의_20261206 안건 1 A안): 범위 9.0 → 10.5 · 보스 도트 2 → 2.5 · 물감 구역 끝에 「팡!」(물든 안개 한꺼번에 퐁, 보스 제외 — wave.js zones, 주인공 쎄니 물감에만). 11-17 쎄니 「퍼플팡팡!」: 한 바퀴(spin 초) 돌며 둘레 R 에 물감 → 물감 구역(wave.js WV.mist: 3초 느려짐+도트, 바닥 물감 4초 밟으면 느려짐). (옛) 11-16 밤 쎄니 「퍼플팡팡!」: 넓은 부채꼴(겨눈 쪽 ±half 라디안 ≈ 275° — 처음 ±1.8(206°)은 자동 모드 봇이 뒤쪽 안개에 맞아 보스전 1판 짐 → 넓힘)·반경 R 안 안개가 dur 초 보라로 물들며 작아짐 → 별·반짝이로 퐁. 체력 많은 안개도 퐁(큰 소리 판정 99), 보스는 피해만
   };
   const bigVoice = () => { const h = TG.hero; if (h && h.ult) TG.A.play(h.ult, { gain: 0.95 }); }; // 큰 소리 목소리(assets/audio/<ult>.mp3, 없으면 조용히)
   function bigSound() {
@@ -1161,7 +1161,7 @@
     FX.text('보라 물감!', x + TG.dm.sin(dir) * 2.4, 3.8, z + TG.dm.cos(dir) * 2.4, 'word');
     p.spin = { t: 0, dur: Pa.spin, turns: 1 }; // 한 바퀴 싹(그림만)
     { const v = TG.H.zoneVig; if (v) { v.classList.remove('on'); void v.offsetWidth; v.style.boxShadow = 'inset 0 0 40px 8px rgba(164,107,255,0.65)'; v.classList.add('on'); setTimeout(() => { v.style.boxShadow = ''; }, 320); } } // 가장자리 0.3초 보라 테두리(색만 잠깐 — 'on' 끄기는 hud.js 구역 판단에 맡김, 검토 ①)
-    paintBurst(x, z, dir, R2, Pa.spin, G, { boss: true });
+    paintBurst(x, z, dir, R2, Pa.spin, G, { boss: true, bossDmg: Pa.bossDmg, pang: true }); // 12-07 pang·bossDmg = 주인공 쎄니 물감만(보조 쎄니 paintBurst 는 그대로 — 베리 주인공 영향 X)
     p.noHurt = Math.max(p.noHurt, Pa.spin + 1.0); // 돌며 뿌리는 동안(1.5초) 나를 못 건드림 — 큰 소리에 잠깐 숨 돌릴 틈(세포체조·꽃 피었다처럼)
     TG.AS.fastAll(); // 모두 잠깐 아주 빨라짐(소리 간격 0.5·이동 1.25)
     TG.AS.onBig(x, z, G); // 보조 캐릭터도 함께 (60초에 한 번)
@@ -1694,6 +1694,7 @@
       let cnt = 0; for (const u of F.list) if (u.state === 'live' && u.kind !== 'cocoon' && TG.dm.ipow((u.x - p.x), 2) + TG.dm.ipow((u.z - p.z), 2) < 100) cnt++;
       if (cnt >= 6 || (b && b.state === 'fight')) G.inBig = true;
     }
+    if (TG.H5 && TG.H5.botPress && TG.H5.botPress()) G.inBig = true; // 12-07 시험 봇: 로키 「한 번 더」(필살기 두 번에 한 번, 딱 맞을 때)
     // 쉼터: 2초 뒤 고름 (칸이 줄었으면 회복, 아니면 보호 방울)
     if (G.phase === 'shelter' && G.shelterPick < 0 && G.shelterT > 2) G.inPick = p.hp < p.maxHp ? 0 : 1;
     if (hold) return { x: 0, z: 0 };
@@ -1956,7 +1957,7 @@
       if (G.bench) benchTick(dt);
       updateFire(dt, input, inp);
       if (G.phase === 'floor' || G.phase === 'boss') { G.playTicks++; if (inp.auto) G.autoTicks++; }
-      if (inp.big && !bigSound() && G.realT - (G.denyT || -9) > 0.4) { // 못 쓸 때도 반응: 버튼 흔들림 + 짧은 소리 + 한마디
+      if (inp.big && !(TG.H4 && TG.H4.press && TG.H4.press(G)) && !bigSound() && G.realT - (G.denyT || -9) > 0.4) { // 12-07 로키 「다 같이~ 뛰어!」: 기다리는 중이면 두 번째 누름을 「뛰어!」로 씀(다른 주인공은 늘 false) // 못 쓸 때도 반응: 버튼 흔들림 + 짧은 소리 + 한마디
         G.denyT = G.realT; TG.H.bigDeny(G.gauge < 100 ? '아직!' : '잠깐!'); TG.A.ui(0.55);
       }
       if (inp.star && TG.U) TG.U.press(); if (inp.starSkip && TG.U) TG.U.skip(); // 11-25 유니크 ★(기록 깃발과 같은 길)
