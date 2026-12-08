@@ -195,7 +195,8 @@
   function pzCall(name, a) { const Z = TG.PZ2; if (!Z || !Z[name] || !TG.PLAZA2) return undefined; try { return Z[name](a); } catch (e) { if (Z.fail) Z.fail(e); return undefined; } }
   function toTitle() {
     resetRun();
-    G.phase = 'title'; G.replay = null; G.titleSnap = 0.6; // 11-16: 타이틀 들어간 뒤 0.6초는 카메라·주인공 맞춤이 바로 따라감(늦게 따라오며 머리가 칸·말풍선에 잠깐 가리지 않게)
+    G.phase = 'title'; G.replay = null; if (TG.H.hideDunCard) TG.H.hideDunCard(); // 12-08 입장 카드 도중 돌아오면 끔
+    G.titleSnap = 0.6; // 11-16: 타이틀 들어간 뒤 0.6초는 카메라·주인공 맞춤이 바로 따라감(늦게 따라오며 머리가 칸·말풍선에 잠깐 가리지 않게)
     TG.PL.x = 0; TG.PL.z = 3.5; TG.PL.px = 0; TG.PL.pz = 3.5; TG.PL.yaw = TG.PL.tyaw = 0;
     TG.H.show(TG.H.title, true); TG.H.show(TG.H.hud, false); TG.H.show(TG.H.result, false); TG.H.show(TG.H.pause, false);
     TG.A.bgm('bgm_win', 0.6, true);
@@ -221,6 +222,7 @@
     TG.A.stopBgm(0.4);
     const mh = TG.AR.manholeMeshes[0];
     G.lid = { mesh: mh, t: 0, y0: mh.position.y };
+    G.cardHold = 0; if (TG.H.dunPre) TG.H.dunPre(DUNGEON.id);
     G.dunBanner = false; // 11-19 광장에서 첫 던전으로 출발 — 이름 띠는 updateIntro 0.25초에
   }
   // 광장에서 고른 던전·단계(js/dungeons.js DN.sel)로. 튜토리얼 전엔 「방송 파이프 굴」 1단계 고정
@@ -293,8 +295,14 @@
 
   function updateIntro(dt) {
     G.introT += dt;
-    const t = G.introT, L = G.lid;
-    if (!G.dunBanner && t >= 0.25) { G.dunBanner = true; TG.H.showBanner(DUNGEON.name, DUNGEON.tut ? (tutDone() ? (LV > 1 ? TG.LEVELS[LV].say + ' · ' : '') + DUNGEON.again : DUNGEON.tag) : TG.LEVELS[LV].say + ' · ' + DUNGEON.tag, 'gold', 1.6); }
+    if (!G.dunBanner && G.introT >= 0.05) { // 12-08 입장 카드(그림)가 뜨면 맨홀 연출을 카드 뒤로 1.1초 미룸 — 그림 못 받았으면 예전 금색 띠 그대로
+      G.dunBanner = true;
+      const say = DUNGEON.tut ? (tutDone() ? DUNGEON.again : DUNGEON.tag) : DUNGEON.tag, lvs = TG.DN.hasLevels(DUNGEON.id);
+      if (TG.H.showDunCard && TG.H.showDunCard(DUNGEON, lvs ? LV + '단계 · ' + TG.LEVELS[LV].say : '', say, 1.45)) G.cardHold = 1.1;
+      else { G.cardHold = 0; TG.H.showBanner(DUNGEON.name, DUNGEON.tut ? (tutDone() ? (LV > 1 ? TG.LEVELS[LV].say + ' · ' : '') + DUNGEON.again : DUNGEON.tag) : TG.LEVELS[LV].say + ' · ' + DUNGEON.tag, 'gold', 1.6); }
+    }
+    const t = G.introT - (G.cardHold || 0), L = G.lid;
+    if (t < 0) return;
     // 맨홀 뚜껑이 들썩 → 튀어오름
     if (t < 0.9) {
       const k = TG.dm.sin(t * 40) * 0.04 * (t > 0.3 ? 1 : 0);

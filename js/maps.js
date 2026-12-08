@@ -146,18 +146,25 @@
     addFar(RED, new T.TorusGeometry(34, 0.5, 5, 40), 0, 11.5, -12, 0, 1, 1, 1, PI / 2, 0);
     addFar(BRASS, sph, 0, 24.5, -12, 0, 1.6, 1.0, 1.6);
     { const wz = -K.fz + 0.5; add(CREAM2, box, 0, 2.3, wz, 0, 11, 1.0, 0.12); add(RED, box, 0, 2.72, wz - 0.02, 0, 11.2, 0.18, 0.14); add(RED, box, 0, 1.88, wz - 0.02, 0, 11.2, 0.18, 0.14); [-4.2, -2.1, 0, 2.1, 4.2].forEach((x, i) => add(i % 2 ? BLUE : BRASS, ico, x, 2.3, wz + 0.1, 0, 0.3)); add(BRASS, cyl, -5.7, 2.3, wz + 0.05, 0, 0.08, 1.6, 0.08); add(BRASS, cyl, 5.7, 2.3, wz + 0.05, 0, 0.08, 1.6, 0.08); } // 11-27 북쪽 벽 「체조 시간」 현수막(글자 없이 색 띠·별)
+    // 12-07 힉스필드 3D(TG.M.dome — 뜀틀·체조 공·평균대·가운데 단상): 같은 자리(AR.SPOTS)·같은 크기에 인스턴스로. 없으면 아래 옛 도형
+    const D3 = TG.M && TG.M.dome;
+    if (D3) {
+      K.inst(D3.vault, S.crates.map(([x, z, ry]) => [x, z, ry]), { parent: g, map: 'sefo_dome' });
+      K.inst(D3.ball, S.speakers.map(([x, z, ry]) => [x, z, ry]), { parent: g, map: 'sefo_dome' });
+      K.inst(D3.beam, S.bars.map((b) => { const m = barMid(b); return [m.x, m.z, m.ry]; }), { parent: g, map: 'sefo_dome' });
+    }
     // 뜀틀(상자 자리)
-    S.crates.forEach(([x, z, ry]) => {
+    if (!D3) S.crates.forEach(([x, z, ry]) => {
       add(WOOD, box, x, 0.24, z, ry, 1.7, 0.48, 1.25); add(TAN, box, x, 0.7, z, ry, 1.5, 0.44, 1.12); add(RED, box, x, 1.14, z, ry, 1.3, 0.44, 1.0); add(CREAM, box, x, 1.42, z, ry, 1.32, 0.14, 1.02);
     });
     // 큰 체조 공(스피커 자리)
-    S.speakers.forEach(([x, z, ry], i) => {
+    if (!D3) S.speakers.forEach(([x, z, ry], i) => {
       add(BRASS, new T.TorusGeometry(0.62, 0.08, 5, 14), x, 0.1, z, 0, 1, 1, 1, PI / 2, 0);
       add(i % 2 ? RED : BLUE, sph, x, 1.0, z, ry, 0.95); add(CREAM, new T.TorusGeometry(0.95, 0.07, 5, 20), x, 1.0, z, ry, 1, 1, 1, PI / 2 - 0.3, 0);
       add(CREAM2, sph, x - 0.35, 1.55, z + 0.35, 0, 0.16, 0.1, 0.16);
     });
     // 평균대(난간 자리)
-    S.bars.forEach((b) => { const m = barMid(b); add(BRASS, box, m.x, 0.45, m.z, m.ry, 2.9, 0.9, 0.26); add(RED, box, m.x, 0.98, m.z, m.ry, 3.3, 0.16, 0.34); add(CREAM, box, m.x, 1.08, m.z, m.ry, 3.3, 0.06, 0.34); });
+    if (!D3) S.bars.forEach((b) => { const m = barMid(b); add(BRASS, box, m.x, 0.45, m.z, m.ry, 2.9, 0.9, 0.26); add(RED, box, m.x, 0.98, m.z, m.ry, 3.3, 0.16, 0.34); add(CREAM, box, m.x, 1.08, m.z, m.ry, 3.3, 0.06, 0.34); });
     // 콘 표지(화분 자리)
     S.planters.forEach(([x, z]) => { add(CREAM, cyl, x, 0.04, z, 0, 0.6, 0.08, 0.6); add(RED, new T.CylinderGeometry(0.08, 0.42, 0.9, 8), x, 0.52, z, 0, 1); add(CREAM, new T.TorusGeometry(0.3, 0.05, 4, 10), x, 0.56, z, 0, 1, 1, 1, PI / 2, 0); });
     // 깃발 기둥(가로등 자리)
@@ -167,14 +174,18 @@
     S.vents2.forEach(([x, z], i) => { add(i % 2 ? RED : BLUE, cyl, x, 0.03, z, 0, 0.9, 0.06, 0.9); add(CREAM, new T.TorusGeometry(0.9, 0.05, 4, 16), x, 0.06, z, 0, 1, 1, 1, PI / 2, 0); });
     K.mergeLists(g, null);
     // 가운데: 단상 3단 + 큰 황동 확성기 + 큰 공 + 응원 솜방울
-    { const tp = S.tower;
+    if (D3) { // 12-07 가운데 단상 3D: 따로 메시(제 재질 복사) → 뒤로 가면 반투명(rec.center)·박자에 들썩(beatObj)은 옛 것과 같게
+      const tp = S.tower, m = new T.Mesh(D3.podium.geo, D3.podium.mat.clone()); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
+      const ol = R.addOutline(m, 0.95);
+      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 }; rec.beatObj = [m, ol];
+    } else { const tp = S.tower;
       add(CREAM, cylBig, tp.x, 0.25, tp.z, 0, 4.2, 0.5, 4.2); add(RED, cylBig, tp.x, 0.75, tp.z, 0, 3.3, 0.5, 3.3); add(CREAM, cylBig, tp.x, 1.25, tp.z, 0, 2.4, 0.5, 2.4);
       add(BRASS, new T.TorusGeometry(4.2, 0.1, 5, 40), tp.x, 0.5, tp.z, 0, 1, 1, 1, PI / 2, 0);
       add(RED, sph, tp.x - 1.3, 2.7, tp.z - 0.6, 0, 1.25); add(CREAM, new T.TorusGeometry(1.25, 0.09, 5, 20), tp.x - 1.3, 2.7, tp.z - 0.6, 0, 1, 1, 1, PI / 2 - 0.3, 0);
       add(BRASS, new T.CylinderGeometry(1.35, 0.4, 2.6, 12), tp.x + 1.2, 3.4, tp.z + 0.4, 0, 1, 1, 1, PI / 2 - 0.55, 0); add(BRASS, cyl, tp.x + 1.2, 2.1, tp.z - 0.6, 0, 0.3, 1.3, 0.3, 0.5, 0); add(RED2, sph, tp.x + 1.2, 1.9, tp.z - 0.9, 0, 0.4);
       add(CREAM2, sph, tp.x - 2.6, 1.95, tp.z + 1.0, 0, 0.5, 0.42, 0.5); add(CREAM2, sph, tp.x + 2.8, 1.9, tp.z - 1.2, 0, 0.5, 0.42, 0.5);
+      center(g, rec);
     }
-    center(g, rec);
     { // 11-27 층별 모습: 2층 체육관 천장 등 4개 켜짐 → 3층 응원 깃발·색종이 → 보스전 스포트라이트(가운데 밝게·둘레 살짝 어둡게)
       const lamps = () => [[-9, -5], [9, -5], [-9, 6], [9, 6]].forEach(([x, z]) => { add(BRASS, cyl, x, 9.2, z, 0, 0.06, 2.4, 0.06); add(RED2, new T.CylinderGeometry(0.9, 0.5, 0.5, 10), x, 8.0, z, 0, 1); add('win', new T.CylinderGeometry(0.75, 0.75, 0.12, 10), x, 7.72, z, 0, 1); });
       lamps(); flMesh(flGroup(g, rec, 'lamps'));

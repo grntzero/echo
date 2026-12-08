@@ -113,6 +113,8 @@
   </div>
 
   <div id="banner" class="hide"><div class="inner ol"></div><div class="sub ol"></div></div>
+  <!-- 12-08 던전 입장 카드(그림 = assets/img/dungeon, 힉스필드 Seedream) — 맨홀 연출 전에 잠깐 -->
+  <div id="dunCard" class="hide"><div class="dcBox"><div class="dcImg"><img alt="" draggable="false" src=""></div><div class="dcName ol"></div><div class="dcLv ol"></div><div class="dcSub"></div></div></div>
   <div id="count" class="hide ol"></div>
 
   <!-- 타이틀 -->
@@ -336,6 +338,7 @@
 
 <script src="lib/three.bundle.js"></script>
 <script src="js/pack_models.js"></script>
+<script src="js/pack_dome.js"></script>
 <script src="js/pack_audio.js"></script>
 <!-- 11-30 캐시: 코드 파일(js·css) 주소에 ?v=버전 — 버전 = 이 index.html 이 바뀐 시각(document.lastModified, 발행할 때마다 저절로 바뀜). 새 index.html 은 새 코드만, 옛 index.html(캐시)은 옛 코드만 받음 → 섞이지 않음.
      큰 묶음(three·pack_models·pack_audio·pack_hero_*)은 꼬리표 없이 그대로(잘 안 바뀜, 다시 받으면 무거움). 순서·동기 실행은 예전 <script> 줄과 같음 -->

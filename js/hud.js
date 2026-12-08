@@ -127,7 +127,8 @@
     TG.DUNGEON_ORDER.forEach((id) => {
       const d = TG.DUNGEONS[id], b = document.createElement('button'); b.type = 'button'; b.className = 'dunB' + (d.open ? '' : ' lock') + (id === cur ? ' on' : ''); b.dataset.dun = id; b.style.setProperty('--dc', d.color);
       const done = d.tut ? 0 : DN.cleared(id);
-      b.innerHTML = '<i></i><span class="tx"><b></b><small></small></span>'; // 이름 한 줄 · 설명 아래 줄(낱말 중간 끊김 X — 검수 지적)
+      b.innerHTML = '<span class="dimg"></span><span class="tx"><b></b><small></small></span>'; // 12-08 색 점 → 던전 그림(작은 판 s/)
+      b.querySelector('.dimg').style.backgroundImage = 'url(assets/img/dungeon/s/' + id + '.jpg)'; // 이름 한 줄 · 설명 아래 줄(낱말 중간 끊김 X — 검수 지적)
       b.querySelector('b').textContent = d.name; b.querySelector('small').textContent = !d.open ? d.ownerName + ' · 곧 열려요' : d.tut ? '연습 던전 · 모두' : d.ownerName + ' 던전 · 도장 ' + done + '/' + TG.LEVEL_MAX;
       if (d.open) b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); DN.select(id, DN.sel.dun === id ? DN.sel.lv : Math.min(DN.cleared(id) + 1, DN.maxPick(id))); H.dunRender(); }); // 11-26 대표: 베타도 던전 고르면 도전할 단계(처음이면 1)로 — 전엔 maxPick 이라 베타에선 10(???)으로 바로 감
       H.dunList.appendChild(b);
@@ -147,6 +148,7 @@
       const L = TG.LEVELS[DN.sel.lv], stars = Math.min(5, Math.ceil(DN.sel.lv / 2));
       H.lvInfo.textContent = (TG.beta() ? '베타 · 모든 단계 열림 · ' : '') + DN.levelName(DN.sel.lv, cur) + ' · ' + L.note + ' · 이쯤이면 편해요 ' + '★'.repeat(stars) + '☆'.repeat(5 - stars) + ' (Lv ' + L.lv + '+)' + ' · 깨면 ' + L.gear;
     }
+    H.dunPre(cur); // 12-08 고른 던전 큰 그림 미리 받기(입장 카드가 바로 뜨게)
     H.dunGo.querySelector('span').textContent = (lvs ? d.name + ' · ' + DN.levelName(DN.sel.lv, cur) : d.name) + ' 가기';
   };
   // 11-24 톱니 지갑(js/wallet.js): 톱니 레벨 숫자 크게(v8 13-4 「화면엔 톱니 레벨만 숫자 크게」) · 오늘 판 수(8판 상한) · 6등급 칸 · 합치기 5→1 · 보호자 한 줄(v8 「하루 톱니 주머니 상한」)
@@ -822,6 +824,23 @@
   }
 
   // 배너
+  // 12-08 던전 입장 카드: 그림 + 이름 + 단계 + 한 줄(그림만 — 규칙·기록과 무관). 그림을 못 받았으면 false(예전 띠로)
+  const dunImg = {};
+  H.dunPre = function (id) { if (!id || dunImg[id]) return; const im = new Image(); im.src = 'assets/img/dungeon/' + id + '.jpg'; dunImg[id] = im; };
+  let cardTO = null, cardTO2 = null;
+  H.showDunCard = function (d, lvTxt, sub, dur) {
+    const el = document.getElementById('dunCard'); if (!el || !d) return false;
+    H.dunPre(d.id); const im = dunImg[d.id]; if (!im || !im.complete || !im.naturalWidth) return false;
+    el.querySelector('img').src = im.src; el.querySelector('.dcName').textContent = d.name;
+    const lv = el.querySelector('.dcLv'); lv.textContent = lvTxt || ''; lv.style.display = lvTxt ? '' : 'none';
+    el.querySelector('.dcSub').textContent = sub || ''; el.style.setProperty('--dc', d.color || '#e5352b');
+    el.className = ''; void el.offsetWidth; el.className = 'show';
+    clearTimeout(cardTO); clearTimeout(cardTO2);
+    cardTO = setTimeout(() => { el.className = 'out'; }, (dur || 1.4) * 1000);
+    cardTO2 = setTimeout(() => { el.className = 'hide'; }, (dur || 1.4) * 1000 + 450);
+    return true;
+  };
+  H.hideDunCard = function () { const el = document.getElementById('dunCard'); clearTimeout(cardTO); clearTimeout(cardTO2); if (el) el.className = 'hide'; };
   let bannerTO = null;
   H.showBanner = function (text, sub, cls, dur) {
     const b = H.banner;

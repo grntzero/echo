@@ -50,7 +50,7 @@
     geo.computeBoundingBox();
     const bb = geo.boundingBox, size = bb.getSize(new T.Vector3()), c = bb.getCenter(new T.Vector3());
     geo.translate(-c.x, -bb.min.y, -c.z);
-    const s = o.height / size.y;
+    const s = o.width ? o.width / Math.max(size.x, size.z) : o.height / size.y; // 12-07 width = 긴 변 맞춤(평균대·단상)
     geo.scale(s, s, s);
     geo.computeBoundingBox(); geo.computeBoundingSphere();
     TG.R.addOutlineNormals(geo);
@@ -61,9 +61,43 @@
     return { geo, mat, size: size.multiplyScalar(s) };
   }
 
+  // 12-07 보스 몸: 그림 색을 정점 색으로 구움(안개 재질 = 몸 색 × 정점 색, looks.js paint 와 같은 비율·2.4 한도) → 얼굴·깜빡임·고치 효과는 그대로
+  // 12-08 안개 졸개도 같은 방법(fogGeo): o = { base: 재질 몸 색, bottom: 바닥 y(옛 모양과 같은 자리), keep: 인덱스 유지(인스턴스 많은 졸개 — 정점 수 ↓), rotY }
+  function bossGeo(gltf, height) { return fogGeo(gltf, height, { base: 0x77729a }); }
+  function fogGeo(gltf, height, o) {
+    let mesh = null;
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((m) => { if (m.isMesh && !mesh) mesh = m; });
+    let geo = mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld);
+    if (geo.index && !o.keep) geo = geo.toNonIndexed();
+    for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
+    if (o.rotY) geo.rotateY(o.rotY);
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox, size = bb.getSize(new T.Vector3()), c = bb.getCenter(new T.Vector3());
+    geo.translate(-c.x, -bb.min.y, -c.z); const s = height / size.y; geo.scale(s, s, s); if (o.bottom) geo.translate(0, o.bottom, 0);
+    const img = mesh.material.map && mesh.material.map.image, uv = geo.getAttribute('uv'), n = geo.getAttribute('position').count;
+    const col = new Float32Array(n * 3).fill(1);
+    if (img && uv) {
+      const W = img.width, H = img.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0); const px = cx.getImageData(0, 0, W, H).data;
+      const c0 = new T.Color(), c1 = new T.Color(o.base), fy = mesh.material.map.flipY;
+      for (let i = 0; i < n; i++) {
+        const u = uv.getX(i) - Math.floor(uv.getX(i)), v = uv.getY(i) - Math.floor(uv.getY(i));
+        const x = Math.min(W - 1, (u * W) | 0), y = Math.min(H - 1, ((fy ? 1 - v : v) * H) | 0), o = (y * W + x) * 4;
+        c0.setRGB(px[o] / 255, px[o + 1] / 255, px[o + 2] / 255, T.SRGBColorSpace);
+        let r = c0.r / c1.r, gg = c0.g / c1.g, b = c0.b / c1.b; const mx = Math.max(r, gg, b); if (mx > 2.4) { const k = 2.4 / mx; r *= k; gg *= k; b *= k; } // 밝은 색이 한도에 걸려 회색이 되지 않게 색조 유지하며 줄임
+        col[i * 3] = r; col[i * 3 + 1] = gg; col[i * 3 + 2] = b;
+      }
+    }
+    geo.setAttribute('color', new T.BufferAttribute(col, 3));
+    geo.computeBoundingBox(); geo.computeBoundingSphere();
+    geo.userData.vc = true;
+    return geo;
+  }
+
   M.parse = parse;
   M.load = function (onProgress) {
-    const names = ['sefo', 'tick', 'tower', 'speaker', 'crate', 'shop', 'house', 'lamp'].filter((n) => window.TG_MODELS && window.TG_MODELS[n]);
+    const names = ['sefo', 'tick', 'tower', 'speaker', 'crate', 'shop', 'house', 'lamp', 'dome_vault', 'dome_ball', 'dome_beam', 'dome_podium', 'dome_boss', 'fog_dome_ball', 'fog_dome_hula', 'fog_dome_ribbon', 'fog_pipe_bubble', 'fog_pipe_clump', 'fog_pipe_echo', 'fog_pipe_boss'].filter((n) => window.TG_MODELS && window.TG_MODELS[n]);
     // 지금 고른 주인공·보조의 모델(SEFO 아닌 것)은 처음에 같이 받아 둠 (?hero=·저장값). 못 받으면 SEFO 모습으로 대신(console.warn)
     const heroes = [TG.hero && TG.hero.model, TG.assist && TG.assist.model].filter((n, i, a) => n && n !== 'sefo' && HERO_PACK[n] && a.indexOf(n) === i);
     const total = names.length + heroes.length;
@@ -87,6 +121,16 @@
         if (G.shop) M.shop = prop(G.shop, { rotY: F, height: 7.5, mat: { gain: 1.0, gamma: 0.96, sat: 0.84, rim: 0.3, spec: 0.12 } });
         if (G.house) M.house = prop(G.house, { rotY: F, height: 8.2, mat: { gain: 1.0, gamma: 0.96, sat: 0.84, rim: 0.3, spec: 0.12 } });
         if (G.lamp) M.lamp = prop(G.lamp, { rotY: F, height: 4.6, mat: { gain: 1.05, gamma: 0.95, sat: 0.88, rim: 0.36, spec: 0.3 } });
+        // 12-07 세포 「메아리 체조 돔」 힉스필드 3D(Meshy 7): 뜀틀·체조 공·평균대·가운데 단상 + 보스 몸(졸린 뜀틀, 수면 모자). 앞면 +z(카메라 쪽) 그대로. 없으면 maps.js 가 옛 도형으로
+        if (G.dome_vault && G.dome_ball && G.dome_beam && G.dome_podium) {
+          const dm = { gain: 1.02, gamma: 0.96, sat: 0.9, rim: 0.34, spec: 0.2 };
+          M.dome = { vault: prop(G.dome_vault, { height: 1.5, mat: dm }), ball: prop(G.dome_ball, { height: 2.0, mat: dm }), beam: prop(G.dome_beam, { width: 3.3, mat: dm }), podium: prop(G.dome_podium, { width: 8.4, mat: dm }) };
+        }
+        if (G.dome_boss) M.domeBoss = bossGeo(G.dome_boss, 5.6);
+        // 12-08 안개 졸개·보스 3D(던전별): looks.js LK.build 가 있으면 이걸 씀(없으면 옛 도형). 크기·바닥은 옛 모양 자리에 맞춤 → 얼굴(셰이더) 자리 그대로
+        const FG = (n, h, o) => (G[n] ? fogGeo(G[n], h, o) : null), F3 = (M.fog3 = {});
+        F3.sefo_dome = { bubble: FG('fog_dome_ball', 1.42, { base: 0x9c98b8, bottom: -0.64, keep: true }), clump: FG('fog_dome_hula', 1.95, { base: 0x8c88ac, bottom: -0.05, keep: true }), echo: FG('fog_dome_ribbon', 1.75, { base: 0x6f94e4, bottom: -0.6, keep: true }) };
+        F3.pipe = { bubble: FG('fog_pipe_bubble', 1.4, { base: 0x9c98b8, bottom: -0.62, keep: true }), clump: FG('fog_pipe_clump', 2.05, { base: 0x8c88ac, bottom: -0.05, keep: true }), echo: FG('fog_pipe_echo', 1.7, { base: 0x6f94e4, bottom: -0.64, keep: true }), boss: FG('fog_pipe_boss', 4.9, { base: 0x77729a, bottom: -0.1 }) };
       });
   };
 })();

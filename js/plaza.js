@@ -45,9 +45,11 @@
   };
   const SFX = { sefo: ['sfx_wave', 1.0], gunner: ['sfx_whistle_gunner', 1.0], moshee: ['sfx_wave', 1.6], sseni: ['sfx_twinkle_sseni', 1.0], berri: ['sfx_maraca_berri', 1.0] }; // 효과음만(사람 목소리 X)
   // 집 자리(광장 바닥 — 박동탑 앞, 맨홀 (0, 6.2) 둘레). 0번 = 지금 주인공(맨홀 앞 가운데). 걷기는 집 둘레 반지름 WANDER 안
-  const HOMES = [[0, 5.3], [-3.8, 5.6], [4.0, 5.5], [-7.0, 2.9], [-2.2, 2.6], [2.5, 2.8], [4.7, 1.7], [1.3, 0.6], [-5.0, 0.4], [-1.8, -0.4], [-0.2, -1.6], [5.4, -1.2], [2.9, -0.6]]; // 12-07 오드광장: 13번째(오드 — 뒤 줄 오른쪽 가운데) // 12-06 주민4플레이: 뒤 4자리(로건·애나콘다·해나·데타 — 해나는 로고와 안 겹치게 가운데 뒤, 시험 plaza2 3b) // 앞줄 3 · 가운데 4 · 뒤 1(가운데 주인공 머리 위로 보이게) — 화면에서 서로 덜 가리게 지그재그(844×390·1280×720 캡처로 맞춤)
+  const HOMES = [[1.2, 5.5], [-0.9, 5.1], [3.3, 5.1], [-2.8, 4.6], [5.1, 4.6], [-1.95, 2.7], [0.15, 2.7], [2.25, 2.7], [4.35, 2.7], [-2.45, 0.1], [-0.35, 0.1], [1.75, 0.1], [3.85, 0.1]]; // 뒷줄 x 는 앞·가운데 줄 사이(검토 A②) · 12-08 대표 「첫 화면 캐릭 고르기 바꾸기로」(던전퀄리티_20261207 8차): 뒤죽박죽 → 단체 사진처럼 세 줄 정렬. 0 = 지금 주인공(앞 가운데) · 1~4 = 세포 크루 앞줄 · 5~8 가운데 줄 · 9~12 뒷줄(가운데 줄 사이사이 — 이름표 안 겹치게) = 톱니골 친구들. 고를 수 있는 바닥(844×390: x −3.5~6, 왼쪽 위 로고 피함)에 맞춤. 자리는 slotOf(id)로 정함(받는 순서 X)
   const LOWSKIP = { poy: 1, loki: 1, killaton: 1, rogun: 1, annaconda: 1, haena: 1, deta: 1, woad: 1 }; // 12-07 오드도 // 12-06 넷도 느려짐 ② 에선 뺌(지금 주인공이면 둠) // 12-01 느려짐 ② 에서 빼는 셋(옛 주민 자리)
-  const WANDER = 1.6, GAP = 1.6, WALK_SPD = 1.35, CAP = 3;
+  const SC = 0.82; // 12-08 광장 캐릭터 크기(1 = 던전과 같음). 던전 입구·끝 장면은 resident.js 가 매 프레임 자기 크기로 다시 둠
+  const WANDER = 0.5, GAP = 1.6,  // 12-08: 걷기 1.6 → 0.5(자기 자리 둘레만 — 줄이 흐트러지지 않게)
+   WALK_SPD = 1.35, CAP = 3;
   // 12-07 광장 캐릭터 겉키(이름표·확대·고를 수 있는 구역에 씀) = 예전 코드(Box3.setFromObject)가 잰 값 그대로(오드광장_20261207/시험/plaza_shot.py). 모델·키(heroes.js height)를 바꾸면 이 줄도 다시 재거나 그 id 를 지움(없으면 예전처럼 잼)
   const PZ_H = { sefo: 3.600000136169527, gunner: 3.3359996334996684, moshee: 3.2400006431869257, sseni: 2.784000922973855, berri: 2.784000578503736, poy: 3.300000086915211, loki: 3.29891313040726, killaton: 3.144000126488255, rogun: 3.21518649727961, annaconda: 3.3000001119603093, haena: 3.515544931599194, deta: 3.2848468045142107, woad: 3.299995000457273 };
   const MANHOLE = [0, 6.2];
@@ -251,6 +253,7 @@
         a.def = h; a.face = face; a.name = h.name; a.col = h.colorCss || '#e5352b';
         a.headK = h.headScale || 1; a.head0 = bones.Head ? bones.Head.scale.x : 1;
         a.pose = h.pose || null;
+        if (c.id === 'annaconda' && TG.H4 && TG.H4.plazaKonda) TG.H4.plazaKonda(model); // 12-08 광장 애나도 새 어깨 콘다(판 안과 같은 모델)
         return a;
       });
     },
@@ -277,6 +280,7 @@
     let H = PZ_H[c.id] || 0; // 12-07 끊김: 잰 키 표(아래) — 뼈 붙은 모델의 상자 재기는 정점마다 뼈 계산이라 캐릭터 받을 때마다 멈칫(측정 4절). 표에 없으면 예전처럼 잼
     if (!H) try { const bb = new T.Box3().setFromObject(model); H = bb.max.y - bb.min.y; } catch (e) { /* 아래 */ }
     if (!(H > 1 && H < 8)) H = (model.scale.x || 2.8) * 1.2;
+    H *= SC; // 12-08 광장에서만 조금 작게(13명이 겹치지 않게)
     const a = { id: c.id, kind: c.kind, cast: c, root, model, mixer, act, meshes, outlines, bones, v: v || null, H, x: 0, z: 0, yaw: 0, tyaw: 0, spd: 0, st: 'idle', stT: 0, wait: 1 + Math.random() * 2.5,
       tx: 0, tz: 0, pop: 0, olOn: true, shOn: false, vis: false, skip: 0, acc: 0, wave: 0, waveT: 0, intro: 0, ovl: null, t: Math.random() * 10 };
     // 이름표·바닥 동그라미·고름 고리(광장 전용 — 모델과 따로)
@@ -298,8 +302,20 @@
     const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; return tx;
   }
   // 처음 자리: 지금 주인공(첫 받기)은 0번 집에 바로, 나머지는 맨홀에서 「퐁」 나와 자기 집으로 걸어감
+  // 12-08 자리 번호: 지금 주인공 0 · 나머지 세포 크루 1~4 · 톱니골 친구들 5~12(CAST 순서)
+  const CREW = ['sefo', 'gunner', 'moshee', 'sseni', 'berri'];
+  function slotOf(id) { // [지금 주인공, 크루(주인공 빼고), 친구들(주인공 빼고)] 안의 순서 = 자리 번호 — 친구가 주인공이면 크루 다섯째는 가운데 줄 맨 왼쪽(5번)
+    const L = [TG.heroId].concat(CREW.filter((k) => k !== TG.heroId), CAST.map((c) => c.id).filter((k) => CREW.indexOf(k) < 0 && k !== TG.heroId));
+    const i = L.indexOf(id); return i < 0 ? HOMES.length - 1 : Math.min(i, HOMES.length - 1);
+  }
+  function reslot() { // 주인공이 바뀌면 자리 다시(자리 바뀐 캐릭터는 새 자리에서 퐁)
+    PZ.slotHero = TG.heroId; const L = PZ.order.map((id) => PZ.list[id]).filter(Boolean);
+    L.forEach((a) => { a.home = null; a.slot = slotOf(a.id); }); L.sort((x, y) => x.slot - y.slot).forEach((a) => { const o = a.slot0; a.home = homeFor(a); a.slot0 = a.slot; if (o !== a.slot && (a.st === 'idle' || a.st === 'walk')) hop(a); }); // 검토 E①: 걸어가면 서로 막혀 줄이 무너짐 → 자리 바뀐 캐릭터만 그 자리에서 「퐁」
+  }
+  function hop(a) { a.x = a.tx = a.home[0]; a.z = a.tz = a.home[1]; a.st = 'idle'; a.spd = 0; a.wait = 2 + Math.random() * 3; a.pop = 0; a.popFx = true; a.homing = false; }
+  PZ.slotOf = slotOf;
   function place(a) {
-    const n = PZ.order.indexOf(a.id); a.slot = Math.min(n, HOMES.length - 1); a.home = homeFor(a);
+    a.slot = a.slot0 = slotOf(a.id); a.home = homeFor(a); const n = PZ.order.indexOf(a.id);
     a.x = a.home[0]; a.z = a.home[1]; // 11-30 대표: 처음부터 흩어진 자리(자기 집)에서 — 맨홀에 뭉쳐 나오지 않음. 첫 캐릭터 말고는 그 자리에서 「퐁」
     if (n === 0) a.pop = 1; else { a.pop = 0; a.popFx = true; }
     a.yaw = a.tyaw = 0; settle(a, true);
@@ -311,7 +327,7 @@
     for (const k in a.act) if (k !== 'idle' && k !== 'run') a.act[k].stop();
     if (a.act.idle) { a.act.idle.reset(); a.act.idle.play(); a.act.idle.setEffectiveWeight(1); a.act.idle.time = Math.random() * (a.act.idle.getClip().duration || 1); }
     if (a.act.run) { a.act.run.play(); a.act.run.setEffectiveWeight(0); }
-    a.root.scale.setScalar(Math.max(0.01, a.pop)); if (first) a.root.visible = false;
+    a.root.scale.setScalar(Math.max(0.01, a.pop) * SC); if (first) a.root.visible = false;
     if (a.st === 'intro' || a.st === 'frozen') a.st = 'idle';
     a.intro = 0;
   }
@@ -369,15 +385,15 @@
   let zoneKey = '';
   function zoneCheck(dt) { // 화면 크기 바뀌면 집 다시(순서대로) · 0.5초마다: 구역 밖으로 밀려난 서 있는 캐릭터는 집으로 걸어 돌아감
     const key = TG.R.w + 'x' + TG.R.h + ':' + (IC.on ? IC.n : 0); // 12-01 아이콘 줄 길이(연습 전 1개 · 뒤 3개)가 바뀌어도 집 다시
-    if (key !== zoneKey) { zoneKey = key; uiCache = null; const prev = PZ.order.map((id) => PZ.list[id]); prev.forEach((a) => { a.home = null; }); prev.forEach((a) => { a.home = homeFor(a); }); }
+    if (key !== zoneKey) { zoneKey = key; uiCache = null; const prev = PZ.order.map((id) => PZ.list[id]).filter(Boolean); prev.forEach((a) => { a.home = null; a.slot = slotOf(a.id); }); prev.sort((x, y) => x.slot - y.slot).forEach((a) => { a.home = homeFor(a); }); } // 12-08 검토 A④: reslot 과 같은 순서(자리 번호)
     PZ.zoneT = (PZ.zoneT || 0) + dt; if (PZ.zoneT < 0.5 || PZ.zoom) return; PZ.zoneT = 0;
-    for (const id of PZ.order) { const a = PZ.list[id]; if (a.st === 'idle' && a.pop >= 1 && !spotOk(a.x, a.z, a.H)) { a.st = 'walk'; a.tx = a.home[0]; a.tz = a.home[1]; a.stT = 0; } }
+    for (const id of PZ.order) { const a = PZ.list[id]; if (a.st === 'idle' && a.pop >= 1 && a.home && Math.hypot(a.x - a.home[0], a.z - a.home[1]) > WANDER + 0.7) { hop(a); continue; } /* 검토 E①: 밀려나 멈춘 캐릭터는 자기 자리로 「퐁」 */ if (a.st === 'idle' && a.pop >= 1 && !spotOk(a.x, a.z, a.H)) { a.st = 'walk'; a.tx = a.home[0]; a.tz = a.home[1]; a.stT = 0; } }
   }
   // ── 카메라(game.js updateCamera 가 받아 씀 — 타이틀 식과 같은 꼴: 목표점 tx·ty·tz + 거리·기울기·방향) ──
   const _v = new T.Vector3();
   function overCam() {
     const R = TG.R, asp = R.w / Math.max(1, R.h), th = Math.tan(((R.camera.fov || 38) * Math.PI) / 360);
-    const dist = TG.clamp(Math.max(15.5, 8.4 / (th * asp)), 15.5, 32); // 좁은 화면(태블릿 4:3·PC 세로창)은 더 뒤로 → 집 자리 x ±7 이 다 들어오게
+    const dist = TG.clamp(Math.max(17, 9.2 / (th * asp)), 17, 33); // 12-08 세 줄 정렬: 15.5 → 17(13명이 다 들어오게 조금 뒤로) // 좁은 화면(태블릿 4:3·PC 세로창)은 더 뒤로 → 집 자리 x ±7 이 다 들어오게
     return { tx: 0.15, ty: 1.2, tz: 3.6, dist, pitch: 0.52, yaw: -0.06 + Math.sin(PZ.swayT * 0.21) * 0.05 }; // 흔들림 시계는 확대 동안 멈춤(돌아올 때 튀지 않게)
   }
   function zoomCam(a, from) {
@@ -412,6 +428,7 @@
     // 지금 주인공 사본이 아직이면 진짜 주인공(PL)이 0번 집에 대신 서 있음 → 사본이 오면 바꿔 끼움
     if (PL && PL.root) { const stand = !me && !G.heroWait && PZ.state === 'idle' && !PZ.order.length; PL.root.visible = stand; PL.ring.visible = false; if (stand) { PL.x = PL.px = HOMES[0][0]; PL.z = PL.pz = HOMES[0][1]; const cpos = TG.R.camera.position; PL.yaw = PL.tyaw = Math.atan2(cpos.x - PL.x, cpos.z - PL.z); } }
     lowCheck(dt);
+    if (!PZ.zoom && PZ.order.length && PZ.slotHero !== TG.heroId) { if (PZ.slotHero === undefined) PZ.slotHero = TG.heroId; else reslot(); } // 12-08
     if (!PZ.zoom && document.body.classList.contains('pz2')) zoneCheck(dt);
     if (PZ.zoom) zoomStep(dt);
     const cam = TG.R.camera; cam.updateMatrixWorld();
@@ -436,7 +453,7 @@
       if (!show) continue;
       outline(a, (PZ.zoom && PZ.zoom.a === a) || (a.scrH >= PZ.OL_MIN && PZ.lvl < 1)); // 느려짐 ① 부터는 외곽선도 끔(헤드리스 측정: 외곽선이 그리기 비용 가장 큼 +32%)
       animate(a, dt);
-      a.root.position.set(a.x, 0, a.z); a.root.rotation.y = a.yaw; a.root.scale.setScalar(Math.max(0.01, popK(a)));
+      a.root.position.set(a.x, 0, a.z); a.root.rotation.y = a.yaw; a.root.scale.setScalar(Math.max(0.01, popK(a)) * SC);
       a.deco.position.set(a.x, 0, a.z); a.tag.position.set(0, a.H * (a.k || 1) + 0.42 + Math.sin(a.t * 2.2) * 0.04, 0); a.tag.quaternion.copy(cam.quaternion);
       const sel = TG.DN && TG.DN.sel && a.cast.dun === TG.DN.sel.dun; a.sel.visible = !!sel || a.id === TG.heroId || !!(PZ.zoom && PZ.zoom.a === a); if (a.sel.visible) { a.sel.material.color.set(a.col); a.sel.material.opacity = 0.55 + 0.3 * Math.sin(a.t * 5); }
     }
