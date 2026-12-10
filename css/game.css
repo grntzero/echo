@@ -1100,6 +1100,16 @@ body.panelOpen #petBub, body.cardsOpen #petBub, body.cine #petBub { display: non
 :is(#pzIcons, #pzIconsL) .pzIcG { width: var(--ic); height: var(--ic); box-sizing: border-box; border: 2.5px solid #fff; border-radius: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(30,20,60,.35), inset 0 -4px 0 rgba(0,0,0,.18); background: linear-gradient(#8f6ff0, #6244be); }
 :is(#pzIcons, #pzIconsL) .pzIcG svg { width: 74%; height: 74%; display: block; }
 #pzIcons .icWal .pzIcG { background: linear-gradient(#ffcf6a, #e39a12); }
+/* 12-10 대표: 지갑 왼쪽 「캐릭터」 칸 — 지갑과 같은 줄, 왼쪽에 붙음(소리 방울의 자동|수동 처럼) */
+#pzIcons .pzWalWrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+#pzIcons .icHero { position: absolute; top: 0; right: calc(100% + max(6px, calc(8px * var(--s)))); }
+#pzIcons .icHero .pzIcG { background: linear-gradient(#ff8fb8, #e0457e); }
+/* 12-10 「캐릭터」 칸 위 「공성전」(시험판 pvp.html) */
+#pzIcons .icPvp { position: absolute; bottom: calc(100% + max(5px, calc(8px * var(--s)))); right: calc(100% + max(6px, calc(8px * var(--s)))); }
+#pzIcons .icPvp .pzIcG { background: linear-gradient(#b48cff, #6a3fd6); }
+body.pzHeroOnly #pzIcons .icPvp { visibility: hidden; }
+/* 캐릭터 칸으로 열면 ☰ 안에서 주인공 얼굴 칸만 */
+body.pzHeroOnly #pzMenu > :not(#charPick):not(#pzMenuClose), body.pzHeroOnly #pzMenu #charPick > :not(#pzHeroGrid) { display: none !important; }
 #pzIcons .icAtk .pzIcG { background: linear-gradient(#5fdc8c, #23a35a); }
 #pzIcons .icAtk.man .pzIcG { background: linear-gradient(#9a8fb0, #625877); }
 #pzIcons .pzIcV { font-size: calc(var(--ic) * 0.36); line-height: 1; letter-spacing: -0.5px; }
@@ -1184,3 +1194,7 @@ body:not(.pz2) #pzIconsL { display: none !important; }
 @keyframes dcName { 0%, 35% { transform: scale(0); } 100% { transform: scale(1); } }
 @keyframes dcOut { 0% { transform: none; opacity: 1; } 100% { transform: translateY(-70vh) scale(0.5) rotate(4deg); opacity: 0; } }
 @media (max-height: 480px) { #dunList .dunB { flex-direction: row; } #dunList .dunB .dimg { flex: none; width: 18%; height: auto; border-bottom: 0; border-right: 2px solid var(--ink); box-shadow: inset calc(-4px * var(--s)) 0 0 var(--dc); } #dunList { gap: calc(4px * var(--s)); } #dunList .dunB .tx { padding: calc(3px * var(--s)) calc(5px * var(--s)); } #dunList .dunB b { font-size: calc(13px * var(--s)); letter-spacing: -0.3px; } #dunList .dunB small { font-size: calc(9.5px * var(--s)); letter-spacing: -0.3px; } } /* 휴대폰 가로: 그림을 왼쪽 작은 칸으로(예전 버튼 높이 그대로) */
+/* 12-10 검토 B: 캐릭터 칸으로 열면 창이 「캐릭터」 단추를 덮어 두 번 누르면 얼굴(데타)이 눌렸음 → 창을 아이콘 줄 왼쪽으로 비키고, 「캐릭터」 단추만 보이게(다시 누르면 닫힘) */
+body.pzHeroOnly #pzMenu { right: calc(max(8px, env(safe-area-inset-right, 0px)) + 44px + max(6px, calc(8px * var(--s))) + clamp(42px, calc(48px * var(--s)), 54px) + 6px); max-width: calc(100vw - 150px); }
+body.pzHeroOnly #pzIcons { visibility: visible; }
+body.pzHeroOnly #pzIcons .pzIc:not(.icHero), body.pzHeroOnly #pzIcons .pzAtkWrap { visibility: hidden; }

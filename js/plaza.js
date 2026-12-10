@@ -125,6 +125,8 @@
     const atkSet = (m) => { if (m !== (G.isAuto() ? 'auto' : 'manual')) G.setAtk(m); icRefresh(); const b = $('pzIcAtk'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); atkSay(); };
     $('pzIcAtk').addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); atkSet(G.isAuto() ? 'manual' : 'auto'); })); // 그림 톡 = 바꿈(지금처럼)
     document.querySelectorAll('#pzAtkSeg [data-aseg]').forEach((b) => b.addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); atkSet(b.dataset.aseg); }))); // 12-01 대표 2번: 두 칸 — 고른 칸 톡 = 그대로(쎌이 지금 상태 말함), 다른 칸 톡 = 바로 바뀜(광장은 판이 안 흐르니 확인 없음)
+    const pv = $('pzIcPvp'); if (pv) pv.addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); const me = TG.heroId === 'woad' ? 'woad' : 'sefo'; location.href = 'pvp.html?me=' + me; })); // 12-10 공성전 시험판(세포·오드만 됨)
+    const hb = $('pzIcHero'); if (hb) hb.addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(!document.body.classList.contains('pzHeroOnly'), true); })); // 12-10 대표: 지갑 왼쪽 「캐릭터」 칸 → 주인공 얼굴 칸만(다시 누르면 닫힘)
     const pet = $('pzIcPet'); // 12-01 대표: 왼쪽 「펫」 아이콘(새 index·pet.js 있을 때만)
     if (pet && TG.PET && H.petOpen) { IC.pet = true; pet.addEventListener('click', safe((e) => { e.stopPropagation(); menu(false); H.petOpen('plaza'); })); }
     const prev = H.hubRefresh; // 카드 수·지갑 ★ 가 바뀔 때마다(광장 들어옴·창 닫힘·펫 닫힘) 아이콘 숫자도
@@ -136,7 +138,7 @@
     const show = PZ.on && PZ.inTitle !== false;
     document.body.classList.toggle('pzIcOn', !!show); $('pzIcons').classList.toggle('hide', !show);
     const card = $('pzIcCard'), wal = $('pzIcWal'), atk = $('pzIcAtk');
-    card.classList.toggle('hide', hidden('colRow')); wal.classList.toggle('hide', hidden('walRow'));
+    card.classList.toggle('hide', hidden('colRow')); wal.classList.toggle('hide', hidden('walRow')); const hb = $('pzIcHero'); if (hb) hb.classList.toggle('hide', false); // 12-10 캐릭터 칸은 연습 전에도(처음 온 아이도 고를 수 있게)
     const badge = (b, t) => { const n = b.querySelector('.pzIcN'); n.textContent = t || ''; n.classList.toggle('hide', !t); };
     badge(card, TG.K && TG.K.total ? String(TG.K.total()) : '');
     const st = TG.W && TG.W.starsLeft ? TG.W.starsLeft() : 0; badge(wal, st > 0 ? '★' + st : '');
@@ -160,7 +162,7 @@
     if (n !== IC.n) { IC.n = n; uiCache = null; } // 아이콘 수가 바뀌면 「고를 수 있는 구역」·집 다시(zoneCheck 열쇠)
   }
   PZ.icOn = () => IC.on; PZ.icRefresh = icRefresh;
-  function menu(on) { document.body.classList.toggle('pzMenuOn', !!on); $('pzMenu').classList.toggle('hide', !on); $('pzMenuBtn').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) hgOpen(); }
+  function menu(on, heroOnly) { document.body.classList.toggle('pzHeroOnly', !!(on && heroOnly)); document.body.classList.toggle('pzMenuOn', !!on); $('pzMenu').classList.toggle('hide', !on); $('pzMenuBtn').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) hgOpen(); }
 
   // ── 12-07 대표 「사람이 많아 고르기 어렵다」(오드광장_20261207): ☰ 주인공 줄 = 글 단추 3줄 → 얼굴 그림 칸 두 묶음(세포 크루 5 · 톱니골 친구들 8) ──
   //    같은 단추를 옮겨 쓰기만 함(data-hero 단추·game.js 누르기 함수·.on/.busy 표시·저장 tg_hero 그대로). 얼굴 = 이미 있는 그림(카드 그림 ch_<id>_0_0.webp · 주민 초상 resident/<id>.webp — 새 그림·크레딧 0),

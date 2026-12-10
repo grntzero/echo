@@ -48,7 +48,7 @@
     const K = AR.kit, R = TG.R;
     const st = K.mergeLists(g, null, { outline: 0.95 });
     const m = st.near; if (!m) return;
-    const ol = m.userData.outline, src = R.outlineMat(0.95, 0.0012);
+    const ol = m.userData.outline, src = R.outlineMat(0.95, 0.0012, true);
     ol.material = src.clone(); ol.material.onBeforeCompile = src.onBeforeCompile; ol.material.customProgramCacheKey = src.customProgramCacheKey;
     rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 };
     rec.beatObj = [m, ol];

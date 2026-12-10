@@ -115,15 +115,15 @@
         M.gltf = Object.assign({ sefo: G.sefo }, M.gltf || {}); // 주인공 모델(11-16 베리·허조교·MOSHEE 는 M.hero 로 받은 것). 보조용 두 번째 사본은 M.parse 로 따로 풂
         M.tick = prop(G.tick, { rotY: F, height: 2.0, mat: { teal: true, gain: 1.25, gamma: 0.9, sat: 1.15, rim: 0.5, spec: 0.55, inst: true } });
         // 배경 소품은 캐릭터·이펙트보다 한 단계 낮은 채도·밝기 (SEFO·안개가 먼저 읽히게). 장애물은 SEFO 허리 높이 아래로 낮게
-        M.tower = prop(G.tower, { rotY: F, height: 8.6, mat: { gain: 1.08, gamma: 0.95, sat: 0.96, rim: 0.34, spec: 0.22 } });
-        M.speaker = prop(G.speaker, { rotY: F, height: 1.9, mat: { gain: 1.06, gamma: 0.94, sat: 0.86, rim: 0.36, spec: 0.3 } });
-        M.crate = prop(G.crate, { rotY: 0, height: 1.5, mat: { gain: 0.98, gamma: 0.98, sat: 0.82, rim: 0.32, spec: 0.18 } });
-        if (G.shop) M.shop = prop(G.shop, { rotY: F, height: 7.5, mat: { gain: 1.0, gamma: 0.96, sat: 0.84, rim: 0.3, spec: 0.12 } });
-        if (G.house) M.house = prop(G.house, { rotY: F, height: 8.2, mat: { gain: 1.0, gamma: 0.96, sat: 0.84, rim: 0.3, spec: 0.12 } });
-        if (G.lamp) M.lamp = prop(G.lamp, { rotY: F, height: 4.6, mat: { gain: 1.05, gamma: 0.95, sat: 0.88, rim: 0.36, spec: 0.3 } });
+        M.tower = prop(G.tower, { rotY: F, height: 8.6, mat: { cut: true, gain: 1.08, gamma: 0.95, sat: 0.96, rim: 0.34, spec: 0.22 } });
+        M.speaker = prop(G.speaker, { rotY: F, height: 1.9, mat: { cut: true, gain: 1.06, gamma: 0.94, sat: 0.86, rim: 0.36, spec: 0.3 } });
+        M.crate = prop(G.crate, { rotY: 0, height: 1.5, mat: { cut: true, gain: 0.98, gamma: 0.98, sat: 0.82, rim: 0.32, spec: 0.18 } });
+        if (G.shop) M.shop = prop(G.shop, { rotY: F, height: 7.5, mat: { cut: true, gain: 1.0, gamma: 0.96, sat: 0.84, rim: 0.3, spec: 0.12 } });
+        if (G.house) M.house = prop(G.house, { rotY: F, height: 8.2, mat: { cut: true, gain: 1.0, gamma: 0.96, sat: 0.84, rim: 0.3, spec: 0.12 } });
+        if (G.lamp) M.lamp = prop(G.lamp, { rotY: F, height: 4.6, mat: { cut: true, gain: 1.05, gamma: 0.95, sat: 0.88, rim: 0.36, spec: 0.3 } });
         // 12-07 세포 「메아리 체조 돔」 힉스필드 3D(Meshy 7): 뜀틀·체조 공·평균대·가운데 단상 + 보스 몸(졸린 뜀틀, 수면 모자). 앞면 +z(카메라 쪽) 그대로. 없으면 maps.js 가 옛 도형으로
         if (G.dome_vault && G.dome_ball && G.dome_beam && G.dome_podium) {
-          const dm = { gain: 1.02, gamma: 0.96, sat: 0.9, rim: 0.34, spec: 0.2 };
+          const dm = { cut: true, gain: 1.02, gamma: 0.96, sat: 0.9, rim: 0.34, spec: 0.2 };
           M.dome = { vault: prop(G.dome_vault, { height: 1.5, mat: dm }), ball: prop(G.dome_ball, { height: 2.0, mat: dm }), beam: prop(G.dome_beam, { width: 3.3, mat: dm }), podium: prop(G.dome_podium, { width: 8.4, mat: dm }) };
         }
         if (G.dome_boss) M.domeBoss = bossGeo(G.dome_boss, 5.6);
