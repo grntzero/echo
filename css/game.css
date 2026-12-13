@@ -1198,3 +1198,28 @@ body:not(.pz2) #pzIconsL { display: none !important; }
 body.pzHeroOnly #pzMenu { right: calc(max(8px, env(safe-area-inset-right, 0px)) + 44px + max(6px, calc(8px * var(--s))) + clamp(42px, calc(48px * var(--s)), 54px) + 6px); max-width: calc(100vw - 150px); }
 body.pzHeroOnly #pzIcons { visibility: visible; }
 body.pzHeroOnly #pzIcons .pzIc:not(.icHero), body.pzHeroOnly #pzIcons .pzAtkWrap { visibility: hidden; }
+
+/* 12-11 대표: 「캐릭터」 칸 = 공성전 고르기 화면처럼 — 왼쪽 큰 카드(움직이는 3D) + 오른쪽 온몸 카드 칸. ☰ 로 열 때는 예전 얼굴 칸 그대로 */
+#pzHgPrev, #pzHeroGrid .pzHgC { display: none; }
+body.pzHeroOnly #pzMenu #pzHeroGrid { display: grid; grid-template-columns: auto 1fr; column-gap: calc(12px * var(--s)); align-items: start; }
+body.pzHeroOnly #pzHeroGrid > :not(#pzHgPrev) { grid-column: 2; }
+body.pzHeroOnly #pzHgPrev { display: flex; grid-column: 1; grid-row: 1 / span 4; align-self: center; position: relative; width: calc(132px * var(--s)); height: calc(176px * var(--s)); min-width: 84px; min-height: 112px; border: 3.5px solid #ffd23f; border-radius: calc(16px * var(--s)); background: linear-gradient(#ffffff55, var(--pc, #e5352b) 55%); background-color: var(--pc, #e5352b); box-shadow: 0 0 0 3px var(--ink), 0 5px 0 var(--ink), 0 0 16px rgba(255, 210, 63, 0.55); overflow: hidden; align-items: flex-end; justify-content: center; }
+#pzHgPrev img { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); height: 96%; pointer-events: none; transition: opacity 0.2s; }
+#pzHgPrev canvas.pzHgCv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.25s; }
+#pzHgPrev b { position: relative; z-index: 2; font-size: calc(17px * var(--s)); color: #fff; padding-bottom: calc(4px * var(--s)); }
+#pzHgPrev::after { content: ''; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(transparent, rgba(20, 12, 40, 0.75)); }
+body.pzHeroOnly #pzHeroGrid .pzHg .pzHgF { display: none; }
+body.pzHeroOnly #charPick #pzHeroGrid .atkB.pzHg { position: relative; overflow: hidden; width: calc(58px * var(--s)); height: calc(72px * var(--s)); min-width: 44px; min-height: 54px; padding: 0; background: linear-gradient(#ffffff55, var(--pc, #e5352b) 60%); background-color: var(--pc, #e5352b); opacity: 0.85; }
+body.pzHeroOnly #pzHeroGrid .pzHg .pzHgC { display: block; position: absolute; left: 50%; top: 2%; transform: translateX(-50%); height: 118%; pointer-events: none; }
+body.pzHeroOnly #pzHeroGrid .pzHg .ol { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(20, 12, 40, 0.72); line-height: 1.4; text-align: center; font-size: calc(11px * var(--s)); }
+body.pzHeroOnly #charPick #pzHeroGrid .atkB.pzHg.on { opacity: 1; border-color: #ffd23f; box-shadow: 0 0 0 2px var(--ink), 0 3px 0 var(--ink), 0 0 12px rgba(255, 210, 63, 0.8); }
+body.pzHeroOnly #pzHeroGrid .pzHg.on::after { top: 2px; right: 2px; }
+body.pzHeroOnly #pzHeroGrid .pzHg.on .pzHgC { animation: pzHgBob 0.9s ease-in-out infinite; }
+body.pzHeroOnly #pzHeroGrid .pzHg.busy .pzHgC { opacity: 0.6; }
+@keyframes pzHgBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5%; } }
+@media (prefers-reduced-motion: reduce) { #pzHeroGrid .pzHg .pzHgC { animation: none !important; } }
+@media (max-height: 480px) { body.pzHeroOnly #pzHgPrev { width: calc(96px * var(--s)); height: calc(128px * var(--s)); } body.pzHeroOnly #charPick #pzHeroGrid .atkB.pzHg { width: calc(50px * var(--s)); height: calc(58px * var(--s)); min-height: 48px; } }
+body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: calc(7 * (58px * var(--s) + 5px * var(--s)) + 6px); } /* 12-11 한 줄 7칸(7+6) — 공성전과 같게 */
+@media (max-height: 480px) { body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: calc(7 * (50px * var(--s) + 4px * var(--s)) + 6px); } }
+#pzHeroGrid .pzHgG { max-width: max(calc(7 * (54px * var(--s) + 5px * var(--s)) + 6px), 348px); } body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: max(calc(7 * (58px * var(--s) + 5px * var(--s)) + 6px), 348px); } /* 12-11 작은 폰에서도 한 줄 7칸(7+6), ☰ 창도 같게 */
+@media (max-height: 480px) { #pzHeroGrid .pzHgG, body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: max(calc(7 * (50px * var(--s) + 4px * var(--s)) + 6px), 348px); } body.pzHeroOnly #pzHgPrev { min-width: 76px; min-height: 102px; } }

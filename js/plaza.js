@@ -164,11 +164,12 @@
   PZ.icOn = () => IC.on; PZ.icRefresh = icRefresh;
   function menu(on, heroOnly) { document.body.classList.toggle('pzHeroOnly', !!(on && heroOnly)); document.body.classList.toggle('pzMenuOn', !!on); $('pzMenu').classList.toggle('hide', !on); $('pzMenuBtn').setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) hgOpen(); }
 
+  // ※ 12-11 대표: 두 묶음 이름을 빼고 13명 한 묶음 「주인공」(한 줄 7칸). 「캐릭터」 칸으로 열면 큰 카드(3D) + 온몸 카드, ☰ 로 열면 얼굴 칸. 아래 12-07 글은 처음 만든 때 설명
   // ── 12-07 대표 「사람이 많아 고르기 어렵다」(오드광장_20261207): ☰ 주인공 줄 = 글 단추 3줄 → 얼굴 그림 칸 두 묶음(세포 크루 5 · 톱니골 친구들 8) ──
   //    같은 단추를 옮겨 쓰기만 함(data-hero 단추·game.js 누르기 함수·.on/.busy 표시·저장 tg_hero 그대로). 얼굴 = 이미 있는 그림(카드 그림 ch_<id>_0_0.webp · 주민 초상 resident/<id>.webp — 새 그림·크레딧 0),
   //    ☰ 를 처음 열 때 받음(광장 첫 화면 무게 그대로). 지금 주인공 = 노란 테 + 「지금」 + 맨 위 「지금: ○○」. 실패하면(teardown) 원래 글 단추 줄로 되돌림
   const HG = { on: false, recs: [], imgs: false, now: null };
-  const HG_GROUPS = [['세포 크루', ['sefo', 'gunner', 'moshee', 'sseni', 'berri']], ['톱니골 친구들', ['poy', 'loki', 'killaton', 'rogun', 'annaconda', 'haena', 'deta', 'woad']]];
+  const HG_GROUPS = [['주인공', ['sefo', 'gunner', 'moshee', 'sseni', 'berri', 'poy', 'loki', 'killaton', 'rogun', 'annaconda', 'haena', 'deta', 'woad']]]; // 12-11 대표: 전체가 주인공 — 「세포 크루·톱니골 친구들」 묶음 이름 뺌
   const HG_CROP = { sefo: [205, 17], gunner: [205, 17], moshee: [200, 16], sseni: [220, 30], berri: [220, 30] }; // 카드 그림(300×400 온몸)에서 얼굴만: 배경 크기 %·세로 자리 %
   function hgBuild() {
     const cp = $('charPick'); if (!cp || HG.on || $('pzHeroGrid')) return;
@@ -177,9 +178,9 @@
     const wrap = document.createElement('div'); wrap.id = 'pzHeroGrid'; wrap.setAttribute('role', 'group'); wrap.setAttribute('aria-label', '주인공 고르기');
     const used = {};
     HG_GROUPS.forEach(([label, ids], gi) => {
-      const L = document.createElement('div'); L.className = 'pzHgL ol'; L.innerHTML = gi ? '<span></span>' : '<span></span><b class="pzHgNow"></b>'; L.firstChild.textContent = gi ? label : '주인공 · ' + label; wrap.appendChild(L); // 첫 줄 오른쪽 = 「지금: ○○」
+      const L = document.createElement('div'); L.className = 'pzHgL ol'; L.innerHTML = gi ? '<span></span>' : '<span></span><b class="pzHgNow"></b>'; L.firstChild.textContent = label; wrap.appendChild(L); // 첫 줄 오른쪽 = 「지금: ○○」
       const G = document.createElement('div'); G.className = 'pzHgG' + (gi ? ' pzHgG2' : ''); wrap.appendChild(G);
-      const rest = gi ? Object.keys(by).filter((id) => !used[id] && HG_GROUPS[0][1].indexOf(id) < 0 && ids.indexOf(id) < 0) : []; // 목록에 없는 새 주인공도 둘째 묶음 뒤에(빠지지 않게)
+      const rest = gi === HG_GROUPS.length - 1 ? Object.keys(by).filter((id) => !used[id] && ids.indexOf(id) < 0) : []; // 목록에 없는 새 주인공도 둘째 묶음 뒤에(빠지지 않게)
       ids.concat(rest).forEach((id) => {
         const b = by[id]; if (!b || used[id]) return; used[id] = 1;
         HG.recs.push({ b, parent: b.parentNode, next: b.nextSibling });
@@ -187,19 +188,58 @@
         b.insertBefore(f, b.firstChild); b.classList.add('pzHg'); G.appendChild(b);
       });
     });
+    const pv = document.createElement('div'); pv.id = 'pzHgPrev'; pv.innerHTML = '<img alt="" draggable="false"><b class="ol"></b>'; wrap.insertBefore(pv, wrap.firstChild); // 12-11 대표: 공성전처럼 큰 카드 + 움직이는 캐릭터(「캐릭터」 칸으로 열 때만 보임)
     cp.insertBefore(wrap, cp.firstChild);
     cp.querySelectorAll('.atkSeg').forEach((row) => { if (!row.querySelector('button') && row.querySelector('.atkL') && row !== wrap) row.classList.add('pzHgOld'); }); // 비게 된 옛 주인공 줄 숨김
     HG.on = true;
   }
   function hgOpen() {
     if (!HG.on) return;
+    if (document.body.classList.contains('pzHeroOnly')) { HG.recs.forEach(({ b }) => { if (b.querySelector('.pzHgC')) return; const im = document.createElement('img'); im.className = 'pzHgC'; im.alt = ''; im.draggable = false; im.src = 'assets/cards/ch_' + b.dataset.hero + '_0_0.webp'; b.insertBefore(im, b.firstChild); b.style.setProperty('--pc', (TG.HEROES[b.dataset.hero] || {}).colorCss || '#e5352b'); }); } // 온몸 카드 13장은 「캐릭터」 칸으로 열 때만 받음
     if (!HG.imgs) { HG.imgs = true; HG.recs.forEach(({ b }) => { const id = b.dataset.hero, i = b.querySelector('.pzHgF i'), c = HG_CROP[id]; if (!i) return; if (c) { i.style.backgroundImage = 'url(assets/cards/ch_' + id + '_0_0.webp)'; i.style.backgroundSize = c[0] + '% auto'; i.style.backgroundPosition = '50% ' + c[1] + '%'; } else { i.style.backgroundImage = 'url(assets/img/resident/' + id + '.webp)'; i.style.backgroundSize = 'cover'; i.style.backgroundPosition = '50% 30%'; } }); }
-    hgNow();
+    hgNow(); hgPrev(TG.heroId);
   }
-  function hgNow() { if (!HG.on || HG.now === TG.heroId) return; HG.now = TG.heroId; const el = document.querySelector('#pzHeroGrid .pzHgNow'); if (el) el.textContent = '지금: ' + ((TG.HEROES[TG.heroId] || {}).name || ''); }
+  // 12-11 큰 카드 속 움직이는 캐릭터: 작은 3D 화면을 따로(공성전 고르기 화면과 같은 방식). 못 띄우면 카드 그림 그대로
+  const PV = { r: null, sc: null, cam: null, id: null, model: null, mixer: null, act: {}, t: 0, next: 0, last: 0, fail: false };
+  function pvDrop() { if (!PV.model) return; PV.mixer.stopAllAction(); PV.mixer.uncacheRoot(PV.model); PV.sc.remove(PV.model); PV.model.traverse((o) => { if (o.skeleton && o.skeleton.dispose) o.skeleton.dispose(); if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); PV.model = null; PV.mixer = null; PV.act = {}; }
+  function hgPrev(id) {
+    const box = $('pzHgPrev'), H = TG.HEROES[id]; if (!box || !H || !document.body.classList.contains('pzHeroOnly')) return;
+    const im = box.querySelector('img'), nm = box.querySelector('b'); if (nm) nm.textContent = H.name || ''; box.style.setProperty('--pc', H.colorCss || '#e5352b');
+    if (im && im.dataset.h !== id) { im.dataset.h = id; im.src = 'assets/cards/ch_' + id + '_0_0.webp'; im.style.opacity = PV.mid === id && PV.model ? 0 : 1; }
+    const T = window.THREE; if (PV.fail || !T || !TG.M || !TG.M.ensure || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    if (!PV.r) { try { PV.r = new T.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { PV.fail = true; return; }
+      PV.r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); PV.r.setClearColor(0x000000, 0); PV.sc = new T.Scene(); PV.cam = new T.PerspectiveCamera(30, 0.75, 0.1, 60);
+      PV.sc.add(new T.HemisphereLight(0xffffff, 0xcdb8a8, 1.5)); const d = new T.DirectionalLight(0xfff4dc, 1.3); d.position.set(-3, 6, 5); PV.sc.add(d); PV.r.domElement.className = 'pzHgCv'; PV.r.domElement.addEventListener('webglcontextlost', () => { PV.fail = true; PV.r.domElement.remove(); const i0 = $('pzHgPrev') && $('pzHgPrev').querySelector('img'); if (i0) i0.style.opacity = 1; }); requestAnimationFrame(pvTick); }
+    if (PV.r.domElement.parentNode !== box) box.insertBefore(PV.r.domElement, nm);
+    if (PV.id === id) return;
+    PV.id = id; PV.r.domElement.style.opacity = 0;
+    (TG.M.hero ? TG.M.hero(H.model).catch(() => {}) : Promise.resolve()).then(() => new Promise((r) => setTimeout(r, 250))).then(() => (PV.id === id ? TG.M.ensure(H.model).then(() => TG.M.parse(H.model)) : null)).then((gltf) => {
+      if (!gltf || PV.id !== id) return; pvDrop();
+      const m = gltf.scene, hh = H.height || 2.8; m.scale.setScalar(hh);
+      m.traverse((o) => { if (o.isMesh) { const map = o.material.map || null; if (map) map.colorSpace = T.SRGBColorSpace; o.material = new T.MeshLambertMaterial({ map, color: 0xffffff }); o.frustumCulled = false; } });
+      if (H.headScale && H.headScale !== 1) m.traverse((o) => { if (o.isBone && /Head$/.test(o.name)) o.scale.multiplyScalar(H.headScale); });
+      PV.mixer = new T.AnimationMixer(m); gltf.animations.forEach((c) => { c.tracks.forEach((tr) => { if (/Hips\.position$/.test(tr.name)) { const a = tr.values, x0 = a[0], z0 = a[2]; for (let i = 0; i < a.length; i += 3) { a[i] = x0; a[i + 2] = z0; } } }); if (['idle', 'cheer', 'victory'].indexOf(c.name) >= 0) PV.act[c.name] = PV.mixer.clipAction(c); });
+      if (PV.act.idle) PV.act.idle.play(); for (const n of ['cheer', 'victory']) if (PV.act[n]) PV.act[n].setLoop(T.LoopOnce, 1);
+      PV.mixer.addEventListener('finished', () => { if (PV.act.idle) PV.act.idle.reset().fadeIn(0.25).play(); });
+      PV.sc.add(m); PV.model = m; PV.mid = id; PV.hh = hh; PV.t = 0; PV.next = 0.4;
+      PV.cam.position.set(0, hh * 0.6, hh * 3.12); PV.cam.lookAt(0, hh * 0.5, 0);
+      PV.r.domElement.style.opacity = 1; const i2 = $('pzHgPrev') && $('pzHgPrev').querySelector('img'); if (i2) i2.style.opacity = 0;
+    }).catch(() => { if (PV.id === id) PV.id = null; PV.err = (PV.err || 0) + 1; if (PV.err >= 3) PV.fail = true; });
+  }
+  function pvTick(now) {
+    requestAnimationFrame(pvTick); const dt = Math.min(0.1, (now - PV.last) / 1000 || 0); PV.last = now;
+    if (PV.model && !(PZ.on && G && G.phase === 'title')) { pvDrop(); PV.id = PV.mid = null; PV.r.domElement.style.opacity = 0; const i0 = $('pzHgPrev') && $('pzHgPrev').querySelector('img'); if (i0) i0.style.opacity = 1; return; } // 던전에 들어가면 카드용 모델을 메모리에서 뺌
+    if (!PV.model || !document.body.classList.contains('pzHeroOnly') || !PV.r.domElement.isConnected) return;
+    const cv = PV.r.domElement, w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    if (PV.w !== w || PV.h !== h) { PV.w = w; PV.h = h; PV.r.setSize(w, h, false); PV.cam.aspect = w / h; PV.cam.updateProjectionMatrix(); }
+    PV.t += dt; PV.model.rotation.y = Math.sin(PV.t * 0.9) * 0.4; PV.model.position.y = Math.abs(Math.sin(PV.t * 3.4)) * 0.05 * PV.hh;
+    PV.next -= dt; if (PV.next <= 0) { PV.next = 4.5; const a = PV.act[PV.flip ? 'victory' : 'cheer'] || PV.act.cheer || PV.act.victory; PV.flip = !PV.flip; if (a) { if (PV.act.idle) PV.act.idle.fadeOut(0.2); a.reset().fadeIn(0.2).play(); } }
+    PV.mixer.update(dt); PV.r.render(PV.sc, PV.cam);
+  }
+  function hgNow() { if (!HG.on || HG.now === TG.heroId) return; HG.now = TG.heroId; hgPrev(TG.heroId); const el = document.querySelector('#pzHeroGrid .pzHgNow'); if (el) el.textContent = '지금: ' + ((TG.HEROES[TG.heroId] || {}).name || ''); }
   function hgUndo() {
     if (!HG.on) return; HG.on = false;
-    HG.recs.forEach(({ b, parent, next }) => { const f = b.querySelector('.pzHgF'); if (f) f.remove(); b.classList.remove('pzHg'); if (parent) parent.insertBefore(b, next && next.parentNode === parent ? next : null); });
+    HG.recs.forEach(({ b, parent, next }) => { const f = b.querySelector('.pzHgF'); if (f) f.remove(); const c = b.querySelector('.pzHgC'); if (c) c.remove(); b.classList.remove('pzHg'); if (parent) parent.insertBefore(b, next && next.parentNode === parent ? next : null); });
     HG.recs = []; HG.imgs = false; HG.now = null;
     const w = $('pzHeroGrid'); if (w) w.remove(); document.querySelectorAll('#charPick .pzHgOld').forEach((r) => r.classList.remove('pzHgOld'));
   }
