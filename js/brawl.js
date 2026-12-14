@@ -52,7 +52,7 @@
   function duck(amt, dur) { if (!MU || !AC) return; const g = MU.master.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.55 * amt, t + 0.05); g.linearRampToValueAtTime(0.55, t + 0.05 + dur); }
   try { if (window.GZHaptics && GZHaptics.init) GZHaptics.init({ key: 'tg_haptics', maxSeg: 150, maxTotal: 420, minGap: 50 }); } catch (e) {} // 본 게임과 같은 진동 설정(켜기/끄기 저장도 같이 씀)
   let vibAt = 0; function vib(name, pat) { try { /* 12-14 대표: 소리가 꺼져도 진동은 울림(본 게임과 같음) */ const now = performance.now(); if (now - vibAt < 60) return; vibAt = now; if (window.GZHaptics && GZHaptics.play) GZHaptics.play(name, pat, 1); else if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} }
-  function ultSay(text, css) { const el = $('ultSay'); if (!el) return; el.textContent = text; el.style.setProperty('--uc', css); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); document.body.classList.add('ulting'); clearTimeout(ultSay.t); ultSay.t = setTimeout(() => { el.classList.remove('on'); document.body.classList.remove('ulting'); }, 1300); }
+  function ultSay(text, css, hi) { const el = $('ultSay'); if (!el) return; el.classList.toggle('hi', !!hi); el.textContent = text; el.style.setProperty('--uc', css); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); document.body.classList.add('ulting'); clearTimeout(ultSay.t); ultSay.t = setTimeout(() => { el.classList.remove('on'); document.body.classList.remove('ulting'); }, 1300); }
 
   // ───────── 무대 노래 + 소리 구역 (대표 12-07: 무대마다 노래가 다르고, 이기는 쪽 노래가 들리는 구역이 상대 쪽으로 넓어짐) ─────────
   // 두 노래는 같은 128bpm·같은 화음(Am–F–C–G)에 맞춰 같이 돎 → 경계에서 섞여도 안 깨짐. 리듬·소리·멜로디로 다른 노래.
@@ -524,7 +524,8 @@
 
   // ───────── 손맛: 멈칫 · 화면 흔들림 · 파편 · 느리게 · 당겨 보기 ─────────
   const feel = { freeze: 0, slow: 0, shake: 0, zoom: 0 };
-  function shake(a) { feel.shake = Math.max(feel.shake, a); }
+  const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // 동작 줄이기 설정: 흔들림 작게·확대 없음
+  function shake(a) { feel.shake = Math.max(feel.shake, RM ? a * 0.35 : a); }
   function burst(x, y, z, color, n, spd, size, shape) {
     shape = shape || curCell; if (shape !== 'box') return sparks(x, y, z, color, n, spd, (size || 0.16) * 4.4, shape);
     for (let i = 0; i < n; i++) {
@@ -587,7 +588,7 @@
         shake(i === 0 || by === 0 ? 0.5 : 0.2); if (i === 0 || by === 0) { feel.freeze = 0.13; feel.slow = 0.4; feel.zoom = Math.max(feel.zoom, 0.45); smp('sfx_pop', by === 0 ? 1 : 0.8, 1, 0.1); smp('sfx_big', by === 0 ? 1.3 : 0.9, 0.5, 0.1); thud(1.3); vib('pop', by === 0 ? (stat[0].streak >= 2 ? [25, 30, 25, 30, 60] : [30, 40, 60]) : [70]); duck(0.5, 0.5); } else smp('sfx_pop', 1.15, 0.3, 0.2, 1); if (by === 0) { flashDom('good', 300); bump('n0'); }
         const drop = e.drop ? ' 음표 ' + e.drop + '개를 떨어뜨렸어요' : '';
         if (i === 0) banner('퐁!' + drop + ' — 3초 뒤 다시!', '#ffd0e8');
-        else if (by === 0 && stat[0].streak >= 2) { const sk = Math.min(4, stat[0].streak); ultSay(STREAK[sk], '#ff9a1f'); smp('sfx_pick', 0.9 + sk * 0.15, 0.9, 0.1); feel.zoom = Math.max(feel.zoom, 0.6); burst(e.x, 2.4, e.z, CONF, 10 + sk * 4, 8, 0.22, 'star'); beep(1046, 0.25, 'triangle', 0.07, 1568); }
+        else if (by === 0 && stat[0].streak >= 2) { const sk = Math.min(4, stat[0].streak); { const s0 = S, wait = Math.max(0, (ultSay.keep || 0) - performance.now()); clearTimeout(ultSay.pend); if (wait > 0) ultSay.pend = setTimeout(() => { if (S === s0 && !S.over) ultSay(STREAK[sk], '#ff9a1f', 1); }, wait); else ultSay(STREAK[sk], '#ff9a1f', 1); } smp('sfx_pick', 0.9 + sk * 0.15, 0.9, 0.1); feel.zoom = Math.max(feel.zoom, 0.6); burst(e.x, 2.4, e.z, CONF, 10 + sk * 4, 8, 0.22, 'star'); beep(1046, 0.25, 'triangle', 0.07, 1568); }
         else if (!firstPop && h.team === 1) banner('첫 퐁!' + (drop ? ' 상대가' + drop + '!' : ''), '#ffe066');
         else if (h.team === 1) banner(drop ? '퐁! 상대가' + drop + '!' : '퐁!', '#ffe066');
         firstPop = true;
@@ -604,7 +605,7 @@
         else banner('버티기 멈춤!', '#ffffff');
         break; }
       case 'ult': { hype();
-        const i = hi(e.eid), h = S.heroes[i], c = ST(h.id), U = h.P.ult; cutIn(h); shake(0.35); if (i === 0) { feel.freeze = Math.max(feel.freeze, 0.1); feel.slow = 0.6; feel.zoom = 0.85; flashDom('ult', 450); ultSay(U ? h.P.ultN : '', HCSS(h.id)); vib('ult', [40, 30, 90]); }
+        const i = hi(e.eid), h = S.heroes[i], c = ST(h.id), U = h.P.ult; cutIn(h); shake(0.35); if (i === 0) { feel.freeze = Math.max(feel.freeze, 0.1); feel.slow = 0.6; feel.zoom = 0.85; flashDom('ult', 450); clearTimeout(ultSay.pend); ultSay(U ? h.P.ultN : '', HCSS(h.id)); ultSay.keep = performance.now() + 800; vib('ult', [40, 30, 90]); }
         if (!smp('ult_' + h.id, 1, i === 0 ? 1 : 0.45, 0.3)) smp('sfx_big', i === 0 ? 0.75 : 0.95, i === 0 ? 1 : 0.4, 0.2); thud(i === 0 ? 1.5 : 0.7); { const vb = SB['ult_' + h.id]; duck(i === 0 ? 0.3 : 0.6, vb ? Math.min(2.6, vb.duration * 0.9) : i === 0 ? 0.9 : 0.5); } // 목소리가 있으면 그 길이만큼 음악을 줄임
         burst(e.x, 2, e.z, U.t === 'dance' && U.kind !== 'mix' ? CONF : [c.in, c.out, 0xffffff], 22, 7, 0.2); pillar(e.x, e.z, c.out, 1.5, 10, 0.7); pillar(e.x, e.z, 0xffffff, 0.8, 12, 0.45); flash(e.x, 2.2, e.z, 0xffffff, 6, 0.25); ring(e.x, e.z, c.out, 0.4, 3.2, 0.35, 0.12, 0.95); for (let k = 0; k < 10; k++) { const a = (k / 10) * 6.283; sparks(e.x + Math.cos(a) * 1.6, 0.4, e.z + Math.sin(a) * 1.6, [c.in, c.out], 1, 0.4, 0.7, c.cell || 'sparkle'); }
         if (heroV[i] && heroV[i].act.big) heroV[i].act.big.reset().play();
@@ -639,7 +640,7 @@
       case 'canPick': { const i = hi(e.eid); ring(e.x, e.z, 0x7dffb0, 0.5, 3, 0.4, 0.4, 0.95); burst(e.x, 1.2, e.z, [0x7dffb0, 0xffe066, 0xffffff], 10, 5, 0.16); popText(e.x, 4.2, e.z, '⚡ 빨라졌다!', '#9dffb8', 20); if (i === 0) { banner('에너지 캔! 6초 동안 빠르게 ⚡', '#9dffb8'); flashDom('good', 250); beep(659, 0.1, 'square', 0.05, 1318); setTimeout(() => beep(988, 0.15, 'square', 0.05, 1976), 100); } break; }
       case 'land': flash(e.x, 1.2, e.z, 0xffffff, 5, 0.2); pillar(e.x, e.z, 0xff9a3d, 1.2, 6, 0.4); shake(0.45); burst(e.x, 0.6, e.z, [0xff9a3d, 0xc98a62], 10, 6, 0.16); ring(e.x, e.z, 0xff7a2e, 0.6, e.r, 0.45, 0.2, 0.9); disc(e.x, e.z, 0xffd966, e.r, 0.4, 0.4); beep(160, 0.2, 'square', 0.05, 90); break;
       case 'over': running = false; feel.slow = 0;
-        if (e.win === 0 || e.win === 1) { const w = e.win === 0; flashDom(w ? 'good' : 'hurt', w ? 420 : 260); ultSay(w ? '우리가 이겼다!' : '아쉬워요!', w ? '#ff9a1f' : '#5b6ea8'); smp('sfx_big', w ? 1.15 : 0.7, 0.9, 0.2); if (w) smp('sfx_pop', 1, 0.8, 0.1); thud(1.4); duck(0.35, 1.0); vib('over', w ? [40, 40, 40, 40, 120] : [90]); }
+        if (e.win === 0 || e.win === 1) { const w = e.win === 0; flashDom(w ? 'good' : 'hurt', w ? 420 : 260); clearTimeout(ultSay.pend); ultSay(w ? '우리가 이겼다!' : '아쉬워요!', w ? '#ff9a1f' : '#5b6ea8'); smp('sfx_big', w ? 1.15 : 0.7, 0.9, 0.2); if (w) smp('sfx_pop', 1, 0.8, 0.1); thud(1.4); duck(0.35, 1.0); vib('over', w ? [40, 40, 40, 40, 120] : [90]); }
         if (e.why === 'spk') for (const v of spkV) if (v.sp.hp <= 0) { for (let k = 0; k < 3; k++) setTimeout(() => burst(v.sp.x, 2, v.sp.z, CONF, 18, 8, 0.26), k * 160); ring(v.sp.x, v.sp.z, 0xffffff, 1, 9, 0.8, 0.5, 0.9); shake(0.8); beep(90, 0.6, 'sawtooth', 0.09, 40); }
         if (e.win === 0) { for (let k = 0; k < 4; k++) setTimeout(() => burst(S.heroes[0].x + (TG.fr() - 0.5) * 8, 3, S.heroes[0].z + (TG.fr() - 0.5) * 5, CONF, 16, 7, 0.22), k * 220); beep(523, 0.15, 'triangle', 0.07); setTimeout(() => beep(659, 0.15, 'triangle', 0.07), 150); setTimeout(() => beep(784, 0.15, 'triangle', 0.07), 300); setTimeout(() => beep(1046, 0.4, 'triangle', 0.08), 450); } if (e.win === 0 || e.win === 1) { startParty(e.win); const s0 = S; setTimeout(() => { if (S === s0) showEnd(); }, 4200); } else { const s0 = S; setTimeout(() => { if (S === s0) showEnd(); }, 1800); } if (netRun) netSubmit(); break;
     }
@@ -949,7 +950,7 @@
     zoomK += (ZOOMS[zoomI] - zoomK) * Math.min(1, dt * 8); const zf = (zoomK - 1) / 0.34, cx = 15 - zf * 5, cz = 8 - zf * 3.5;
     camT.x += (TG.clamp(tx, -cx, cx) - camT.x) * Math.min(1, dt * 5); camT.z += (TG.clamp(tz, -cz, cz - 1) - camT.z) * Math.min(1, dt * 5);
     feel.shake = Math.max(0, feel.shake - dt * 1.6); const sk = feel.shake * feel.shake * 4, sx = (TG.fr() - 0.5) * sk, sz = (TG.fr() - 0.5) * sk;
-    feel.zoom = Math.max(0, feel.zoom - dt); const zk = Math.min(1, feel.zoom / 0.25), fov = 40 - 5 * zk * zk; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 12); cam.updateProjectionMatrix(); }
+    feel.zoom = Math.max(0, feel.zoom - dt); const zk = RM ? 0 : Math.min(1, feel.zoom / 0.25), fov = 40 - 5 * zk * zk; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 12); cam.updateProjectionMatrix(); }
     cam.position.set(camT.x + sx, 20.5 * zoomK, camT.z + 14.5 * zoomK + sz); cam.lookAt(camT.x + sx, 0, camT.z - 0.6 + sz);
     R().followShadow(camT.x, camT.z);
   }
