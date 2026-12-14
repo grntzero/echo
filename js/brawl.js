@@ -19,20 +19,24 @@
   const castleV = [null, null]; // (옛 음악 코드 호환)
 
   // ───────── 소리(아주 짧은 합성음, 파일 0) ─────────
-  let AC = null;
+  let AC = null, OUT = null;
+  function out() { // 12-14 빌드업: 삑 소리·음악·효과음이 겹쳐도 갑자기 커지지 않게 마지막에 한 번 눌러 줌
+    if (!OUT && AC) { try { OUT = AC.createDynamicsCompressor(); OUT.threshold.value = -6; OUT.knee.value = 4; OUT.ratio.value = 12; OUT.attack.value = 0.003; OUT.release.value = 0.12; const og = AC.createGain(); og.gain.value = 0.74; OUT.connect(og); og.connect(AC.destination); /* 5차 검토: 누름 장치가 저절로 키우는 만큼(약 +2.6dB) 되돌림 */ } catch (e) { OUT = null; } }
+    return OUT || AC.destination;
+  }
   function beep(f, d, type, v, slide) {
     if (!AC || TG.Q.mute) return;
     const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
     g.gain.setValueAtTime(v || 0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+    o.connect(g); g.connect(out()); o.start(t); o.stop(t + d + 0.02);
   }
 
   // 12-14 대표 「일반 공격·필살기가 일반 모드보다 덜 느껴진다」 → 본 게임 효과음(녹음 소리)·둔탁한 「퍽」·진동·음악 줄이기를 공성전에도. 그림·소리만(판 규칙 X)
   const SB = {}, smpAt = {}; let sfxG = null;
   function smpInit() {
     if (!AC || smpInit.done || TG.Q.mute || !window.TG_AUDIO || !TG.b64ToBuf) return; smpInit.done = true;
-    sfxG = AC.createGain(); sfxG.gain.value = 0.65; // 4차 검토: 아이 귀 — 0.85 → 0.65 const cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 6; sfxG.connect(cp); cp.connect(AC.destination);
+    sfxG = AC.createGain(); sfxG.gain.value = 0.65; const cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 6; sfxG.connect(cp); cp.connect(out()); // 4차 검토: 아이 귀 — 0.85 → 0.65. 5차 검토: 주석이 뒤 코드를 삼켜 효과음이 안 이어져 있던 것 고침
     Object.keys(window.TG_AUDIO).forEach((n) => { try { const p = AC.decodeAudioData(TG.b64ToBuf(window.TG_AUDIO[n]), (b) => { SB[n] = b; }, () => {}); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
   }
   function smp(n, rate, gain, gap, bg) { // bg = 남끼리 싸우는 작은 소리: 간격을 따로 셈(내 타격음을 막지 않게) // 녹음 효과음 한 번. 같은 소리는 gap 초 안에 다시 안 냄(여러 명이 한꺼번에 맞아도 시끄럽지 않게)
@@ -41,13 +45,13 @@
     const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = gain == null ? 1 : gain; s.connect(g); g.connect(sfxG); s.start(t); return true;
   }
   function thud(k) { // 「퍽」: 낮게 떨어지는 쿵 + 둔탁한 잡음 한 점(본 게임 타격감과 같은 생각)
-    if (!AC || TG.Q.mute) return; if (!smpInit.done) smpInit(); const dst = sfxG || AC.destination, t = AC.currentTime; if (smpAt._th && t - smpAt._th < 0.05) return; smpAt._th = t;
+    if (!AC || TG.Q.mute) return; if (!smpInit.done) smpInit(); const dst = sfxG || out(), t = AC.currentTime; if (smpAt._th && t - smpAt._th < 0.05) return; smpAt._th = t;
     const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.07);
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.38 * (k || 1), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o.connect(g); g.connect(dst); o.start(t); o.stop(t + 0.14);
   }
   function duck(amt, dur) { if (!MU || !AC) return; const g = MU.master.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.55 * amt, t + 0.05); g.linearRampToValueAtTime(0.55, t + 0.05 + dur); }
   try { if (window.GZHaptics && GZHaptics.init) GZHaptics.init({ key: 'tg_haptics', maxSeg: 150, maxTotal: 420, minGap: 50 }); } catch (e) {} // 본 게임과 같은 진동 설정(켜기/끄기 저장도 같이 씀)
-  let vibAt = 0; function vib(name, pat) { try { const now = performance.now(); if (now - vibAt < 60) return; vibAt = now; if (window.GZHaptics && GZHaptics.play) GZHaptics.play(name, pat, 1); else if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} }
+  let vibAt = 0; function vib(name, pat) { try { /* 12-14 대표: 소리가 꺼져도 진동은 울림(본 게임과 같음) */ const now = performance.now(); if (now - vibAt < 60) return; vibAt = now; if (window.GZHaptics && GZHaptics.play) GZHaptics.play(name, pat, 1); else if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} }
   function ultSay(text, css) { const el = $('ultSay'); if (!el) return; el.textContent = text; el.style.setProperty('--uc', css); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); document.body.classList.add('ulting'); clearTimeout(ultSay.t); ultSay.t = setTimeout(() => { el.classList.remove('on'); document.body.classList.remove('ulting'); }, 1300); }
 
   // ───────── 무대 노래 + 소리 구역 (대표 12-07: 무대마다 노래가 다르고, 이기는 쪽 노래가 들리는 구역이 상대 쪽으로 넓어짐) ─────────
@@ -66,7 +70,7 @@
   let MU = null, zoneX = 0;
   function musicInit() {
     if (!AC || TG.Q.mute || MU) return;
-    const master = AC.createGain(); master.gain.value = 0.55; master.connect(AC.destination);
+    const master = AC.createGain(); master.gain.value = 0.55; master.connect(out());
     const nb = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = TG.fr() * 2 - 1;
     const bus = [0, 1].map((t) => { const g = AC.createGain(), f = AC.createBiquadFilter(), p = AC.createStereoPanner ? AC.createStereoPanner() : null; f.type = 'lowpass'; f.frequency.value = 16000; g.gain.value = 0;
       g.connect(f); if (p) { p.pan.value = 0; f.connect(p); p.connect(master); } else f.connect(master); return { g, f }; });
@@ -280,9 +284,9 @@
   let crateBase = null;
   // 맵마다 색 한 벌(본 게임 층 바닥처럼: 연한 큰 타일 + 줄 색 하나). 소품도 같은 색을 따름
   const THEME = {
-    plaza: { f1: '#f4ecdc', f2: '#ece2cf', line: '#e8553f', stripe: 0xe5352b, cap: 0xff8a5b, bush: [0x58c874, 0x45b663, 0x72d88a] },
-    maze: { f1: '#e6f1e4', f2: '#d9e8d8', line: '#3fae6a', stripe: 0x3fae6a, cap: 0x7fd3a0, bush: [0x4fc47a, 0x3db06a, 0x69d48e] },
-    depot: { f1: '#e8ebf2', f2: '#dbe0ea', line: '#3d7bff', stripe: 0x3d7bff, cap: 0x8fb4ff, bush: [0x58c874, 0x45b663, 0x72d88a] },
+    plaza: { f1: '#ecdcb6', f2: '#dfca9c', line: '#e8553f', stripe: 0xe5352b, cap: 0xff8a5b, bush: [0x58c874, 0x45b663, 0x72d88a] },
+    maze: { f1: '#c6e2bb', f2: '#b0d4a6', line: '#3fae6a', stripe: 0x3fae6a, cap: 0x7fd3a0, bush: [0x4fc47a, 0x3db06a, 0x69d48e] },
+    depot: { f1: '#c6d6f2', f2: '#afc4ea', line: '#3d7bff', stripe: 0x3d7bff, cap: 0x8fb4ff, bush: [0x58c874, 0x45b663, 0x72d88a] },
   };
   const TH = () => THEME[S.mapId] || THEME.plaza;
   function buildCrates() { // 부서지는 벽 = 줄무늬 매트 더미(본 게임 체조 매트 느낌)
@@ -535,6 +539,23 @@
   const CONF = [0xff5fa2, 0xffd23f, 0x46c8ff, 0x7dffb0, 0xa46bff, 0xff8a3d];
   const SND = { fan: [700, 'square', 1000], arc: [640, 'square', 960], shot: [520, 'sawtooth', 820], cone: [200, 'square', 110], lob: [420, 'sine', 820], note: [988, 'sine', 1480] };
   const STREAK = ['', '', '2연속 퐁!', '3연속 퐁!!', '멈출 수 없어!!!'];
+  // 12-14 빌드업: 캐릭터마다 공격 소리가 다르게. r = 쏘는 소리 높낮이, f/w/sl = 삑 소리(높이·모양·끝 높이), hit = 맞힐 때 소리 높낮이, mot = 필살기 짧은 가락(반음), mw = 가락 소리 모양
+  const HSND = {
+    sefo: { r: 1.05, f: 700, w: 'square', sl: 1000, hit: 1.25, mot: [0, 4, 7], mw: 'triangle' },
+    woad: { r: 0.9, f: 520, w: 'sawtooth', sl: 300, hit: 1.1, mot: [0, 3, 10], mw: 'sawtooth' },
+    gunner: { r: 0.7, f: 200, w: 'square', sl: 110, hit: 0.85, mot: [0, 0, 5], mw: 'square' },
+    moshee: { r: 1.55, f: 1200, w: 'sawtooth', sl: 500, hit: 1.55, mot: [12, 7, 12], mw: 'square' },
+    berri: { r: 1.3, f: 880, w: 'sine', sl: 1320, hit: 1.4, mot: [0, 4, 9], mw: 'sine' },
+    sseni: { r: 1.2, f: 780, w: 'triangle', sl: 1170, hit: 1.35, mot: [0, 5, 9], mw: 'triangle' },
+    poy: { r: 1.42, f: 988, w: 'sine', sl: 1480, hit: 1.45, mot: [7, 4, 12], mw: 'sine' },
+    loki: { r: 0.8, f: 260, w: 'square', sl: 390, hit: 0.95, mot: [0, 7, 7], mw: 'square' },
+    killaton: { r: 0.75, f: 150, w: 'sine', sl: 75, hit: 0.8, mot: [0, 0, 0], mw: 'sine' },
+    rogun: { r: 0.85, f: 330, w: 'triangle', sl: 660, hit: 1.0, mot: [0, 2, 4], mw: 'triangle' },
+    annaconda: { r: 1.15, f: 620, w: 'sawtooth', sl: 1240, hit: 1.2, mot: [0, 7, 12], mw: 'sawtooth' },
+    haena: { r: 0.98, f: 440, w: 'sine', sl: 880, hit: 1.15, mot: [4, 7, 12], mw: 'sine' },
+    deta: { r: 1.1, f: 380, w: 'sine', sl: 760, hit: 1.3, mot: [0, -5, 7], mw: 'triangle' },
+  };
+  const HS = (id) => HSND[id] || HSND.sefo;
   let stat = [], firstPop = false;
 
   function onEvent(e) {
@@ -544,16 +565,16 @@
       case 'shot': { const i = hi(e.eid), h = S.heroes[i], v = heroV[i], c = ST(h.id); if (v) v.kick = 0.12; if (i === 0) shake(0.06);
         if (e.t === 'arc') arcFx(e.x, e.z, e.dx, e.dz, e.range, e.half, e.spd, c.in, c.out, e.strong, c.cell); else if (e.t !== 'drum') { ring(e.x + e.dx * 0.9, e.z + e.dz * 0.9, c.out, 0.2, 1.1, 0.16, 1.2, 0.9); flash(e.x + e.dx * 1.0, 1.3, e.z + e.dz * 1.0, c.in, 1.8, 0.12, 'glow'); burst(e.x + e.dx, 1.2, e.z + e.dz, [c.in, c.out], 2, 2, 0.11); }
         if (e.strong && h.id === 'woad') popText(e.x, 4.2, e.z, '잔향!', '#ffb36b', 18); else if (e.strong && h.id === 'rogun') popText(e.x, 4.2, e.z, '셋!', '#b8d0ff', 20);
-        const s = h.P.atk.first ? SND.cone : SND[e.t] || SND.fan; if (e.t !== 'drum') { beep(s[0] + (i % 3) * 25, 0.08, s[1], i === 0 ? 0.035 : 0.012, s[2]); if (i === 0) smp('sfx_wave', h.P.atk.first ? 0.8 : e.strong ? 0.9 : 1.05 + (TG.fr() - 0.5) * 0.12, e.strong ? 0.7 : 0.5, 0.04); else smp('sfx_wave', 1.25, 0.1, 0.25, 1); } break; }
+        const s = HS(h.id); if (e.t !== 'drum') { beep(s.f + (i % 3) * 18, e.strong ? 0.12 : 0.08, s.w, i === 0 ? 0.035 : 0.012, s.sl); if (i === 0) smp('sfx_wave', s.r * (e.strong ? 0.86 : 1) + (TG.fr() - 0.5) * 0.04, e.strong ? 0.7 : 0.5, 0.04); else smp('sfx_wave', s.r * 1.15, 0.1, 0.25, 1); } break; }
       case 'boom': ring(e.x, e.z, e.strong ? 0xff9a3d : ST(e.hero).out, 0.2, e.wall ? 0.9 : e.strong ? 2.4 : 1.5, 0.25, 1.0); if (e.wall) { burst(e.x, 1.0, e.z, [0xc98a4a, 0xe0ad48], 4, 3, 0.13); beep(180, 0.05, 'square', 0.012, 120); } else { burst(e.x, 1.2, e.z, [ST(e.hero).in, ST(e.hero).out, 0xffffff], e.strong ? 9 : 6, 4.5, 0.15); flash(e.x, 1.5, e.z, 0xffffff, e.strong ? 3.6 : 2.4, 0.16); flash(e.x, 1.5, e.z, ST(e.hero).out, e.strong ? 2.6 : 1.7, 0.22, 'glow'); } break;
       case 'bounce': ring(e.x, e.z, 0xffffff, 0.2, 1.1, 0.2, 1.0, 0.9); beep(520, 0.06, 'sine', 0.025, 780); break;
       case 'safe': ring(e.x, e.z, 0xffffff, 1.0, 1.5, 0.2, 1.2, 0.7); break;
       case 'ride': shake(0.2); ring(e.x, e.z, 0xff7a2e, 0.6, 5, 0.4, 0.2, 0.9); ring(e.x, e.z, 0xffdcbc, 0.4, 3.6, 0.3, 0.5, 0.8); burst(e.x, 1, e.z, [0xff7a2e, 0xffdcbc, 0xffffff], 8, 6, 0.15); beep(260 + e.i * 90, 0.18, 'square', 0.05, 520 + e.i * 120); break;
       case 'hit': { const i = hi(e.eid), by = hi(e.by); if (heroV[i]) { heroV[i].flash = 0.14; heroV[i].white = 0.1; } const h = S.heroes[i]; if (by >= 0) stat[by].dmg += e.amt;
         popText(e.x + (TG.fr() - 0.5), 3.6, e.z, '-' + e.amt, h.team === 0 ? '#ffd0e8' : by === 0 ? '#ffe066' : '#ffffff', by === 0 ? (e.amt >= 25 ? 30 : 24) : 15);
-        if (i === 0 || by === 0) { const c = by >= 0 ? ST(S.heroes[by].id) : ST(h.id); if (heroV[i]) { heroV[i].flash = 0.2; heroV[i].white = 0.14; heroV[i].sq = 1; } ring(e.x, e.z, 0xffffff, 0.2, 1.7, 0.18, 1.2, 0.9); ring(e.x, e.z, c.out, 0.3, 2.3, 0.26, 1.0, 0.7); burst(e.x, 1.4, e.z, [c.in, c.out, 0xffffff], e.amt >= 25 ? 9 : 6, 5, 0.15); flash(e.x, 1.5, e.z, 0xffffff, 2.4, 0.1); }
-        if (i === 0) { beep(220, 0.08, 'triangle', 0.05, 160); smp('sfx_bonk', 0.7, 0.7); thud(0.9); shake(0.26); flashDom('hurt', 180); feel.freeze = Math.max(feel.freeze, 0.05); vib('hurt', [35]); }
-        else if (by === 0) { beep(1250, 0.05, 'square', 0.03, 1700); smp('sfx_bonk', 1.25 + (TG.fr() - 0.5) * 0.2, e.amt >= 25 ? 0.85 : 0.6); thud(e.amt >= 25 ? 1.2 : 0.8); shake(e.amt >= 25 ? 0.24 : 0.16); feel.freeze = Math.max(feel.freeze, e.amt >= 25 ? 0.09 : 0.065); feel.zoom = Math.max(feel.zoom, 0.12); if (!vib.hitAt || performance.now() - vib.hitAt > 150) { vib.hitAt = performance.now(); vib('hit', [e.amt >= 25 ? 28 : 16]); } }
+        if (i === 0 || by === 0) { const c = by >= 0 ? ST(S.heroes[by].id) : ST(h.id); if (heroV[i]) { heroV[i].flash = 0.2; heroV[i].white = 0.14; heroV[i].sq = 1; } ring(e.x, e.z, 0xffffff, 0.2, 1.7, 0.18, 1.2, 0.9); ring(e.x, e.z, c.out, 0.3, 2.3, 0.26, 1.0, 0.7); burst(e.x, 1.4, e.z, [c.in, c.out, 0xffffff], e.amt >= 25 ? 9 : 6, 5, 0.15); if (by === 0) burst(e.x, 1.9, e.z, [c.in, 0xffffff], e.amt >= 25 ? 5 : 3, 3.4, 0.24, c.cell || 'sparkle'); flash(e.x, 1.5, e.z, 0xffffff, 2.4, 0.1); }
+        if (i === 0) { beep(220, 0.08, 'triangle', 0.05, 160); smp('sfx_bonk', 0.7, 0.7); thud(0.9); shake(0.26); if (!flashDom.hurtAt || performance.now() - flashDom.hurtAt > 350) { flashDom.hurtAt = performance.now(); flashDom('hurt', 180); } /* 5차 검토: 연달아 맞아도 테두리 빛은 1초 3번 안쪽 */ feel.freeze = Math.max(feel.freeze, 0.05); vib('hurt', [35]); }
+        else if (by === 0) { const hs = HS(S.heroes[0].id); beep(Math.min(1500, hs.f * 1.8), 0.05, hs.f > 1000 ? 'triangle' : hs.w, 0.03, Math.min(2000, hs.f * 2.5)); smp('sfx_bonk', hs.hit + (TG.fr() - 0.5) * 0.16, e.amt >= 25 ? 0.85 : 0.6); thud(e.amt >= 25 ? 1.2 : 0.8); shake(e.amt >= 25 ? 0.24 : 0.16); feel.freeze = Math.max(feel.freeze, e.amt >= 25 ? 0.09 : 0.065); feel.zoom = Math.max(feel.zoom, 0.12); if (!vib.hitAt || performance.now() - vib.hitAt > 150) { vib.hitAt = performance.now(); vib('hit', [e.amt >= 25 ? 28 : 16]); } }
         else smp('sfx_bonk', 1.5, 0.12, 0.3, 1);
         break; }
       case 'hitS': { const v = spkV[e.team], by = hi(e.by); if (v) v.wob = 0.25; if (by >= 0) stat[by].dmg += e.amt;
@@ -563,10 +584,10 @@
       case 'pop': { hype();
         const i = hi(e.eid), by = hi(e.by), h = S.heroes[i]; ring(e.x, e.z, TEAM[e.team].light, 0.4, 3.4, 0.45, 0.6); ring(e.x, e.z, 0xffffff, 0.3, 2.2, 0.3, 1.4, 0.9); popText(e.x, 4, e.z, '퐁!', '#ffe066', 38); burst(e.x, 1.6, e.z, CONF, 20, 7, 0.2); flash(e.x, 1.8, e.z, 0xffffff, 5, 0.22); flash(e.x, 1.8, e.z, 0xffe066, 4, 0.35, 'glow'); pillar(e.x, e.z, TEAM[e.team].light, 0.9, 7, 0.45); star(e.x, e.z, h.sx, e.team);
         feed(by >= 0 ? S.heroes[by] : null, h); stat[i].streak = 0; if (by >= 0) { stat[by].pops++; stat[by].streak++; }
-        shake(i === 0 || by === 0 ? 0.5 : 0.2); if (i === 0 || by === 0) { feel.freeze = 0.13; feel.slow = 0.4; feel.zoom = Math.max(feel.zoom, 0.45); smp('sfx_pop', by === 0 ? 1 : 0.8, 1, 0.1); smp('sfx_big', by === 0 ? 1.3 : 0.9, 0.5, 0.1); thud(1.3); vib('pop', by === 0 ? [30, 40, 60] : [70]); duck(0.5, 0.5); } else smp('sfx_pop', 1.15, 0.3, 0.2, 1); if (by === 0) { flashDom('good', 300); bump('n0'); }
+        shake(i === 0 || by === 0 ? 0.5 : 0.2); if (i === 0 || by === 0) { feel.freeze = 0.13; feel.slow = 0.4; feel.zoom = Math.max(feel.zoom, 0.45); smp('sfx_pop', by === 0 ? 1 : 0.8, 1, 0.1); smp('sfx_big', by === 0 ? 1.3 : 0.9, 0.5, 0.1); thud(1.3); vib('pop', by === 0 ? (stat[0].streak >= 2 ? [25, 30, 25, 30, 60] : [30, 40, 60]) : [70]); duck(0.5, 0.5); } else smp('sfx_pop', 1.15, 0.3, 0.2, 1); if (by === 0) { flashDom('good', 300); bump('n0'); }
         const drop = e.drop ? ' 음표 ' + e.drop + '개를 떨어뜨렸어요' : '';
         if (i === 0) banner('퐁!' + drop + ' — 3초 뒤 다시!', '#ffd0e8');
-        else if (by === 0 && stat[0].streak >= 2) { banner(STREAK[Math.min(4, stat[0].streak)], '#ffe066'); beep(1046, 0.25, 'triangle', 0.07, 1568); }
+        else if (by === 0 && stat[0].streak >= 2) { const sk = Math.min(4, stat[0].streak); ultSay(STREAK[sk], '#ff9a1f'); smp('sfx_pick', 0.9 + sk * 0.15, 0.9, 0.1); feel.zoom = Math.max(feel.zoom, 0.6); burst(e.x, 2.4, e.z, CONF, 10 + sk * 4, 8, 0.22, 'star'); beep(1046, 0.25, 'triangle', 0.07, 1568); }
         else if (!firstPop && h.team === 1) banner('첫 퐁!' + (drop ? ' 상대가' + drop + '!' : ''), '#ffe066');
         else if (h.team === 1) banner(drop ? '퐁! 상대가' + drop + '!' : '퐁!', '#ffe066');
         firstPop = true;
@@ -587,7 +608,7 @@
         if (!smp('ult_' + h.id, 1, i === 0 ? 1 : 0.45, 0.3)) smp('sfx_big', i === 0 ? 0.75 : 0.95, i === 0 ? 1 : 0.4, 0.2); thud(i === 0 ? 1.5 : 0.7); { const vb = SB['ult_' + h.id]; duck(i === 0 ? 0.3 : 0.6, vb ? Math.min(2.6, vb.duration * 0.9) : i === 0 ? 0.9 : 0.5); } // 목소리가 있으면 그 길이만큼 음악을 줄임
         burst(e.x, 2, e.z, U.t === 'dance' && U.kind !== 'mix' ? CONF : [c.in, c.out, 0xffffff], 22, 7, 0.2); pillar(e.x, e.z, c.out, 1.5, 10, 0.7); pillar(e.x, e.z, 0xffffff, 0.8, 12, 0.45); flash(e.x, 2.2, e.z, 0xffffff, 6, 0.25); ring(e.x, e.z, c.out, 0.4, 3.2, 0.35, 0.12, 0.95); for (let k = 0; k < 10; k++) { const a = (k / 10) * 6.283; sparks(e.x + Math.cos(a) * 1.6, 0.4, e.z + Math.sin(a) * 1.6, [c.in, c.out], 1, 0.4, 0.7, c.cell || 'sparkle'); }
         if (heroV[i] && heroV[i].act.big) heroV[i].act.big.reset().play();
-        beep(523, 0.15, 'triangle', 0.07); setTimeout(() => beep(659, 0.15, 'triangle', 0.07), 150); setTimeout(() => beep(784, 0.25, 'triangle', 0.07), 300);
+        { const hs = HS(h.id), nf = (k) => 523.25 * Math.pow(2, hs.mot[k] / 12), nv = (i === 0 ? 0.07 : 0.04) * (hs.mw === 'square' || hs.mw === 'sawtooth' ? 0.6 : 1); beep(nf(0), 0.15, hs.mw, nv); setTimeout(() => beep(nf(1), 0.15, hs.mw, nv), 150); setTimeout(() => beep(nf(2), 0.28, hs.mw, nv), 300); }
         if (U.t === 'dance') { ring(e.x, e.z, U.kind === 'mix' ? c.out : 0xff8a5b, 1, U.r, 0.7, 0.2, 0.9); ring(e.x, e.z, U.kind === 'mix' ? c.in : 0xffd966, 1, U.r, 0.9, 0.3, 0.6); if (U.kind === 'mix') disc(e.x, e.z, c.out, U.r, 0.7, 0.3); }
         else if (U.t === 'flower') { ring(e.x, e.z, 0xff7fb6, 0.6, U.r, 0.6, 0.3, 0.95); ring(e.x, e.z, 0xffffff, 0.4, U.r * 0.85, 0.45, 0.8, 0.8); disc(e.x, e.z, 0xffc2dd, U.r, 0.9, 0.4); for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.283; burst(e.x + Math.cos(a) * U.r * 0.7, 0.6, e.z + Math.sin(a) * U.r * 0.7, [0xff7fb6, 0xffffff, 0xffd23f, 0x7dffb0], 4, 2.5, 0.2); } }
         else if (U.t === 'drums') { ring(e.x, e.z, c.out, 0.6, U.reach, 0.6, 0.3, 0.8); ring(e.x, e.z, 0x9ff5c0, 0.4, U.reach * 0.7, 0.45, 0.6, 0.8); disc(e.x, e.z, c.in, U.reach, 0.6, 0.3); }
@@ -618,6 +639,7 @@
       case 'canPick': { const i = hi(e.eid); ring(e.x, e.z, 0x7dffb0, 0.5, 3, 0.4, 0.4, 0.95); burst(e.x, 1.2, e.z, [0x7dffb0, 0xffe066, 0xffffff], 10, 5, 0.16); popText(e.x, 4.2, e.z, '⚡ 빨라졌다!', '#9dffb8', 20); if (i === 0) { banner('에너지 캔! 6초 동안 빠르게 ⚡', '#9dffb8'); flashDom('good', 250); beep(659, 0.1, 'square', 0.05, 1318); setTimeout(() => beep(988, 0.15, 'square', 0.05, 1976), 100); } break; }
       case 'land': flash(e.x, 1.2, e.z, 0xffffff, 5, 0.2); pillar(e.x, e.z, 0xff9a3d, 1.2, 6, 0.4); shake(0.45); burst(e.x, 0.6, e.z, [0xff9a3d, 0xc98a62], 10, 6, 0.16); ring(e.x, e.z, 0xff7a2e, 0.6, e.r, 0.45, 0.2, 0.9); disc(e.x, e.z, 0xffd966, e.r, 0.4, 0.4); beep(160, 0.2, 'square', 0.05, 90); break;
       case 'over': running = false; feel.slow = 0;
+        if (e.win === 0 || e.win === 1) { const w = e.win === 0; flashDom(w ? 'good' : 'hurt', w ? 420 : 260); ultSay(w ? '우리가 이겼다!' : '아쉬워요!', w ? '#ff9a1f' : '#5b6ea8'); smp('sfx_big', w ? 1.15 : 0.7, 0.9, 0.2); if (w) smp('sfx_pop', 1, 0.8, 0.1); thud(1.4); duck(0.35, 1.0); vib('over', w ? [40, 40, 40, 40, 120] : [90]); }
         if (e.why === 'spk') for (const v of spkV) if (v.sp.hp <= 0) { for (let k = 0; k < 3; k++) setTimeout(() => burst(v.sp.x, 2, v.sp.z, CONF, 18, 8, 0.26), k * 160); ring(v.sp.x, v.sp.z, 0xffffff, 1, 9, 0.8, 0.5, 0.9); shake(0.8); beep(90, 0.6, 'sawtooth', 0.09, 40); }
         if (e.win === 0) { for (let k = 0; k < 4; k++) setTimeout(() => burst(S.heroes[0].x + (TG.fr() - 0.5) * 8, 3, S.heroes[0].z + (TG.fr() - 0.5) * 5, CONF, 16, 7, 0.22), k * 220); beep(523, 0.15, 'triangle', 0.07); setTimeout(() => beep(659, 0.15, 'triangle', 0.07), 150); setTimeout(() => beep(784, 0.15, 'triangle', 0.07), 300); setTimeout(() => beep(1046, 0.4, 'triangle', 0.08), 450); } if (e.win === 0 || e.win === 1) { startParty(e.win); const s0 = S; setTimeout(() => { if (S === s0) showEnd(); }, 4200); } else { const s0 = S; setTimeout(() => { if (S === s0) showEnd(); }, 1800); } if (netRun) netSubmit(); break;
     }
@@ -746,6 +768,7 @@
     $('goal').textContent = spk ? '상대 스피커를 먼저 꺼라!' : '음표 ' + BS.NOTE.win + '개 + ' + BS.NOTE.hold + '초 버티기';
     document.querySelectorAll('#top .nc').forEach((n) => { n.textContent = spk ? '🔊' : '♪'; }); $('mynote').style.display = spk ? 'none' : '';
     camT.set(me.x, 0, 0);
+    feel.freeze = feel.slow = feel.shake = feel.zoom = 0; // 5차 검토: 지난 판 끝의 확대·흔들림이 새 판으로 넘어오지 않게
     running = true; acc = 0; musicInit(); if (MU) MU.step = 0;
     banner(BS.MAPS[S.mapId].name + ' — ' + (spk ? '상대 스피커를 꺼라! 🔊' : '음표를 모아라! ♪'), '#ffe066');
     window.BRAWL.S = S;
