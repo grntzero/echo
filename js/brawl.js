@@ -28,6 +28,28 @@
     o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
   }
 
+  // 12-14 대표 「일반 공격·필살기가 일반 모드보다 덜 느껴진다」 → 본 게임 효과음(녹음 소리)·둔탁한 「퍽」·진동·음악 줄이기를 공성전에도. 그림·소리만(판 규칙 X)
+  const SB = {}, smpAt = {}; let sfxG = null;
+  function smpInit() {
+    if (!AC || smpInit.done || TG.Q.mute || !window.TG_AUDIO || !TG.b64ToBuf) return; smpInit.done = true;
+    sfxG = AC.createGain(); sfxG.gain.value = 0.65; // 4차 검토: 아이 귀 — 0.85 → 0.65 const cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 6; sfxG.connect(cp); cp.connect(AC.destination);
+    Object.keys(window.TG_AUDIO).forEach((n) => { try { const p = AC.decodeAudioData(TG.b64ToBuf(window.TG_AUDIO[n]), (b) => { SB[n] = b; }, () => {}); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
+  }
+  function smp(n, rate, gain, gap, bg) { // bg = 남끼리 싸우는 작은 소리: 간격을 따로 셈(내 타격음을 막지 않게) // 녹음 효과음 한 번. 같은 소리는 gap 초 안에 다시 안 냄(여러 명이 한꺼번에 맞아도 시끄럽지 않게)
+    if (!AC || TG.Q.mute) return false; if (!smpInit.done) smpInit(); const b = SB[n]; if (!b || !sfxG) return false;
+    const t = AC.currentTime, k = bg ? n + '_bg' : n; if (smpAt[k] && t - smpAt[k] < (gap || 0.05)) return true; smpAt[k] = t;
+    const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = rate || 1; g.gain.value = gain == null ? 1 : gain; s.connect(g); g.connect(sfxG); s.start(t); return true;
+  }
+  function thud(k) { // 「퍽」: 낮게 떨어지는 쿵 + 둔탁한 잡음 한 점(본 게임 타격감과 같은 생각)
+    if (!AC || TG.Q.mute) return; if (!smpInit.done) smpInit(); const dst = sfxG || AC.destination, t = AC.currentTime; if (smpAt._th && t - smpAt._th < 0.05) return; smpAt._th = t;
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.07);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.38 * (k || 1), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12); o.connect(g); g.connect(dst); o.start(t); o.stop(t + 0.14);
+  }
+  function duck(amt, dur) { if (!MU || !AC) return; const g = MU.master.gain, t = AC.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.55 * amt, t + 0.05); g.linearRampToValueAtTime(0.55, t + 0.05 + dur); }
+  try { if (window.GZHaptics && GZHaptics.init) GZHaptics.init({ key: 'tg_haptics', maxSeg: 150, maxTotal: 420, minGap: 50 }); } catch (e) {} // 본 게임과 같은 진동 설정(켜기/끄기 저장도 같이 씀)
+  let vibAt = 0; function vib(name, pat) { try { const now = performance.now(); if (now - vibAt < 60) return; vibAt = now; if (window.GZHaptics && GZHaptics.play) GZHaptics.play(name, pat, 1); else if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} }
+  function ultSay(text, css) { const el = $('ultSay'); if (!el) return; el.textContent = text; el.style.setProperty('--uc', css); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); document.body.classList.add('ulting'); clearTimeout(ultSay.t); ultSay.t = setTimeout(() => { el.classList.remove('on'); document.body.classList.remove('ulting'); }, 1300); }
+
   // ───────── 무대 노래 + 소리 구역 (대표 12-07: 무대마다 노래가 다르고, 이기는 쪽 노래가 들리는 구역이 상대 쪽으로 넓어짐) ─────────
   // 두 노래는 같은 128bpm·같은 화음(Am–F–C–G)에 맞춰 같이 돎 → 경계에서 섞여도 안 깨짐. 리듬·소리·멜로디로 다른 노래.
   // 그림·소리만(규칙 X). 경계 zoneX: 기운 차이 × 34, 천천히 따라감. 스피커가 떨어질수록 그 무대 노래가 먹먹·작아짐, 다 꺼지면 멈춤.
@@ -522,15 +544,17 @@
       case 'shot': { const i = hi(e.eid), h = S.heroes[i], v = heroV[i], c = ST(h.id); if (v) v.kick = 0.12; if (i === 0) shake(0.06);
         if (e.t === 'arc') arcFx(e.x, e.z, e.dx, e.dz, e.range, e.half, e.spd, c.in, c.out, e.strong, c.cell); else if (e.t !== 'drum') { ring(e.x + e.dx * 0.9, e.z + e.dz * 0.9, c.out, 0.2, 1.1, 0.16, 1.2, 0.9); flash(e.x + e.dx * 1.0, 1.3, e.z + e.dz * 1.0, c.in, 1.8, 0.12, 'glow'); burst(e.x + e.dx, 1.2, e.z + e.dz, [c.in, c.out], 2, 2, 0.11); }
         if (e.strong && h.id === 'woad') popText(e.x, 4.2, e.z, '잔향!', '#ffb36b', 18); else if (e.strong && h.id === 'rogun') popText(e.x, 4.2, e.z, '셋!', '#b8d0ff', 20);
-        const s = h.P.atk.first ? SND.cone : SND[e.t] || SND.fan; if (e.t !== 'drum') beep(s[0] + (i % 3) * 25, 0.08, s[1], i === 0 ? 0.035 : 0.012, s[2]); break; }
+        const s = h.P.atk.first ? SND.cone : SND[e.t] || SND.fan; if (e.t !== 'drum') { beep(s[0] + (i % 3) * 25, 0.08, s[1], i === 0 ? 0.035 : 0.012, s[2]); if (i === 0) smp('sfx_wave', h.P.atk.first ? 0.8 : e.strong ? 0.9 : 1.05 + (TG.fr() - 0.5) * 0.12, e.strong ? 0.7 : 0.5, 0.04); else smp('sfx_wave', 1.25, 0.1, 0.25, 1); } break; }
       case 'boom': ring(e.x, e.z, e.strong ? 0xff9a3d : ST(e.hero).out, 0.2, e.wall ? 0.9 : e.strong ? 2.4 : 1.5, 0.25, 1.0); if (e.wall) { burst(e.x, 1.0, e.z, [0xc98a4a, 0xe0ad48], 4, 3, 0.13); beep(180, 0.05, 'square', 0.012, 120); } else { burst(e.x, 1.2, e.z, [ST(e.hero).in, ST(e.hero).out, 0xffffff], e.strong ? 9 : 6, 4.5, 0.15); flash(e.x, 1.5, e.z, 0xffffff, e.strong ? 3.6 : 2.4, 0.16); flash(e.x, 1.5, e.z, ST(e.hero).out, e.strong ? 2.6 : 1.7, 0.22, 'glow'); } break;
       case 'bounce': ring(e.x, e.z, 0xffffff, 0.2, 1.1, 0.2, 1.0, 0.9); beep(520, 0.06, 'sine', 0.025, 780); break;
       case 'safe': ring(e.x, e.z, 0xffffff, 1.0, 1.5, 0.2, 1.2, 0.7); break;
       case 'ride': shake(0.2); ring(e.x, e.z, 0xff7a2e, 0.6, 5, 0.4, 0.2, 0.9); ring(e.x, e.z, 0xffdcbc, 0.4, 3.6, 0.3, 0.5, 0.8); burst(e.x, 1, e.z, [0xff7a2e, 0xffdcbc, 0xffffff], 8, 6, 0.15); beep(260 + e.i * 90, 0.18, 'square', 0.05, 520 + e.i * 120); break;
       case 'hit': { const i = hi(e.eid), by = hi(e.by); if (heroV[i]) { heroV[i].flash = 0.14; heroV[i].white = 0.1; } const h = S.heroes[i]; if (by >= 0) stat[by].dmg += e.amt;
-        popText(e.x + (TG.fr() - 0.5), 3.6, e.z, '-' + e.amt, h.team === 0 ? '#ffd0e8' : by === 0 ? '#ffe066' : '#ffffff', by === 0 ? 20 : 15);
-        if (i === 0) { beep(220, 0.08, 'triangle', 0.05, 160); shake(0.22); flashDom('hurt', 180); feel.freeze = Math.max(feel.freeze, 0.03); }
-        else if (by === 0) { beep(1250, 0.05, 'square', 0.03, 1700); shake(0.1); feel.freeze = Math.max(feel.freeze, 0.045); }
+        popText(e.x + (TG.fr() - 0.5), 3.6, e.z, '-' + e.amt, h.team === 0 ? '#ffd0e8' : by === 0 ? '#ffe066' : '#ffffff', by === 0 ? (e.amt >= 25 ? 30 : 24) : 15);
+        if (i === 0 || by === 0) { const c = by >= 0 ? ST(S.heroes[by].id) : ST(h.id); if (heroV[i]) { heroV[i].flash = 0.2; heroV[i].white = 0.14; heroV[i].sq = 1; } ring(e.x, e.z, 0xffffff, 0.2, 1.7, 0.18, 1.2, 0.9); ring(e.x, e.z, c.out, 0.3, 2.3, 0.26, 1.0, 0.7); burst(e.x, 1.4, e.z, [c.in, c.out, 0xffffff], e.amt >= 25 ? 9 : 6, 5, 0.15); flash(e.x, 1.5, e.z, 0xffffff, 2.4, 0.1); }
+        if (i === 0) { beep(220, 0.08, 'triangle', 0.05, 160); smp('sfx_bonk', 0.7, 0.7); thud(0.9); shake(0.26); flashDom('hurt', 180); feel.freeze = Math.max(feel.freeze, 0.05); vib('hurt', [35]); }
+        else if (by === 0) { beep(1250, 0.05, 'square', 0.03, 1700); smp('sfx_bonk', 1.25 + (TG.fr() - 0.5) * 0.2, e.amt >= 25 ? 0.85 : 0.6); thud(e.amt >= 25 ? 1.2 : 0.8); shake(e.amt >= 25 ? 0.24 : 0.16); feel.freeze = Math.max(feel.freeze, e.amt >= 25 ? 0.09 : 0.065); feel.zoom = Math.max(feel.zoom, 0.12); if (!vib.hitAt || performance.now() - vib.hitAt > 150) { vib.hitAt = performance.now(); vib('hit', [e.amt >= 25 ? 28 : 16]); } }
+        else smp('sfx_bonk', 1.5, 0.12, 0.3, 1);
         break; }
       case 'hitS': { const v = spkV[e.team], by = hi(e.by); if (v) v.wob = 0.25; if (by >= 0) stat[by].dmg += e.amt;
         popText(e.x + (TG.fr() - 0.5) * 2, 4.6, e.z, '-' + e.amt, e.team === 0 ? '#ffd0e8' : '#ffe066', by === 0 ? 20 : 15); burst(e.x, 2.2, e.z, [0x3b2a5a, 0xffd23f], 3, 4, 0.13);
@@ -539,7 +563,7 @@
       case 'pop': { hype();
         const i = hi(e.eid), by = hi(e.by), h = S.heroes[i]; ring(e.x, e.z, TEAM[e.team].light, 0.4, 3.4, 0.45, 0.6); ring(e.x, e.z, 0xffffff, 0.3, 2.2, 0.3, 1.4, 0.9); popText(e.x, 4, e.z, '퐁!', '#ffe066', 38); burst(e.x, 1.6, e.z, CONF, 20, 7, 0.2); flash(e.x, 1.8, e.z, 0xffffff, 5, 0.22); flash(e.x, 1.8, e.z, 0xffe066, 4, 0.35, 'glow'); pillar(e.x, e.z, TEAM[e.team].light, 0.9, 7, 0.45); star(e.x, e.z, h.sx, e.team);
         feed(by >= 0 ? S.heroes[by] : null, h); stat[i].streak = 0; if (by >= 0) { stat[by].pops++; stat[by].streak++; }
-        shake(i === 0 || by === 0 ? 0.5 : 0.2); if (i === 0 || by === 0) { feel.freeze = 0.09; feel.slow = 0.35; } if (by === 0) { flashDom('good', 300); bump('n0'); }
+        shake(i === 0 || by === 0 ? 0.5 : 0.2); if (i === 0 || by === 0) { feel.freeze = 0.13; feel.slow = 0.4; feel.zoom = Math.max(feel.zoom, 0.45); smp('sfx_pop', by === 0 ? 1 : 0.8, 1, 0.1); smp('sfx_big', by === 0 ? 1.3 : 0.9, 0.5, 0.1); thud(1.3); vib('pop', by === 0 ? [30, 40, 60] : [70]); duck(0.5, 0.5); } else smp('sfx_pop', 1.15, 0.3, 0.2, 1); if (by === 0) { flashDom('good', 300); bump('n0'); }
         const drop = e.drop ? ' 음표 ' + e.drop + '개를 떨어뜨렸어요' : '';
         if (i === 0) banner('퐁!' + drop + ' — 3초 뒤 다시!', '#ffd0e8');
         else if (by === 0 && stat[0].streak >= 2) { banner(STREAK[Math.min(4, stat[0].streak)], '#ffe066'); beep(1046, 0.25, 'triangle', 0.07, 1568); }
@@ -552,14 +576,15 @@
       case 'mine': burst(0, 1.6, 0, e.gold ? [0xff7fb6, 0xffffff, 0xffd23f] : [0xffd23f, 0xfff6b0], e.gold ? 14 : 5, e.gold ? 5 : 3, 0.12); ring(0, 0, e.gold ? 0xff7fb6 : 0xffd23f, 1.2, e.gold ? 6 : 3.6, 0.5, 0.3); if (mineRing) mineRing.scale.setScalar(1.35);
         if (e.gold) { banner('황금 음표가 나왔어요! ♪×' + BS.NOTE.gold, '#ffb3d9'); beep(1046, 0.1, 'sine', 0.05, 1568); setTimeout(() => beep(1568, 0.2, 'sine', 0.05, 2093), 110); } else beep(1046, 0.12, 'sine', 0.03, 1568); break;
       case 'pick': { const v = noteV.get(e.note); bump(e.team === 0 ? 'n0' : 'n1'); if (v) { ring(v.s.position.x, v.s.position.z, v.gold ? 0xff7fb6 : 0xffd23f, 0.3, v.gold ? 2.6 : 1.6, 0.3, 0.5); burst(v.s.position.x, 1.2, v.s.position.z, [0xffd23f, 0xffffff], v.gold ? 12 : 5, 3, 0.11); scene.remove(v.s); scene.remove(v.sh); v.s.material.dispose(); v.sh.geometry.dispose(); v.sh.material.dispose(); noteV.delete(e.note); }
-        const i = hi(e.eid); stat[i].notes += e.v; if (i === 0) { popText(S.heroes[0].x, 4.2, S.heroes[0].z, '♪ +' + e.v, e.v > 1 ? '#ffb3d9' : '#ffe066', e.v > 1 ? 28 : 20); beep(988, 0.08, 'sine', 0.05, 1480); } break; }
+        const i = hi(e.eid); stat[i].notes += e.v; if (i === 0) { popText(S.heroes[0].x, 4.2, S.heroes[0].z, '♪ +' + e.v, e.v > 1 ? '#ffb3d9' : '#ffe066', e.v > 1 ? 28 : 20); beep(988, 0.08, 'sine', 0.05, 1480); smp('sfx_pick', e.v > 1 ? 1.2 : 1, 0.6, 0.05); } break; }
       case 'hold': {
         if (e.team === 0) { banner('음표 ' + BS.NOTE.win + '개! ' + BS.NOTE.hold + '초만 버티면 승리!', '#9fe6ff'); beep(660, 0.3, 'triangle', 0.06, 990); }
         else if (e.team === 1) { banner('상대가 음표 ' + BS.NOTE.win + '개! 퐁 해서 빼앗자!', '#ffc2cb'); beep(440, 0.3, 'triangle', 0.06, 330); }
         else banner('버티기 멈춤!', '#ffffff');
         break; }
       case 'ult': { hype();
-        const i = hi(e.eid), h = S.heroes[i], c = ST(h.id), U = h.P.ult; cutIn(h); shake(0.35); if (i === 0) { feel.slow = 0.45; feel.zoom = 0.6; flashDom('ult', 450); }
+        const i = hi(e.eid), h = S.heroes[i], c = ST(h.id), U = h.P.ult; cutIn(h); shake(0.35); if (i === 0) { feel.freeze = Math.max(feel.freeze, 0.1); feel.slow = 0.6; feel.zoom = 0.85; flashDom('ult', 450); ultSay(U ? h.P.ultN : '', HCSS(h.id)); vib('ult', [40, 30, 90]); }
+        if (!smp('ult_' + h.id, 1, i === 0 ? 1 : 0.45, 0.3)) smp('sfx_big', i === 0 ? 0.75 : 0.95, i === 0 ? 1 : 0.4, 0.2); thud(i === 0 ? 1.5 : 0.7); { const vb = SB['ult_' + h.id]; duck(i === 0 ? 0.3 : 0.6, vb ? Math.min(2.6, vb.duration * 0.9) : i === 0 ? 0.9 : 0.5); } // 목소리가 있으면 그 길이만큼 음악을 줄임
         burst(e.x, 2, e.z, U.t === 'dance' && U.kind !== 'mix' ? CONF : [c.in, c.out, 0xffffff], 22, 7, 0.2); pillar(e.x, e.z, c.out, 1.5, 10, 0.7); pillar(e.x, e.z, 0xffffff, 0.8, 12, 0.45); flash(e.x, 2.2, e.z, 0xffffff, 6, 0.25); ring(e.x, e.z, c.out, 0.4, 3.2, 0.35, 0.12, 0.95); for (let k = 0; k < 10; k++) { const a = (k / 10) * 6.283; sparks(e.x + Math.cos(a) * 1.6, 0.4, e.z + Math.sin(a) * 1.6, [c.in, c.out], 1, 0.4, 0.7, c.cell || 'sparkle'); }
         if (heroV[i] && heroV[i].act.big) heroV[i].act.big.reset().play();
         beep(523, 0.15, 'triangle', 0.07); setTimeout(() => beep(659, 0.15, 'triangle', 0.07), 150); setTimeout(() => beep(784, 0.25, 'triangle', 0.07), 300);
@@ -687,7 +712,7 @@
   function start() {
     if (start.busy) return;
     $('start').style.display = 'none'; $('end').style.display = 'none'; netRun = null; netLine('');
-    if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } // 누른 순간에 만들어야 소리가 남(순위 대전 갈래 포함)
+    if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } smpInit(); // 누른 순간에 만들어야 소리가 남(순위 대전 갈래 포함)
     if (pick.rank === '1' && rankOK()) { // 순위 대전: 서버 표를 받아 그 판으로. 못 받으면 연습 판으로(알림)
       start.busy = true; $('loading').style.display = 'flex'; $('ldp').textContent = '순위 대전 준비 중…';
       netStart().then((run) => Promise.all(run.heroes.filter((v, i, a) => a.indexOf(v) === i).map((id) => TG.M.ensure(TG.HEROES[id].model).catch(() => 0))).then(() => { start.busy = false; $('loading').style.display = 'none'; netRun = run; pick.game = 'notes'; begin(run.seed, run.heroes, run.map); banner('순위 대전! 음표 점수가 걸렸어요 ♪', '#ffe066'); }))
@@ -840,7 +865,7 @@
         v.mixer.update(dt);
       }
       v.flash = Math.max(0, v.flash - dt); v.kick = Math.max(0, (v.kick || 0) - dt);
-      const sq = v.kick > 0 ? 1.07 : 1; v.body.scale.set(sq, v.flash > 0 ? 0.9 : 1, sq);
+      v.sq = Math.max(0, (v.sq || 0) - dt * 6); const sq = (v.kick > 0 ? 1.07 : 1) + v.sq * 0.16; v.body.scale.set(sq, (v.flash > 0 ? 0.9 : 1) - v.sq * 0.2, sq);
       v.white = Math.max(0, (v.white || 0) - dt); if (v.model && v.wOn !== (v.white > 0)) { v.wOn = v.white > 0; v.model.traverse((o) => { if (o.isMesh && !o.userData.isOutline && o.material && o.material.userData && o.material.userData.flash) o.material.userData.flash.value = v.wOn ? 0.7 : 0; }); }
       if (!v.shield) { v.shield = new T.Mesh(new T.SphereGeometry(1.5, 20, 14), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false })); v.shield.position.y = 1.5; v.root.add(v.shield); }
       const prot = h.safeT > 0 || h.invT > 0; v.shield.visible = prot; if (prot) { v.shield.material.opacity = 0.18 + 0.12 * Math.sin(now * 14); v.shield.material.color.set(h.invT > 0 ? 0xffe066 : 0xffffff); }
