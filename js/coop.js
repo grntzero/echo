@@ -41,9 +41,9 @@
       case 'gunner': smp('sfx_wave', 0.95, g(0.5), gap, bg); smp('sfx_bonk', 1.6, g(0.25), gap, bg); break;
       case 'sseni': smp('sfx_pick', 1.5 + j, g(0.3), gap, bg); smp('sfx_wave', 1.45, g(0.35), gap, bg); break;
       case 'poy': gsyn('h5click', { level: lv }, v); break;
-      case 'loki': gsyn('h5pop', { level: lv, run: h.moving }, v); break;
-      case 'annaconda': gsyn('h5heart', { level: lv }, v); break;
-      case 'haena': gsyn('h5sun', { level: lv }, v); smp('sfx_wave', 1.15, g(0.3), gap, bg); break;
+      case 'loki': smp('sfx_wave', 0.95, g(0.5), gap, bg); smp('sfx_bonk', 1.6, g(0.25), gap, bg); break; // 본 게임 공개판: 허조교와 같은 고함
+      case 'annaconda': gsyn('h4slide', { level: lv }, v); break;
+      case 'haena': smp('sfx_wave', 1.15, g(0.4), gap, bg); smp('sfx_pick', 1.25 + j, g(0.18), gap, bg); break;
       case 'rogun': gsyn('h4roll', { level: lv, big: !!e.strong }, v); break;
       case 'deta': gsyn('h4toss', { level: lv }, v); break;
       case 'woad': gsyn('wave', { level: lv }, v); smp('sfx_wave', 1 + j * 0.8, g(0.55), gap, bg); gsyn('h4skate', { level: lv }, v); if (e.strong) gsyn('h4echo', {}, v); break;
@@ -1025,8 +1025,9 @@
         const circ = (x, z, r) => { aimV.circ.visible = aimV.fill.visible = true; aimV.circ.position.set(x, 0.06, z); aimV.fill.position.set(x, 0.055, z); aimV.circ.scale.setScalar(r); aimV.fill.scale.setScalar(r); };
         aimV.mat.color.set(kind === 'ult' ? 0xffb347 : me.ammo >= 1 ? TG.HEROES[me.id].aim || 0xffffff : 0x8a8aa0); aimV.mat.opacity = kind === 'ult' ? 0.3 : 0.4;
         if (kind === 'fire') {
-          if (A.t === 'arc') { const n = 5, w = (A.range * A.half * 2) / n * 0.72; for (let j = 0; j < n; j++) line(j, (j - 2) * (A.half * 2 / n), A.range, w); }
+          if (A.t === 'arc' || A.t === 'sun') { const n = 5, w = (A.range * A.half * 2) / n * 0.72; for (let j = 0; j < n; j++) line(j, (j - 2) * (A.half * 2 / n), A.range, w); }
           else if (A.t === 'drum') circ(me.x, me.z, A.range);
+          else if (A.t === 'bub') { line(0, -0.4, A.range, 0.4); line(1, 0, A.range, 0.4); line(2, 0.4, A.range, 0.4); }
           else if (A.t === 'note') { line(0, -0.4, A.range * 0.6, 0.3); line(1, 0.4, A.range * 0.6, 0.3); line(2, 0, A.range, 0.16); }
           else if (A.t === 'lob') { line(0, 0, A.range * ad, 0.16); let sp = A.splash; if (A.far) for (const [lim, r] of A.far) if (A.range * ad <= lim) { sp = r; break; } circ(me.x + aim[0] * A.range * ad, me.z + aim[1] * A.range * ad, sp); }
           else line(0, 0, A.range, Math.max(0.5, A.r * 2));

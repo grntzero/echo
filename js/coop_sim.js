@@ -96,22 +96,24 @@
   const ARC = (range, half, cosH, dmg, o) => Object.assign({ t: 'arc', spd: 17, range, half, cosH, dmg }, o || {});
   const BEAT = (BS.BEAT = 60 / 122); // 킬라톤 박자(본 게임과 같은 122 BPM, 게임 시간 기준)
   BS.HERO = {
-    sefo: { hp: 100, spd: 6.2, reload: 1.15, cd: 0.3, role: '퍼지는 소리', atkN: '소리 방울', ultN: '세포체조!', atk: ARC(8.2, 0.5, 0.87758, 20), ult: { t: 'dance', r: 7.5, dmg: 26, stun: 0.8 } },
-    woad: { hp: 90, spd: 6.7, reload: 1.2, cd: 0.3, role: '5번째 「잔향!」', atkN: '잔향 파동', ultN: '드롭 더 라이드!', atk: ARC(8.6, 0.5, 0.87758, 18, { echo: 5 }), ult: { t: 'ride', range: 4.5, air: 0.3, r: 3.2, dmg: 12, n: 3, gap: 0.4, wave: { spd: 16, range: 7, dmg: 9, r: 0.5 } } },
-    gunner: { hp: 125, spd: 5.9, reload: 1.25, cd: 0.4, role: '맞으면 멈칫', atkN: '올려놔!', ultN: '좌우로 밀착!', atk: ARC(7.8, 0.5, 0.87758, 19, { first: true, stun: 0.3, splash: 2.0 }), ult: { t: 'push', r: 6, dmg: 22, kb: 5, brk: 3 } },
-    moshee: { hp: 88, spd: 6.2, reload: 0.8, cd: 0.22, role: '푸슝푸슝 빠른 빔', atkN: '푸슝 빔', ultN: '픽셀 빔!', atk: { t: 'shot', spd: 30, range: 11.5, dmg: 19, r: 0.42 }, ult: { t: 'sweep', n: 4, range: 9, dur: 1.6, dmg: 10 } },
-    berri: { hp: 85, spd: 6.4, reload: 1.1, cd: 0.3, role: '우리 편 회복', atkN: '베리 방울', ultN: '꽃 피었다!', atk: ARC(8.2, 0.5, 0.87758, 19), ult: { t: 'flower', r: 6, dmg: 18, heal: 28, shield: 1.2 } },
-    sseni: { hp: 85, spd: 6.6, reload: 1.1, cd: 0.3, role: '물감 구역', atkN: '퍼플팝', ultN: '퍼플팡팡!', atk: ARC(8.4, 0.5, 0.87758, 20), ult: { t: 'zone', kind: 'paint', at: 'self', r: 6, dur: 3, dmg: 5, slow: 0.7, endDmg: 18 } },
-    poy: { hp: 90, spd: 6.3, reload: 1.05, cd: 0.3, role: '따라가는 음표', atkN: '딸깍 음표', ultN: '딱 좋게 믹스!', atk: { t: 'note', n: 2, spd: 13, range: 9, dmg: 10, r: 0.35, turn: 0.45 }, ult: { t: 'dance', kind: 'mix', r: 8, dmg: 22, stun: 0.5 } },
-    loki: { hp: 110, spd: 6.3, reload: 1.2, cd: 0.4, role: '맞으면 깜짝', atkN: '말풍선 퐁!', ultN: '다 같이 뛰어!', atk: ARC(7.8, 0.5, 0.87758, 18, { first: true, stun: 0.3, splash: 2.0 }), ult: { t: 'push', r: 6.5, dmg: 20, kb: 6, brk: 3 } },
-    killaton: { hp: 115, spd: 5.9, reload: 1.1, cd: 0.35, role: '박자 맞춰 「딱!」', atkN: '둥둥 박자 북', ultN: '둥! 떼창!', atk: { t: 'drum', range: 4.6, dmg: 17, rK: 1.3, dK: 1.5, win: 0.16 }, ult: { t: 'drums', dur: 6, reach: 7, dmg: 5, endR: 4, endDmg: 14, brk: 3 } },
-    rogun: { hp: 95, spd: 6.5, reload: 1.2, cd: 0.35, role: '하나·둘·셋! 큰 공', atkN: '통통 공', ultN: '알록달록 낙하산!', atk: { t: 'shot', spd: 13, range: 9.5, dmg: 22, r: 0.6, pierce: true, third: { r: 0.95, k: 1.6 } }, ult: { t: 'rings', rs: [7, 7, 7], gap: 0.5, dmg: 12, brk: 3 } },
-    annaconda: { hp: 88, spd: 6.6, reload: 1.15, cd: 0.35, role: '갔다가 휙 돌아와요', atkN: '꿈틀 하트', ultN: '콘다 별 그리기!', atk: { t: 'shot', spd: 22, range: 7, dmg: 16, r: 0.55, pierce: true, boom: true }, ult: { t: 'lobbig', kind: 'star', range: 5, air: 0.8, r: 5, dmg: 30, slow: 0, brk: 0 } },
-    haena: { hp: 105, spd: 6.3, reload: 1.15, cd: 0.3, role: '짧고 넓은 바람', atkN: '햇살 바람', ultN: '쨍쨍 햇님!', atk: ARC(7.2, 0.75, 0.73169, 22), ult: { t: 'sunny', n: 4, gap: 0.6, dmg: 5 } },
-    deta: { hp: 90, spd: 6.4, reload: 1.3, cd: 0.4, role: '멀리 던질수록 크게', atkN: '몰래 물풍선', ultN: '깜짝 물통!', atk: { t: 'lob', range: 10, air: 0.5, splash: 1.4, far: [[2, 1.4], [6, 1.8], [99, 2.3]], dmg: 20 }, ult: { t: 'prank', ring: 4, r: 2.5, dur: 6, dmg: 9, uses: 3, rest: 0.8 } },
+    sefo: { hp: 100, spd: 6.2, reload: 1.15, cd: 0.42, role: '퍼지는 소리', atkN: '소리 방울', ultN: '세포체조!', atk: ARC(8.2, 0.5, 0.87758, 10), ult: { t: 'dance', r: 7.5, dmg: 26, stun: 0.8 } },
+    woad: { hp: 90, spd: 6.7, reload: 1.2, cd: 0.42, role: '5번째 「잔향!」', atkN: '잔향 파동', ultN: '드롭 더 라이드!', atk: ARC(8.2, 0.5, 0.87758, 10, { echo: 5 }), ult: { t: 'ride', range: 4.5, air: 0.3, r: 3.2, dmg: 12, n: 3, gap: 0.4, wave: { spd: 16, range: 7, dmg: 9, r: 0.5 } } },
+    gunner: { hp: 125, spd: 5.9, reload: 1.25, cd: 0.24, role: '맞으면 멈칫', atkN: '올려놔!', ultN: '좌우로 밀착!', atk: ARC(7.8, 0.5, 0.87758, 10.2, { first: true, stun: 0.5, splash: 2.0 }), ult: { t: 'push', r: 6, dmg: 22, kb: 5, brk: 3 } },
+    moshee: { hp: 88, spd: 6.2, reload: 0.8, cd: 0.22, role: '푸슝푸슝 빠른 빔', atkN: '푸슝 빔', ultN: '픽셀 빔!', atk: { t: 'shot', spd: 30, range: 10.7, dmg: 6.9, r: 0.42 }, ult: { t: 'sweep', n: 4, range: 9, dur: 1.6, dmg: 10 } },
+    berri: { hp: 85, spd: 6.4, reload: 1.1, cd: 0.42, role: '우리 편 회복', atkN: '베리 방울', ultN: '꽃 피었다!', atk: ARC(8.2, 0.5, 0.87758, 10), ult: { t: 'flower', r: 6, dmg: 18, heal: 28, shield: 1.2 } },
+    sseni: { hp: 85, spd: 6.6, reload: 1.1, cd: 0.42, role: '물감 구역', atkN: '퍼플팝', ultN: '퍼플팡팡!', atk: ARC(8.2, 0.5, 0.87758, 10), ult: { t: 'zone', kind: 'paint', at: 'self', r: 6, dur: 3, dmg: 5, slow: 0.7, endDmg: 18 } },
+    poy: { hp: 90, spd: 6.3, reload: 1.05, cd: 0.45, role: '따라가는 음표', atkN: '딸깍 음표', ultN: '딱 좋게 믹스!', atk: { t: 'note', n: 3, spd: 15, range: 9, dmg: 1.9, r: 0.35, turn: 0.45 }, ult: { t: 'dance', kind: 'mix', r: 8, dmg: 22, stun: 0.5 } },
+    loki: { hp: 110, spd: 6.3, reload: 1.2, cd: 0.24, role: '맞으면 깜짝', atkN: '말풍선 퐁!', ultN: '다 같이 뛰어!', atk: ARC(7.8, 0.5, 0.87758, 10.2, { first: true, stun: 0.5, splash: 2.0 }), ult: { t: 'push', r: 6.5, dmg: 20, kb: 6, brk: 3 } },
+    killaton: { hp: 115, spd: 5.9, reload: 1.1, cd: 0.49, role: '박자 맞춰 「딱!」', atkN: '둥둥 박자 북', ultN: '둥! 떼창!', atk: { t: 'drum', range: 5.8, reach: 2.5, dmg: 14, rK: 1.3, dK: 1.5, win: 0.16 }, ult: { t: 'drums', dur: 6, reach: 7, dmg: 5, endR: 4, endDmg: 14, brk: 3 } },
+    rogun: { hp: 95, spd: 6.5, reload: 1.2, cd: 0.48, role: '하나·둘·셋! 큰 공', atkN: '통통 공', ultN: '알록달록 낙하산!', atk: { t: 'shot', spd: 13, range: 8.5, dmg: 10, r: 0.6, pierce: true, third: { r: 0.95, k: 2 } }, ult: { t: 'rings', rs: [7, 7, 7], gap: 0.5, dmg: 12, brk: 3 } },
+    annaconda: { hp: 88, spd: 6.6, reload: 1.15, cd: 0.5, role: '갔다가 휙 돌아와요', atkN: '콘다 쪼르르!', ultN: '콘다 별 그리기!', atk: { t: 'shot', spd: 28.9, range: 6.5, dmg: 8, r: 0.7, pierce: true, boom: true }, ult: { t: 'lobbig', kind: 'star', range: 5, air: 0.8, r: 5, dmg: 30, slow: 0, brk: 0 } },
+    haena: { hp: 105, spd: 6.3, reload: 1.15, cd: 0.42, role: '짧고 넓은 바람', atkN: '햇살 바람', ultN: '쨍쨍 햇님!', atk: ARC(6.6, 0.75, 0.73169, 16), ult: { t: 'sunny', n: 4, gap: 0.6, dmg: 5 } },
+    deta: { hp: 90, spd: 6.4, reload: 1.3, cd: 0.42, role: '멀리 던질수록 크게', atkN: '몰래 물풍선', ultN: '깜짝 물통!', atk: { t: 'lob', range: 10, air: 0.35, splash: 1.8, far: [[2, 1.8], [6, 1.8], [99, 2.3]], dmg: 12 }, ult: { t: 'prank', ring: 4, r: 2.5, dur: 6, dmg: 9, uses: 3, rest: 0.8 } },
   };
   BS.IDS = Object.keys(BS.HERO);
-  for (const id of BS.IDS) { const P = BS.HERO[id]; P.id = id; P.r = 0.6; P.ammo = 3; }
+  // 12-15 대표 「규칙도 일반모드랑 같게」: 평타는 본 게임 공개판 1단(카드 없음) 수치(로키 = 고함, 해나 = 부채, 애나 = 콘다 — heroes5.js 새 공격은 본 게임에서 안 씀. 아래 bub·sun·wig 처리는 남겨 두기만 함) — 간격(wave.js LV[0].cd 0.42 × 주인공 배수)·사거리·모양·보스 세기(bossDmg × 10). 소리 방울 수 제한 없음(본 게임처럼 간격마다 나감). 필살기는 보스에게 합 120(본 게임 보스 12) 근처가 되게 ult.bossK
+  BS.ULTBOSS = { sefo: 4.62, woad: 0.53, gunner: 5.45, moshee: 2.4, berri: 6.67, sseni: 2.5, poy: 5.45, loki: 6.0, killaton: 1.62, rogun: 3.33, annaconda: 4.0, haena: 6.0, deta: 4.44 }; // 120 ÷ (정면·기절 아님일 때 잰 필살기 보스 피해 합)
+  for (const id of BS.IDS) { const P = BS.HERO[id]; P.ult.bossK = BS.ULTBOSS[id]; P.id = id; P.r = 0.6; P.ammo = 3; }
   BS.ECHO = { k: 1.2, kb: 1.5 };
   BS.ULTK = 0.72;           // 맞힌 피해 1 마다 필살기 충전 %
   BS.REGEN = { wait: 3, perSec: 0.14 };
@@ -124,7 +126,7 @@
   BS.SLOW = 0.6;
   BS.TIME = 150;
   // 보스전 값: 체력·크기·느린 걸음·몸 돌리는 빠르기·뒤(약점) 배수·기절 때 배수·발판 버티기 초·기절 초·쓰러진 뒤 저절로 일어나는 초·친구가 곁에 있으면 빨라지는 배수
-  BS.BOSS = { hp: 4600, allyK: 0.5, idleK: 0.2, idleT: 6, plateWait: 12, react: 0.55, r: 2.2, spd: 1.5, turn: 1.8, backK: 2, stunK: 1.5, plateR: 1.5, plateHold: 1.5, stun: 5, down: 9, helpR: 2.4, helpK: 4, time: 240 };
+  BS.BOSS = { hp: 6200, allyK: 0.5, idleK: 0.12, idleT: 6, plateWait: 12, react: 0.55, r: 2.2, spd: 1.5, turn: 1.8, backK: 2, stunK: 1.5, plateR: 1.5, plateHold: 1.5, stun: 5, down: 9, helpR: 2.4, helpK: 4, time: 240 };
   BS.SEE = 3.6;
   BS.REVEAL = 1.0;
 
@@ -210,13 +212,14 @@
     if (sp.boss) { // 보스전: 방패 중엔 안 맞음 · 등 뒤(약점)에서 치면 2배 · 기절 중 1.5배 · 많이 때린 사람을 쳐다봄
       if (sp.shield) { if (!sp.safeAt || S.t - sp.safeAt > 0.4) { sp.safeAt = S.t; S.ev.push({ k: 'bsafe', x: sp.x, z: sp.z }); } return; }
       if (src) { const dx = src.x - sp.x, dz = src.z - sp.z, d = len(dx, dz) || 1; if ((dx * sp.fx + dz * sp.fz) / d < -0.3) { amt *= BS.BOSS.backK; weak = 1; } }
+      if (noCharge && src && src.P.ult.bossK) amt *= src.P.ult.bossK; // 필살기(충전 안 되는 피해)는 본 게임 보스 12 에 맞춘 배수
       if (sp.stunT > 0) { amt *= BS.BOSS.stunK; weak = weak || 2; }
       if (src && src.slot === 0) sp.meT = S.t; // 내가 마지막으로 때린 때
       if (src && src.slot > 0) amt *= (S.t - (sp.meT == null ? -99 : sp.meT) <= BS.BOSS.idleT || S.t < BS.BOSS.idleT) ? BS.BOSS.allyK : BS.BOSS.idleK; // 동료 봇은 절반 힘, 내가 6초 넘게 안 때리면 더 약해짐 → 내가 쳐야 깨짐(7차 검토2)
       if (src) src.threat += amt * (weak === 1 ? 0.5 : 1); // 등 뒤에서 친 것은 덜 눈에 띔 → 앞에서 끄는 사람이 계속 끌 수 있음
     }
     sp.hp = Math.max(0, sp.hp - amt); if (src && !noCharge) src.ult = Math.min(100, src.ult + amt * BS.ULTK * 0.5);
-    S.ev.push({ k: 'hitS', team: sp.team, amt: Math.round(amt), x: sp.x, z: sp.z, by: src ? src.eid : 0, weak });
+    S.ev.push({ k: 'hitS', team: sp.team, u: noCharge ? 1 : 0, raw: amt, amt: Math.round(amt), x: sp.x, z: sp.z, by: src ? src.eid : 0, weak });
   }
   function pop(S, h, src) {
     h.alive = false; h.hp = 0; h.respawnT = S.mode === 'boss' ? BS.BOSS.down : BS.RESPAWN; h.air = null; h.q.length = 0; h.sweep = null; h.star = null; h.drums = null; h.stunT = 0; h.stunImm = 0; h.danceT = 0; h.slowT = 0; h.hasteT = 0;
@@ -240,7 +243,7 @@
       if (!e.alive) continue; const dx = e.x - x, dz = e.z - z, d = len(dx, dz); if (d > r + e.P.r * 0.5) continue;
       if (hurt(S, e, dmg, src, o.noCharge) && e.alive) { if (o.kb) knock(e, dx, dz, o.kb); if (o.slow) e.slowT = Math.max(e.slowT, o.slow); if (o.stun && stun(e, o.stun) && o.dance) e.danceT = o.stun; }
     }
-    for (const sp of S.spk) if (sp.team !== team && len(sp.x - x, sp.z - z) < r + sp.r) hurtSpk(S, sp, dmg * (o.spkK || 1), src, o.noCharge);
+    for (const sp of S.spk) if (sp.team !== team && len(sp.x - x, sp.z - z) < r + sp.r + (o.spkR || 0)) hurtSpk(S, sp, dmg * (o.spkK || 1), src, o.noCharge);
   }
   // 나무 상자 부수기
   function breakAt(S, x, z, r) {
@@ -267,7 +270,7 @@
     const l = len(ax, az) || 1; return [ax / l, az / l, clamp(ad, 0.15, 1)];
   }
   function mkShot(S, h, dx, dz, A, o) {
-    S.shots.push(Object.assign({ eid: S.nid++, team: h.team, src: h.eid, hero: h.id, x: h.x + dx * 0.7, z: h.z + dz * 0.7, dx, dz, spd: A.spd, left: A.range, r: A.r, dmg: A.dmg, pierce: !!A.pierce, bounce: A.bounce || 0, homing: !!A.homing, boom: !!A.boom, kb: 0, hit: [] }, o || {}));
+    S.shots.push(Object.assign({ eid: S.nid++, team: h.team, src: h.eid, hero: h.id, x: h.x + dx * 0.7, z: h.z + dz * 0.7, dx, dz, spd: A.spd, left: A.range, r: A.r, dmg: A.dmg, pierce: !!A.pierce, bounce: A.bounce || 0, homing: !!A.homing, boom: !!A.boom, wig: A.wig || null, kb: 0, hit: [] }, o || {}));
   }
   function landSpot(S, h, dx, dz, dist) { // 벽 안이면 뒤로 물러난 자리
     for (let d = dist; d > 0.4; d -= 0.5) { const x = clamp(h.x + dx * d, -HX + 0.8, HX - 0.8), z = clamp(h.z + dz * d, -HZ + 0.8, HZ - 0.8); if (!solid(S, x, z)) return [x, z]; }
@@ -276,7 +279,7 @@
 
   function fire(S, h, inp) {
     const A = h.P.atk; const [ax, az, ad] = aimOf(S, h, inp, A.range);
-    h.fx = ax; h.fz = az; h.safeT = 0; h.ammo -= 1; h.cd = h.P.cd; h.calmT = 0; h.revealT = BS.REVEAL; if (h.reloadT <= 0) h.reloadT = h.P.reload;
+    h.fx = ax; h.fz = az; h.safeT = 0; h.cd = A.runCd && h.moving ? A.runCd : h.P.cd; h.calmT = 0; h.revealT = BS.REVEAL; if (h.reloadT <= 0) h.reloadT = h.P.reload;
     h.shotN++; let strong = false;
     let good = false;
     if (A.t === 'arc') { // 본 게임 파형: 부채꼴 앞줄이 퍼져 나감
@@ -284,10 +287,17 @@
       S.shots.push({ eid: S.nid++, arc: true, team: h.team, src: h.eid, hero: h.id, ox: h.x, oz: h.z, x: h.x, z: h.z, dx: ax, dz: az, spd: A.spd, rad: 0.4, range: A.range, cosH: A.cosH, dmg: A.dmg * (strong ? BS.ECHO.k : 1), kb: strong ? BS.ECHO.kb : 0, strong, first: !!A.first, stun: A.stun || 0, splash: A.splash || 0, hit: [] });
     }
     else if (A.t === 'shot') { const big = !!A.third && h.shotN % 3 === 0; strong = big; mkShot(S, h, ax, az, A, big ? { r: A.third.r, dmg: A.dmg * A.third.k, strong: true } : null); }
-    else if (A.t === 'note') { for (let i = 0; i < A.n; i++) { const [dx, dz] = rot(ax, az, i ? 2 : -2); mkShot(S, h, dx, dz, A, { homing: true, turn: A.turn, left: A.range * 1.4 }); } }
+    else if (A.t === 'note') { for (let i = 0; i < A.n; i++) { const [dx, dz] = rot(ax, az, i % 2 ? -3 : 3); mkShot(S, h, dx, dz, A, { homing: true, turn: A.turn, left: A.range * 1.4 }); } } // 본 게임: 음표 3개 좌우로 벌어져 나가 따라감
+    else if (A.t === 'bub') { for (let i = -1; i <= 1; i++) { const [dx, dz] = rot(ax, az, i * 2); mkShot(S, h, dx, dz, A); } } // 본 게임 로키: 말풍선 3갈래(달리면서 쏘면 더 빨리)
+    else if (A.t === 'sun') { // 본 게임 해나: 햇살 원뿔 — 계속 비추면 1→2→3단(0.5초 안 이어 맞히면 한 단씩)
+      S.shots.push({ eid: S.nid++, arc: true, vis: true, team: h.team, src: h.eid, hero: h.id, ox: h.x, oz: h.z, x: h.x, z: h.z, dx: ax, dz: az, spd: A.spd, rad: 0.4, range: A.range, half: A.half, cosH: A.cosH, dmg: 0, hit: [] });
+      for (const sp of S.spk) { if (sp.team === h.team || sp.hp <= 0) continue; const dx = sp.x - h.x, dz = sp.z - h.z, d = len(dx, dz) || 1; if (d - sp.r > A.range || (dx * ax + dz * az) / d < A.cosH - Math.min(0.5, sp.r / Math.max(d, 0.5)) * 0.6) continue;
+        const st = S.t - (h.sunT == null ? -9 : h.sunT) <= A.keep ? Math.min(3, (h.sunSt || 0) + 1) : 1; h.sunSt = st; h.sunT = S.t; strong = st >= 3; hurtSpk(S, sp, A.dmg * A.stage[st - 1], h); S.ev.push({ k: 'boom', x: sp.x - (dx / d) * sp.r, z: sp.z - (dz / d) * sp.r, hero: h.id, strong }); }
+      for (const e of S.byTeam[1 - h.team]) { if (!e.alive || e.air) continue; const dx = e.x - h.x, dz = e.z - h.z, d = len(dx, dz) || 1; if (d > A.range || (d > 0.9 && (dx * ax + dz * az) / d < A.cosH)) continue; hurt(S, e, A.dmg * A.stage[0], h); }
+    }
     else if (A.t === 'drum') { // 몸 둘레 북: 박자 바로 앞(0.16초 안)에 누르면 「딱!」
       const ph = S.t - Math.floor(S.t / BEAT) * BEAT; good = BEAT - ph <= A.win || ph <= 0.04; strong = good;
-      const r = A.range * (good ? A.rK : 1); blast(S, h.team, h.x, h.z, r, A.dmg * (good ? A.dK : 1), h, { spkK: 0.5 }); S.ev.push({ k: 'drum', eid: h.eid, x: h.x, z: h.z, r, good });
+      const r = A.range * (good ? A.rK : 1); blast(S, h.team, h.x, h.z, r, A.dmg * (good ? A.dK : 1), h, { spkR: A.reach || 0 }); S.ev.push({ k: 'drum', eid: h.eid, x: h.x, z: h.z, r, good });
     } else if (A.t === 'lob') {
       const d = A.range * ad, tx = clamp(h.x + ax * d, -HX + 0.5, HX - 0.5), tz = clamp(h.z + az * d, -HZ + 0.5, HZ - 0.5);
       let sp = A.splash; if (A.far) for (const [lim, r] of A.far) if (d <= lim) { sp = r; break; }
@@ -398,6 +408,7 @@
       const s = S.shots[i], st = s.spd * DT;
       if (s.arc) { // 퍼지는 파형: 앞줄이 닿는 순간 한 번씩. 벽 뒤는 안 맞음
         s.rad += st; const src = byEid(S, s.src); let end = s.rad >= s.range;
+        if (s.vis) { if (end) S.shots.splice(i, 1); continue; } // 해나 햇살: 그림만(피해는 누른 순간)
         for (const e of S.byTeam[1 - s.team]) {
           if (!e.alive || e.air || s.hit.indexOf(e.eid) >= 0) continue; const dx = e.x - s.ox, dz = e.z - s.oz, d = len(dx, dz);
           if (d > s.rad + 0.3 || d < s.rad - 1.6 || (d > 0.9 && (dx * s.dx + dz * s.dz) / d < s.cosH) || !los(S, s.ox, s.oz, e.x, e.z)) continue;
@@ -419,6 +430,14 @@
       }
       if (s.homing) { let b = null, bd = 6; for (const e of S.byTeam[1 - s.team]) { if (!visibleTo(S, e, s.team) || e.air) continue; const d = len(e.x - s.x, e.z - s.z); if (d < bd) { bd = d; b = e; } } if (!b) for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0) continue; const d = len(sp.x - s.x, sp.z - s.z); if (d < bd + 2) { bd = d; b = sp; } }
         if (b && bd > 0.01) { s.dx += ((b.x - s.x) / bd) * (s.turn || 0.16); s.dz += ((b.z - s.z) / bd) * (s.turn || 0.16); const l = len(s.dx, s.dz) || 1; s.dx /= l; s.dz /= l; } }
+      if (s.wig) { // 애나 꿈틀 하트(본 게임 heroes5.js): 앞으로 가며 좌우로 꿈틀
+        if (s.bx == null) { s.bx = s.x; s.bz = s.z; s.wt = 0; s.ws = 0; } s.wt += DT; s.ws += st; s.bx += s.dx * st; s.bz += s.dz * st; s.left -= st;
+        const lat = s.wig.amp * Math.sin(s.wt * 2 * Math.PI / s.wig.per) * Math.min(1, s.ws / s.wig.ease); s.x = clamp(s.bx + s.dz * lat, -HX + 0.3, HX - 0.3); s.z = clamp(s.bz - s.dx * lat, -HZ + 0.3, HZ - 0.3);
+        let gone = s.left <= 0 || solid(S, s.bx, s.bz);
+        if (!gone) for (const e of S.byTeam[1 - s.team]) { if (!e.alive || e.air || s.hit.indexOf(e.eid) >= 0) continue; if (len(e.x - s.x, e.z - s.z) < s.r + e.P.r + 0.15) { s.hit.push(e.eid); hitShot(S, s, e, false); } }
+        if (!gone) for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || s.hit.indexOf('s') >= 0) continue; if (len(sp.x - s.x, sp.z - s.z) < s.r + sp.r) { s.hit.push('s'); hitShot(S, s, sp, true); } }
+        if (gone) S.shots.splice(i, 1); continue;
+      }
       let nx = s.x + s.dx * st, nz = s.z + s.dz * st; s.left -= st;
       let gone = s.left <= 0;
       if (s.boom && (gone || solid(S, nx, nz))) { s.back = true; s.backT = 0; s.hit.length = 0; S.ev.push({ k: 'bounce', x: s.x, z: s.z }); continue; }

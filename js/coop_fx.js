@@ -51,11 +51,11 @@
 
   // ── 파동 띠 「)))」(세포·오드·허조교·베리·쎄니) / 말풍선 3갈래(로키) / 햇살 원뿔(해나) ──
   function arcOn(s) {
-    const st = ST(s.hero), dir = Math.atan2(s.dx, s.dz), a = { s, st, dir, t: 0, gone: 0, kind: s.hero === 'loki' ? 'bub' : s.hero === 'haena' ? 'sun' : 'wave', r: s.rad, ox: s.ox, oz: s.oz, range: s.range, strong: !!s.strong, half: s.hero === 'haena' ? 0.75 : 0.5 };
+    const st = ST(s.hero), dir = Math.atan2(s.dx, s.dz), a = { s, st, dir, t: 0, gone: 0, kind: s.vis ? 'sun' : 'wave', r: s.rad, ox: s.ox, oz: s.oz, range: s.range, strong: !!s.strong, half: s.half || 0.5 };
     if (a.kind === 'wave') {
       const w = WV.pool.find((q) => !q.on); if (!w) return null; w.on = true; a.w = w; const lv = s.strong ? 2 : 0;
       w.g.visible = true; w.g.position.set(s.ox + s.dx * 0.45, s.hero === 'sefo' ? 1.75 : 1.6 + lv * 0.12, s.oz + s.dz * 0.45); w.g.rotation.y = dir;
-      w.parts.forEach((m) => { m.geometry = WV.geos[lv][0]; const U = m.material.uniforms; U.uGold.value = s.strong ? 1 : 0; U.uA.value = 0; U.uPix.value = st.pixel ? 1 : 0; U.uIn.value.set(st.in); U.uOut.value.set(st.out); U.uEdge.value.setRGB(st.edge[0], st.edge[1], st.edge[2]); });
+      w.parts.forEach((m) => { m.geometry = (st.fan && WV.geosFan ? WV.geosFan : WV.geos)[lv][0]; const U = m.material.uniforms; U.uGold.value = s.strong ? 1 : 0; U.uA.value = 0; U.uPix.value = st.pixel ? 1 : 0; U.uIn.value.set(st.in); U.uOut.value.set(st.out); U.uEdge.value.setRGB(st.edge[0], st.edge[1], st.edge[2]); });
       a.h = [1.8, 2.1, 2.5][lv];
     }
     return a;
@@ -96,6 +96,14 @@
       const m = M4.balls[used.ball++]; if (!m) return live; const big = !!s.strong, vr = (big ? 0.95 : 0.6) * 0.9, hop = Math.abs(sin(v.trav * 1.5)) * 0.35 * (live ? 1 : 0);
       m.visible = true; m.material = big ? M4.ballMatBig : M4.ballMat; m.scale.setScalar(vr * fade); m.position.set(x, vr + hop, z); m.rotation.set(v.trav / Math.max(0.2, vr), dir, 0, 'YXZ');
       if (live && fr() < 0.3) FX.emit(FX.CELL.dot, x, 0.1, z, { life: 0.3, size: 0.28, size1: 0, color: big ? [2.5, 2.0, 0.8] : [0.8, 1.4, 2.6], alpha: 0.7 });
+    } else if (id === 'loki') { // 로키 말풍선(heroes5.js M.bubs) — 12-15 일반 모드 규칙: 세 개가 따로 날아감
+      const m = M5.bubs[used.bub++]; if (!m) return live; m.visible = true; m.position.set(x, 1.5, z); m.scale.setScalar((live ? Math.min(1, 0.4 + v.t * 8) : fade * 1.3) * 1.25); m.rotation.y = dir;
+      if (live && fr() < 0.25) FX.emit(FX.CELL.sparkle, x, 1.3, z, { life: 0.25, size: 0.34, size1: 0, color: fr() < 0.5 ? [2.6, 2.1, 0.6] : [0.6, 1.4, 2.6] });
+    } else if (id === 'annaconda' && !s.wig) { // 12-15 일반 모드 공개판: 콘다(heroes4.js M.kondas) — 갔다가 머리를 돌려 돌아옴
+      const k = M4.kondas[used.konda++]; if (!k) return live; k.g.visible = true; k.g.position.set(x, 0.3, z); k.g.scale.setScalar(fade); const hd = dir + (s.back ? Math.PI : 0), sn = sin(hd), cs = cos(hd); // heroes4.js placeKonda 의 손그림 쪽(3D 모델 붙이기는 그 파일 안쪽 함수라 못 씀)
+      if (k.g3) k.g3.visible = false; k.head.position.set(0, 0.42, 0); k.fs.position.set(0, 0.47, 0.2); k.bow.position.set(0, 0.86, -0.05); k.bow.rotation.y = hd; if (k.head.rotation) k.head.rotation.y = hd;
+      k.segs.forEach((m, n) => { const bk = 0.45 + n * 0.4, wg = sin(now * 16 - n * 1.4) * 0.22; m.position.set(-sn * bk + cs * wg, 0.3 - n * 0.03, -cs * bk - sn * wg); });
+      if (live && fr() < 0.5) FX.emit(FX.CELL.sparkle, x, 0.5, z, { life: 0.3, size: 0.3, size1: 0, color: [2.5, 1.4, 2.0] });
     } else if (id === 'annaconda') {
       const m = M5.hearts[used.heart++]; if (!m) return live; m.visible = true; m.position.set(x, 1.3 + sin(v.t * 20) * 0.08, z); m.scale.setScalar(0.85 * (live ? Math.min(1, 0.35 + v.t * 6) : fade)); m.rotation.set(0, dir + Math.PI, sin(v.t * 18) * 0.25);
       if (live && fr() < 0.6) FX.emit(FX.CELL.heart, x, 1.2, z, { life: 0.3, size: 0.34, size1: 0, color: [2.5, 1.0, 1.8], alpha: 0.8, rot: 0 });
@@ -118,7 +126,7 @@
   }
   C.draw = function (S, dt, now, heroV) {
     if (!C.ok) return;
-    used = { ball: 0, heart: 0, bub: 0, bolt: 0, balloon: 0, can: 0, mist: 0 }; C.sunOn = false;
+    used = { ball: 0, heart: 0, bub: 0, bolt: 0, balloon: 0, can: 0, mist: 0, konda: 0 }; C.sunOn = false;
     sweep(arcs, S.shots.filter((s) => s.arc), arcOn, arcDraw, dt, now);
     let si = 0; sweep(shots, S.shots.filter((s) => !s.arc), (s) => ({ s, t: 0, gone: 0, trav: 0, x: s.x, z: s.z, dx: s.dx, dz: s.dz, i: si++ }), shotDraw, dt, now);
     // 던진 것: 데타 물풍선(라임) — 그 밖(애나 별)은 반짝이만 더함
@@ -135,7 +143,7 @@
     for (const eid of zones.keys()) if (!S.zones.some((z) => z.eid === eid)) zones.delete(eid);
     // 주인공 상태: 모쉬 픽셀 빔(머리에서 4방향 레이저) · 킬라톤 북 친구 · 로건 낙하산 · 킬라톤 박자 링
     let beam = false, bud = 0, chute = false, beat = false;
-    for (let i = 0; i < S.heroes.length; i++) { const h = S.heroes[i], hv = heroV[i], px = hv ? hv.root.position.x : h.x, pz = hv ? hv.root.position.z : h.z; if (!h.alive) continue;
+    for (let i = 0; i < S.heroes.length; i++) { const h = S.heroes[i], hv = heroV[i], px = hv ? hv.root.position.x : h.x, pz = hv ? hv.root.position.z : h.z; if (!h.alive || S.over) continue; // 판이 끝나면 규칙이 멈춰 빔·북 친구·낙하산 상태가 안 지워짐 → 그리지 않음(9차 검토2)
       if (h.sweep) { const U = h.P.ult, b = WV.beam, t = h.sweep.t, grow = Math.min(1, t / 0.12), end = U.dur - t, fade = end < 0.2 ? Math.max(0, end / 0.2) : 1, len = U.range * (1 - Math.pow(1 - grow, 3)), ang = -(t / U.dur) * 4 * Math.PI; beam = true;
         b.g.visible = true; b.g.position.set(px, 2.9, pz); b.g.rotation.y = ang; for (const arm of b.arms) arm.scale.set(fade, fade, Math.max(0.01, len));
         for (let k = 0; k < 4; k++) { const a = ang + k * Math.PI / 2; FX.emit(FX.CELL.glow, px + sin(a) * len, 2.9, pz + cos(a) * len, { life: 0.08, size: 1.3, size1: 0.8, color: [0.9, 2.2, 2.5], alpha: 0.45 }); }
@@ -149,6 +157,7 @@
     for (let i = bud; i < M5.buddies.length; i++) M5.buddies[i].visible = false;
     for (let i = used.ball; i < M4.balls.length; i++) M4.balls[i].visible = false;
     for (let i = used.heart; i < M5.hearts.length; i++) M5.hearts[i].visible = false;
+    for (let i = used.konda; i < M4.kondas.length; i++) M4.kondas[i].g.visible = false;
     for (let i = used.bub; i < M5.bubs.length; i++) M5.bubs[i].visible = false;
     for (let i = used.balloon; i < M4.balloons.length; i++) M4.balloons[i].visible = false;
     for (let i = used.can; i < M4.cans.length; i++) M4.cans[i].g.visible = false;

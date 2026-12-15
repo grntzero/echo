@@ -132,7 +132,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun 
 #btns{gap:12px}
 .btn{border:4px solid #1b1424;box-shadow:0 4px 0 #1b1424,inset 0 4px 0 rgba(255,255,255,.45);font-size:15px;touch-action:none}
 #bAtk{width:104px;height:104px;background:radial-gradient(circle at 50% 35%,#ff9ab8,#e5352b 70%);flex-direction:column;gap:6px}
-#ammo{display:flex;gap:3px} #ammo i{width:20px;height:7px;border-radius:4px;background:rgba(0,0,0,.35);border:1.5px solid #1b1424} #ammo i.on{background:#ffd23f}
+#ammo,.lab .am{display:none!important} /* 12-15 일반 모드 규칙: 방울 수 제한 없음 */ #ammo{gap:3px} #ammo i{width:20px;height:7px;border-radius:4px;background:rgba(0,0,0,.35);border:1.5px solid #1b1424} #ammo i.on{background:#ffd23f}
 #bUlt{width:84px;height:84px;background:rgba(27,20,36,.75)}
 .lab .nt{display:block;color:#ffd23f;font-size:15px;text-shadow:0 2px 0 #1b1424,1px 0 0 #1b1424,-1px 0 0 #1b1424}
 .lab .am{display:flex;gap:2px;justify-content:center;margin-top:2px} .lab .am i{width:19px;height:5px;border-radius:3px;background:rgba(0,0,0,.4)} .lab .am i.on{background:#ffd23f} .lab .am i.part{background:rgba(255,210,63,.45)}
@@ -298,8 +298,8 @@ body.party #banner{top:auto;bottom:6%;font-size:24px}
 <script src="js/net.js"></script>
 <script src="js/haptics.js?v=1"></script>
 <script src="js/pack_audio_pvp.js?v=1" async></script>
-<script src="js/audio.js"></script><script src="js/fx.js"></script><script src="js/wave.js"></script><script src="js/heroes4.js"></script><script src="js/heroes5.js"></script><script src="js/coop_fx.js?v=3"></script>
-<script src="js/coop_sim.js?v=3"></script>
-<script src="js/coop.js?v=4"></script>
+<script src="js/audio.js"></script><script src="js/fx.js"></script><script src="js/wave.js"></script><script src="js/heroes4.js"></script><script src="js/heroes5.js"></script><script src="js/coop_fx.js?v=5"></script>
+<script src="js/coop_sim.js?v=4"></script>
+<script src="js/coop.js?v=5"></script>
 </body>
 </html>
