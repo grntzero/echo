@@ -1108,6 +1108,9 @@ body.panelOpen #petBub, body.cardsOpen #petBub, body.cine #petBub { display: non
 #pzIcons .icPvp { position: absolute; bottom: calc(100% + max(5px, calc(8px * var(--s)))); right: calc(100% + max(6px, calc(8px * var(--s)))); }
 #pzIcons .icPvp .pzIcG { background: linear-gradient(#b48cff, #6a3fd6); }
 body.pzHeroOnly #pzIcons .icPvp { visibility: hidden; }
+#pzIcons .icCoop { position: absolute; bottom: calc(100% + max(5px, calc(8px * var(--s)))); right: calc(200% + 2 * max(6px, calc(8px * var(--s)))); } /* 12-15 같이 깨기(보스전 시험판): 공성전 왼쪽 */
+#pzIcons .icCoop .pzIcG { background: linear-gradient(#7fe0c0, #2f9f86); }
+body.pzHeroOnly #pzIcons .icCoop { visibility: hidden; }
 /* 캐릭터 칸으로 열면 ☰ 안에서 주인공 얼굴 칸만 */
 body.pzHeroOnly #pzMenu > :not(#charPick):not(#pzMenuClose), body.pzHeroOnly #pzMenu #charPick > :not(#pzHeroGrid) { display: none !important; }
 #pzIcons .icAtk .pzIcG { background: linear-gradient(#5fdc8c, #23a35a); }

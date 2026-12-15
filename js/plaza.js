@@ -125,6 +125,7 @@
     const atkSet = (m) => { if (m !== (G.isAuto() ? 'auto' : 'manual')) G.setAtk(m); icRefresh(); const b = $('pzIcAtk'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); atkSay(); };
     $('pzIcAtk').addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); atkSet(G.isAuto() ? 'manual' : 'auto'); })); // 그림 톡 = 바꿈(지금처럼)
     document.querySelectorAll('#pzAtkSeg [data-aseg]').forEach((b) => b.addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(false); atkSet(b.dataset.aseg); }))); // 12-01 대표 2번: 두 칸 — 고른 칸 톡 = 그대로(쎌이 지금 상태 말함), 다른 칸 톡 = 바로 바뀜(광장은 판이 안 흐르니 확인 없음)
+    const cp = $('pzIcCoop'); if (cp) cp.addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); location.href = 'coop.html?me=' + encodeURIComponent(TG.heroId || 'sefo'); })); // 12-15 같이 깨기(보스전 시험판) — 지금 고른 주인공으로
     const pv = $('pzIcPvp'); if (pv) pv.addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); const me = TG.heroId === 'woad' ? 'woad' : 'sefo'; location.href = 'pvp.html?me=' + me; })); // 12-10 공성전 시험판(세포·오드만 됨)
     const hb = $('pzIcHero'); if (hb) hb.addEventListener('click', safe((e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); menu(!document.body.classList.contains('pzHeroOnly'), true); })); // 12-10 대표: 지갑 왼쪽 「캐릭터」 칸 → 주인공 얼굴 칸만(다시 누르면 닫힘)
     const pet = $('pzIcPet'); // 12-01 대표: 왼쪽 「펫」 아이콘(새 index·pet.js 있을 때만)
