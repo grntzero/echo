@@ -126,7 +126,10 @@
   BS.SLOW = 0.6;
   BS.TIME = 150;
   // 보스전 값: 체력·크기·느린 걸음·몸 돌리는 빠르기·뒤(약점) 배수·기절 때 배수·발판 버티기 초·기절 초·쓰러진 뒤 저절로 일어나는 초·친구가 곁에 있으면 빨라지는 배수
-  BS.BOSS = { hp: 6200, allyK: 0.5, idleK: 0.12, idleT: 6, plateWait: 12, react: 0.55, r: 2.2, spd: 1.5, turn: 1.8, backK: 2, stunK: 1.5, plateR: 1.5, plateHold: 1.5, stun: 5, down: 9, helpR: 2.4, helpK: 4, time: 240 };
+  BS.BOSS = { hp: 9000, allyK: 0.5, idleK: 0.12, idleT: 6, plateWait: 12, react: 0.55, r: 2.2, spd: 1.5, turn: 1.8, backK: 2, stunK: 1.5, plateR: 1.5, plateHold: 1.5, stun: 5, down: 9, helpR: 2.4, helpK: 4, time: 240, dmgK: 1.3, gapK: 0.8, warnK: 0.9 }; // 12-16 대표 「넘 쉬워」: 체력 6200→9000 · 보스 공격 1.3배 세게 · 0.8배 간격 · 예고 0.9배
+  // 보스전 졸개(본 게임 안개 방울·뭉치·메아리 — 체력은 본 게임 ×10): 가장자리에서 떼로 나와 가까운 주인공에게 다가와 부딪힘
+  BS.MOB = { first: 5, every: [6, 5, 4], n: [5, 6, 8], cap: 24, hitCd: 0.9,
+    bubble: { hp: 10, r: 0.75, spd: 4.2, dmg: 9 }, clump: { hp: 60, r: 1.3, spd: 2.4, dmg: 16 }, echo: { hp: 10, r: 0.85, spd: 3.6, dmg: 11, shield: true } };
   BS.SEE = 3.6;
   BS.REVEAL = 1.0;
 
@@ -158,9 +161,9 @@
     if (mode === 'spk') for (const team of [0, 1]) { const max = n > 2 ? BS.SPK.hp3 : BS.SPK.hp; S.spk.push({ team, x: team === 0 ? -BS.MAP.SPK : BS.MAP.SPK, z: 0, r: BS.SPK.r, hp: max, max, P: { spd: 0, r: BS.SPK.r }, moving: false, fx: 0, fz: 0 }); const c = (team === 0 ? -BS.MAP.SPK : BS.MAP.SPK) + HX; for (const cc of [c - 1, c]) for (const rr of [HZ - 1, HZ]) S.grid[rr * W + cc] = 5; }   // 5 = 스피커 받침(못 지나감)
     if (mode === 'boss') { // 보스전: 보스 한 마리(스피커 자리 재사용 → 모든 공격이 그대로 맞음)
       const max = BS.BOSS.hp;
-      S.boss = { team: 1, boss: true, x: 7, z: 0, r: BS.BOSS.r, hp: max, max, P: { spd: 0, r: BS.BOSS.r }, moving: false, fx: -1, fz: 0,
+      S.boss = { team: 1, boss: true, hk: 's', x: 7, z: 0, r: BS.BOSS.r, hp: max, max, P: { spd: 0, r: BS.BOSS.r }, moving: false, fx: -1, fz: 0,
         t: 2.5, n: 0, phase: 0, shield: false, plateT: 0, shieldT: 0, stunT: 0, target: -1, warn: [], dash: null };
-      S.spk.push(S.boss); S.plates = [];
+      S.spk.push(S.boss); S.plates = []; S.mobT = BS.MOB.first; S.mobN = 0; S.mobKill = 0;
     }
     return S;
   };
@@ -209,6 +212,14 @@
   function hurtSpk(S, sp, amt, src, noCharge) {
     if (sp.hp <= 0 || S.over) return;
     let weak = 0;
+    if (sp.mob) { // 졸개: 메아리 안개는 첫 공격을 통 튕겨냄(본 게임과 같음)
+      if (sp.spawnT > 0) return;
+      if (sp.shield && !noCharge) { sp.shield = false; S.ev.push({ k: 'mshield', eid: sp.eid, x: sp.x, z: sp.z }); return; }
+      amt = Math.min(amt, sp.hp); sp.hp -= amt; sp.flash = 0.15; if (src) { const dx = sp.x - src.x, dz = sp.z - src.z, d = len(dx, dz) || 1, k = sp.kind === 'clump' ? 1.2 : 2.4; sp.kbx += (dx / d) * k * 3; sp.kbz += (dz / d) * k * 3; if (!noCharge) src.ult = Math.min(100, src.ult + amt * BS.ULTK * 0.5); }
+      S.ev.push({ k: 'hitM', eid: sp.eid, kind: sp.kind, amt: Math.round(amt), x: sp.x, z: sp.z, by: src ? src.eid : 0 });
+      if (sp.hp <= 0) { S.mobKill++; if (src) src.kills = (src.kills || 0) + 1; S.ev.push({ k: 'mpop', eid: sp.eid, kind: sp.kind, x: sp.x, z: sp.z, by: src ? src.eid : 0 }); }
+      return;
+    }
     if (sp.boss) { // 보스전: 방패 중엔 안 맞음 · 등 뒤(약점)에서 치면 2배 · 기절 중 1.5배 · 많이 때린 사람을 쳐다봄
       if (sp.shield) { if (!sp.safeAt || S.t - sp.safeAt > 0.4) { sp.safeAt = S.t; S.ev.push({ k: 'bsafe', x: sp.x, z: sp.z }); } return; }
       if (src) { const dx = src.x - sp.x, dz = src.z - sp.z, d = len(dx, dz) || 1; if ((dx * sp.fx + dz * sp.fz) / d < -0.3) { amt *= BS.BOSS.backK; weak = 1; } }
@@ -243,7 +254,7 @@
       if (!e.alive) continue; const dx = e.x - x, dz = e.z - z, d = len(dx, dz); if (d > r + e.P.r * 0.5) continue;
       if (hurt(S, e, dmg, src, o.noCharge) && e.alive) { if (o.kb) knock(e, dx, dz, o.kb); if (o.slow) e.slowT = Math.max(e.slowT, o.slow); if (o.stun && stun(e, o.stun) && o.dance) e.danceT = o.stun; }
     }
-    for (const sp of S.spk) if (sp.team !== team && len(sp.x - x, sp.z - z) < r + sp.r + (o.spkR || 0)) hurtSpk(S, sp, dmg * (o.spkK || 1), src, o.noCharge);
+    for (const sp of S.spk) if (sp.team !== team && sp.hp > 0 && !(o.mobOnly && sp.boss) && len(sp.x - x, sp.z - z) < r + sp.r + (sp.boss ? o.spkR || 0 : 0)) { hurtSpk(S, sp, dmg * (o.spkK || 1), src, o.noCharge); if (sp.mob && o.stun) sp.stunT = Math.max(sp.stunT, o.stun * 2); }
   }
   // 나무 상자 부수기
   function breakAt(S, x, z, r) {
@@ -259,7 +270,7 @@
   function autoAim(S, h, range) {
     let best = null, bd = range + 1.5;
     for (const e of S.byTeam[1 - h.team]) { if (!visibleTo(S, e, h.team) || e.air) continue; const d = len(e.x - h.x, e.z - h.z); if (d < bd) { bd = d; best = e; } }
-    if (!best) for (const sp of S.spk) { if (sp.team === h.team || sp.hp <= 0) continue; const d = len(sp.x - h.x, sp.z - h.z) - sp.r; if (d < bd) { bd = d; best = sp; } }
+    if (!best) for (const sp of S.spk) { if (sp.team === h.team || sp.hp <= 0 || sp.spawnT > 0) continue; const d = len(sp.x - h.x, sp.z - h.z) - sp.r; if (d < bd) { bd = d; best = sp; } }
     if (!best) return [h.fx, h.fz, 1];
     const dx = best.x - h.x, dz = best.z - h.z, l = len(dx, dz) || 1; return [dx / l, dz / l, clamp(l / range, 0.15, 1)];
   }
@@ -325,7 +336,7 @@
         S.zones.push({ eid: S.nid++, team: h.team, src: h.eid, kind: U.kind, x, z, r: U.r, left: U.dur, tick: 0, dmg: U.dmg || 0, heal: U.heal || 0, slow: U.slow || 0, endDmg: U.endDmg || 0 }); ev.x = x; ev.z = z; ev.zone = S.nid - 1; ev.dur = U.dur; break; }
       case 'paint': { h.fx = ax; h.fz = az;
         for (const e of S.byTeam[1 - h.team]) { if (!e.alive) continue; const dx = e.x - h.x, dz = e.z - h.z, d = len(dx, dz); if (d > U.range + e.P.r || (d > 1.2 && (dx * ax + dz * az) / d < 0.76)) continue; if (hurt(S, e, U.dmg, h, true) && e.alive) e.slowT = Math.max(e.slowT, U.slow); }
-        for (const sp of S.spk) { if (sp.team === h.team) continue; const dx = sp.x - h.x, dz = sp.z - h.z, d = len(dx, dz); if (d < U.range + sp.r && (dx * ax + dz * az) / d > 0.7) hurtSpk(S, sp, U.dmg, h, true); } ev.range = U.range; break; }
+        for (const sp of S.spk) { if (sp.team === h.team) continue; const dx = sp.x - h.x, dz = sp.z - h.z, d = len(dx, dz) || 1; if (d < U.range + sp.r && (dx * ax + dz * az) / d > 0.7) hurtSpk(S, sp, U.dmg, h, true); } ev.range = U.range; break; }
       case 'rings': for (let i = 0; i < U.rs.length; i++) h.q.push({ t: U.gap * i, k: 'ring', i }); break;
       case 'star': h.invT = U.inv; h.star = { t: 0, n: 0 }; break;
       case 'lobbig': { const d = U.range * ad, tx = clamp(h.x + ax * d, -HX + 0.5, HX - 0.5), tz = clamp(h.z + az * d, -HZ + 0.5, HZ - 0.5);
@@ -372,7 +383,7 @@
         if (!e.alive) continue; const dx = e.x - h.x, dz = e.z - h.z, d = len(dx, dz); if (d > U.range + e.P.r || d < 0.01 || (sw.hit[e.eid] || 0) > S.t) continue;
         for (let b = 0; b < U.n; b++) { const [bx, bz] = DIR16[(idx + b * 4) % 16]; if ((dx * bx + dz * bz) / d > 0.94) { sw.hit[e.eid] = S.t + 0.3; hurt(S, e, U.dmg, h, true); break; } }
       }
-      for (const sp of S.spk) if (sp.team !== h.team && len(sp.x - h.x, sp.z - h.z) < U.range + sp.r && (sw.hit['s' + sp.team] || 0) <= S.t) { sw.hit['s' + sp.team] = S.t + 0.3; hurtSpk(S, sp, U.dmg, h, true); }
+      for (const sp of S.spk) if (sp.team !== h.team && len(sp.x - h.x, sp.z - h.z) < U.range + sp.r && (sw.hit[sp.hk || 's' + sp.team] || 0) <= S.t) { sw.hit[sp.hk || 's' + sp.team] = S.t + 0.3; hurtSpk(S, sp, U.dmg, h, true); }
       if (sw.t >= U.dur) h.sweep = null;
     }
     if (h.drums) { const U = h.P.ult, d = h.drums; d.t += DT;
@@ -417,7 +428,7 @@
           S.ev.push({ k: 'boom', x: e.x, z: e.z, hero: s.hero, strong: s.strong });
           if (s.first) { for (const o of S.byTeam[1 - s.team]) if (o !== e && o.alive && !o.air && o.safeT <= 0 && o.invT <= 0 && len(o.x - e.x, o.z - e.z) < s.splash) stun(o, s.stun); end = true; break; }
         }
-        if (!end || !s.first) for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || s.hit.indexOf('s') >= 0) continue; const dx = sp.x - s.ox, dz = sp.z - s.oz, d = len(dx, dz); if (d - sp.r > s.rad || (dx * s.dx + dz * s.dz) / d < s.cosH - 0.12) continue; s.hit.push('s'); hurtSpk(S, sp, s.dmg, src); S.ev.push({ k: 'boom', x: sp.x - (dx / d) * sp.r, z: sp.z - (dz / d) * sp.r, hero: s.hero, strong: s.strong }); if (s.first) end = true; }
+        if (!end || !s.first) for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || s.hit.indexOf(sp.hk) >= 0) continue; const dx = sp.x - s.ox, dz = sp.z - s.oz, d = len(dx, dz) || 1; if (sp.spawnT > 0) continue; if (d - sp.r > s.rad || (d > 0.9 && (dx * s.dx + dz * s.dz) / d < s.cosH - 0.12)) continue; s.hit.push(sp.hk); hurtSpk(S, sp, s.dmg, src); if (sp.mob && s.stun) { sp.stunT = Math.max(sp.stunT, s.stun); for (const o of S.spk) if (o.mob && o !== sp && o.hp > 0 && len(o.x - sp.x, o.z - sp.z) < s.splash) o.stunT = Math.max(o.stunT, s.stun); } S.ev.push({ k: 'boom', x: sp.x - (dx / d) * sp.r, z: sp.z - (dz / d) * sp.r, hero: s.hero, strong: s.strong }); if (s.first) { end = true; break; } }
         if (end) S.shots.splice(i, 1); continue;
       }
       if (s.back) { // 콘다가 휙 돌아옴(벽 무시, 어깨로 쏙)
@@ -425,17 +436,17 @@
         if (!o || !o.alive || d < 0.9 || s.backT > 1.5) { S.shots.splice(i, 1); continue; }
         s.dx = dx / d; s.dz = dz / d; s.x += s.dx * st; s.z += s.dz * st;
         for (const e of S.byTeam[1 - s.team]) { if (!e.alive || e.air || s.hit.indexOf(e.eid) >= 0) continue; if (len(e.x - s.x, e.z - s.z) < s.r + e.P.r + 0.15) { s.hit.push(e.eid); hitShot(S, s, e, false); } }
-        for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || s.hit.indexOf('s') >= 0) continue; if (len(sp.x - s.x, sp.z - s.z) < s.r + sp.r) { s.hit.push('s'); hitShot(S, s, sp, true); } }
+        for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || sp.spawnT > 0 || s.hit.indexOf(sp.hk) >= 0) continue; if (len(sp.x - s.x, sp.z - s.z) < s.r + sp.r) { s.hit.push(sp.hk); hitShot(S, s, sp, true); } }
         continue;
       }
-      if (s.homing) { let b = null, bd = 6; for (const e of S.byTeam[1 - s.team]) { if (!visibleTo(S, e, s.team) || e.air) continue; const d = len(e.x - s.x, e.z - s.z); if (d < bd) { bd = d; b = e; } } if (!b) for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0) continue; const d = len(sp.x - s.x, sp.z - s.z); if (d < bd + 2) { bd = d; b = sp; } }
+      if (s.homing) { let b = null, bd = 6; for (const e of S.byTeam[1 - s.team]) { if (!visibleTo(S, e, s.team) || e.air) continue; const d = len(e.x - s.x, e.z - s.z); if (d < bd) { bd = d; b = e; } } if (!b) { bd += 2; for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || sp.spawnT > 0) continue; const d = len(sp.x - s.x, sp.z - s.z) - sp.r; if (d < bd) { bd = d; b = sp; } } if (b) bd = len(b.x - s.x, b.z - s.z); }
         if (b && bd > 0.01) { s.dx += ((b.x - s.x) / bd) * (s.turn || 0.16); s.dz += ((b.z - s.z) / bd) * (s.turn || 0.16); const l = len(s.dx, s.dz) || 1; s.dx /= l; s.dz /= l; } }
       if (s.wig) { // 애나 꿈틀 하트(본 게임 heroes5.js): 앞으로 가며 좌우로 꿈틀
         if (s.bx == null) { s.bx = s.x; s.bz = s.z; s.wt = 0; s.ws = 0; } s.wt += DT; s.ws += st; s.bx += s.dx * st; s.bz += s.dz * st; s.left -= st;
         const lat = s.wig.amp * Math.sin(s.wt * 2 * Math.PI / s.wig.per) * Math.min(1, s.ws / s.wig.ease); s.x = clamp(s.bx + s.dz * lat, -HX + 0.3, HX - 0.3); s.z = clamp(s.bz - s.dx * lat, -HZ + 0.3, HZ - 0.3);
         let gone = s.left <= 0 || solid(S, s.bx, s.bz);
         if (!gone) for (const e of S.byTeam[1 - s.team]) { if (!e.alive || e.air || s.hit.indexOf(e.eid) >= 0) continue; if (len(e.x - s.x, e.z - s.z) < s.r + e.P.r + 0.15) { s.hit.push(e.eid); hitShot(S, s, e, false); } }
-        if (!gone) for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || s.hit.indexOf('s') >= 0) continue; if (len(sp.x - s.x, sp.z - s.z) < s.r + sp.r) { s.hit.push('s'); hitShot(S, s, sp, true); } }
+        if (!gone) for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || sp.spawnT > 0 || s.hit.indexOf(sp.hk) >= 0) continue; if (len(sp.x - s.x, sp.z - s.z) < s.r + sp.r) { s.hit.push(sp.hk); hitShot(S, s, sp, true); } }
         if (gone) S.shots.splice(i, 1); continue;
       }
       let nx = s.x + s.dx * st, nz = s.z + s.dz * st; s.left -= st;
@@ -450,7 +461,7 @@
         if (!e.alive || e.air || s.hit.indexOf(e.eid) >= 0) continue;
         if (len(e.x - s.x, e.z - s.z) < s.r + e.P.r + 0.15) { s.hit.push(e.eid); hitShot(S, s, e, false); if (!s.pierce) { gone = true; break; } }
       }
-      if (!gone) for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || s.hit.indexOf('s') >= 0) continue; if (len(sp.x - s.x, sp.z - s.z) < s.r + sp.r) { s.hit.push('s'); hitShot(S, s, sp, true); if (!s.pierce) { gone = true; break; } } }
+      if (!gone) for (const sp of S.spk) { if (sp.team === s.team || sp.hp <= 0 || sp.spawnT > 0 || s.hit.indexOf(sp.hk) >= 0) continue; if (len(sp.x - s.x, sp.z - s.z) < s.r + sp.r) { s.hit.push(sp.hk); hitShot(S, s, sp, true); if (!s.pierce) { gone = true; break; } } }
       if (gone) S.shots.splice(i, 1);
     }
     for (let i = S.lobs.length - 1; i >= 0; i--) {
@@ -461,8 +472,8 @@
     for (let i = S.zones.length - 1; i >= 0; i--) {
       const z = S.zones[i], src = byEid(S, z.src); z.left -= DT;
       if (z.kind === 'bucket') { // 깜짝 물통: 상대가 가까이 오면 꽃 물뿌리개(통마다 3번), 끝나면 남은 통 깜짝
-        z.cd -= DT; let near = false; for (const e of S.byTeam[1 - z.team]) if (e.alive && !e.air && len(e.x - z.x, e.z - z.z) < z.r) { near = true; break; }
-        if (near && z.cd <= 0) { z.cd = z.rest; z.uses--; blast(S, z.team, z.x, z.z, z.r + 0.5, z.dmg, src, { noCharge: true, slow: 0.5 }); S.ev.push({ k: 'sprinkle', x: z.x, z: z.z, r: z.r + 0.5 }); }
+        z.cd -= DT; let near = false; for (const e of S.byTeam[1 - z.team]) if (e.alive && !e.air && len(e.x - z.x, e.z - z.z) < z.r) { near = true; break; } let byMob = false; if (!near) for (const sp of S.spk) if (sp.mob && sp.hp > 0 && !(sp.spawnT > 0) && len(sp.x - z.x, sp.z - z.z) < z.r + sp.r) { near = true; byMob = true; break; }
+        if (near && z.cd <= 0) { z.cd = z.rest; z.uses--; blast(S, z.team, z.x, z.z, z.r + 0.5, z.dmg, src, { noCharge: true, slow: 0.5, mobOnly: byMob }); S.ev.push({ k: 'sprinkle', x: z.x, z: z.z, r: z.r + 0.5 }); }
         if (z.uses <= 0 || z.left <= 0) { if (z.uses > 0) { blast(S, z.team, z.x, z.z, z.r + 1, z.dmg, src, { noCharge: true }); S.ev.push({ k: 'sprinkle', x: z.x, z: z.z, r: z.r + 1, end: true }); } S.zones.splice(i, 1); }
         continue;
       }
@@ -498,7 +509,7 @@
       if (!S.over && S.t >= BS.TIME) { S.over = true; S.win = a > b ? 0 : b > a ? 1 : -1; S.why = 'time'; }
     } else if (S.mode === 'boss') {
       let up = 0; for (const h of S.heroes) if (h.alive) up++;
-      if (S.boss.hp <= 0) { S.over = true; S.win = 0; S.why = 'boss'; }
+      if (S.boss.hp <= 0) { S.over = true; S.win = 0; S.why = 'boss'; for (const sp of S.spk) if (sp.mob && sp.hp > 0) { sp.hp = 0; S.ev.push({ k: 'mpop', eid: sp.eid, kind: sp.kind, x: sp.x, z: sp.z, by: 0 }); } }
       else if (!up) { S.over = true; S.win = 1; S.why = 'down'; }
       else if (S.t >= BS.BOSS.time) { S.over = true; S.win = 1; S.why = 'time'; }
     } else {
@@ -513,13 +524,13 @@
     if (S.over) return;
     S.step++; S.t += DT;
     for (let i = 0; i < S.heroes.length; i++) stepHero(S, S.heroes[i], inputs[i]);
-    stepShots(S); stepItems(S); if (S.mode === 'boss') stepBoss(S); stepWin(S);
+    stepShots(S); stepItems(S); if (S.mode === 'boss') { stepBoss(S); stepMobs(S); } stepWin(S);
   };
 
   BS.hash = function (S) {
     let x = 2166136261 >>> 0;
     const add = (v) => { x = Math.imul(x ^ (Math.round(v * 1000) | 0), 16777619) >>> 0; };
-    add(S.step); for (const e of S.heroes) { add(e.x); add(e.z); add(e.hp); add(e.ult); add(e.notes); } add(S.notes.length); add(S.score[0]); add(S.score[1]); for (const sp of S.spk) { add(sp.hp); if (sp.boss) { add(sp.x); add(sp.z); } }
+    add(S.step); for (const e of S.heroes) { add(e.x); add(e.z); add(e.hp); add(e.ult); add(e.notes); } add(S.notes.length); add(S.score[0]); add(S.score[1]); for (const sp of S.spk) { add(sp.hp); if (sp.boss || sp.mob) { add(sp.x); add(sp.z); } }
     return x.toString(16);
   };
 
@@ -528,7 +539,7 @@
   // 흐름: 가장 눈에 띈(많이 때린) 사람을 천천히 돌아보며 다가감 → 바닥에 미리 보여 주고(warn) 잠시 뒤 터짐.
   // 역할: ① 한 명이 앞에서 끌면 나머지가 등 뒤 약점(2배) ② 체력 66%·33% 에 방패 → 발판 두 곳을 두 명이 함께 밟아야 풀림(풀리면 기절) ③ 쓰러진 친구 곁에 가면 빨리 일어남
   const PLATES = [[[-10, -7], [10, 7]], [[-10, 7], [10, -7]]];
-  function bwarn(S, b, w) { w.id = S.nid++; b.warn.push(w); S.ev.push(Object.assign({ k: 'bwarn' }, w)); }
+  function bwarn(S, b, w) { w.id = S.nid++; w.left *= BS.BOSS.warnK; w.dur *= BS.BOSS.warnK; w.dmg *= BS.BOSS.dmgK; b.warn.push(w); S.ev.push(Object.assign({ k: 'bwarn' }, w)); }
   function inWarn(w, x, z, pad) {
     if (w.t === 'c') return len(x - w.x, z - w.z) < w.r + pad;
     if (w.t === 'o') { const d = len(x - w.x, z - w.z); return d < w.r + pad; }
@@ -572,7 +583,39 @@
     else if (pat === 'ring') bwarn(S, b, { t: 'o', x: b.x, z: b.z, r: 6.2, left: 1.35, dur: 1.35, dmg: 22 });
     else if (pat === 'rain') { for (let i = 0; i < 5; i++) { const h = S.heroes[i % S.heroes.length], ox = (TG.sr() * 2 - 1) * 4, oz = (TG.sr() * 2 - 1) * 4; bwarn(S, b, { t: 'c', x: clamp(h.x + ox, -HX + 2, HX - 2), z: clamp(h.z + oz, -HZ + 2, HZ - 2), r: 2.3, left: 1.3 + i * 0.22, dur: 1.3 + i * 0.22, dmg: 18 }); } }
     else if (pat === 'dash') { const dx = tg.x - b.x, dz = tg.z - b.z, d = len(dx, dz) || 1; bwarn(S, b, { t: 'l', x: b.x, z: b.z, dx: dx / d, dz: dz / d, len: Math.min(16, d + 5), w: b.r * 2 + 1, left: 1.1, dur: 1.1, dmg: 26 }); }
-    b.t = (P2 === 0 ? 2.4 : P2 === 1 ? 2.0 : 1.6) * slow;
+    b.t = (P2 === 0 ? 2.4 : P2 === 1 ? 2.0 : 1.6) * slow * K.gapK;
+  }
+
+  // ───────── 보스전: 졸개 ─────────
+  function spawnMob(S, kind, x, z) {
+    const M = BS.MOB[kind], eid = S.nid++;
+    S.spk.push({ team: 1, mob: true, kind, eid, hk: 'm' + eid, x, z, r: M.r, hp: M.hp, max: M.hp, P: { spd: M.spd, r: M.r }, moving: true, fx: 0, fz: 1, shield: !!M.shield, spawnT: 0.6, hitT: 0, stunT: 0, flash: 0, kbx: 0, kbz: 0 });
+    S.ev.push({ k: 'mspawn', eid, kind, x, z });
+  }
+  function stepMobs(S) {
+    const K = BS.MOB, b = S.boss; if (b.hp <= 0) return;
+    // 떼로 나오기: 가장자리 한 곳에서 우르르(보스 단계가 오를수록 자주·많이)
+    S.mobT -= DT;
+    if (S.mobT <= 0) { const ph = b.phase; S.mobT = K.every[ph]; let live = 0; for (const sp of S.spk) if (sp.mob && sp.hp > 0) live++;
+      const n = Math.min(K.n[ph], K.cap - live); if (n > 0) { S.mobN++;
+        let ex = 0, ez = 0; for (let t = 0; t < 6; t++) { const side = Math.floor(TG.sr() * 4), u = TG.sr() * 2 - 1; ex = side === 0 ? -HX + 2 : side === 1 ? HX - 2 : u * (HX - 3); ez = side === 2 ? -HZ + 2 : side === 3 ? HZ - 2 : u * (HZ - 3); let ok = true; for (const h of S.heroes) if (h.alive && len(h.x - ex, h.z - ez) < 7) ok = false; if (ok) break; }
+        for (let i = 0; i < n; i++) { const kind = S.mobN % 3 === 0 && i === 0 ? 'clump' : ph >= 1 && i % 3 === 2 ? 'echo' : 'bubble'; let x = clamp(ex + (TG.sr() * 2 - 1) * 2.6, -HX + 1.2, HX - 1.2), z = clamp(ez + (TG.sr() * 2 - 1) * 2.6, -HZ + 1.2, HZ - 1.2); if (solid(S, x, z)) { x = ex; z = ez; } if (!solid(S, x, z)) spawnMob(S, kind, x, z); }
+        S.ev.push({ k: 'mwave', x: ex, z: ez, n }); } }
+    for (let i = S.spk.length - 1; i >= 0; i--) { const m = S.spk[i]; if (!m.mob) continue;
+      if (m.hp <= 0) { S.spk.splice(i, 1); continue; }
+      m.flash = Math.max(0, m.flash - DT); m.hitT = Math.max(0, m.hitT - DT);
+      if (m.spawnT > 0) { m.spawnT -= DT; continue; }
+      let mx = 0, mz = 0;
+      if (m.stunT > 0) m.stunT -= DT;
+      else { let tg = null, bd = 99; for (const h of S.heroes) { if (!h.alive) continue; const d = len(h.x - m.x, h.z - m.z); if (d < bd) { bd = d; tg = h; } }
+        if (tg) { const dx = tg.x - m.x, dz = tg.z - m.z; mx = dx / (bd || 1); mz = dz / (bd || 1); m.fx = mx; m.fz = mz;
+          if (bd < m.r + tg.P.r + 0.15 && m.hitT <= 0 && !tg.air) { m.hitT = K.hitCd; if (hurt(S, tg, K[m.kind].dmg, null, true)) { m.kbx -= mx * 7; m.kbz -= mz * 7; S.ev.push({ k: 'mbump', eid: m.eid, x: m.x, z: m.z, to: tg.eid }); } else { m.kbx -= mx * 4; m.kbz -= mz * 4; } } } }
+      for (const o of S.spk) { if (o === m || !o.mob || o.hp <= 0) continue; const dx = m.x - o.x, dz = m.z - o.z, d = len(dx, dz), need = (m.r + o.r) * 0.8; if (d < need && d > 0.001) { mx += (dx / d) * 0.6; mz += (dz / d) * 0.6; } }
+      { const dx = m.x - b.x, dz = m.z - b.z, d = len(dx, dz), need = b.r + m.r; if (d < need && d > 0.001) { mx += (dx / d) * 1.5; mz += (dz / d) * 1.5; } }
+      const sp = m.P.spd; let nx = m.x + (mx * sp + m.kbx) * DT, nz = m.z + (mz * sp + m.kbz) * DT; m.kbx *= 1 - Math.min(1, 6 * DT); m.kbz *= 1 - Math.min(1, 6 * DT);
+      const ox = m.x, oz = m.z; m.x = clamp(nx, -HX + m.r, HX - m.r); m.z = clamp(nz, -HZ + m.r, HZ - m.r); pushOut(S, m);
+      if (m.stunT <= 0 && len(m.x - ox, m.z - oz) < sp * DT * 0.35) { m.stuck = (m.stuck || 0) + DT; if (m.stuck > 0.3) { const sd = m.eid % 2 ? 1 : -1; m.x += -m.fz * sd * sp * DT * 1.5; m.z += m.fx * sd * sp * DT * 1.5; pushOut(S, m); } } else m.stuck = 0;
+    }
   }
 
   // ───────── 보스전: 동료 봇 ─────────
@@ -607,6 +650,8 @@
     // 쏘기
     const reach = (A.t === 'drum' ? A.range : range) + b.r * 0.7;
     if (!b.shield && bd < reach) { inp.fire = true; if (h.ult >= 100 && bd < (h.P.ult.r || h.P.ult.range || 7) + b.r) inp.ult = true; }
+    { let m = null, md = (A.t === 'drum' ? A.range : Math.min(range, 6)); for (const sp of S.spk) { if (!sp.mob || sp.hp <= 0 || sp.spawnT > 0) continue; const d = len(sp.x - h.x, sp.z - h.z) - sp.r; if (d < md) { md = d; m = sp; } }
+      if (m && (b.shield || bd >= reach || md < 3.2)) { const dx = m.x - h.x, dz = m.z - h.z, d = len(dx, dz) || 1; inp.ax = dx / d; inp.az = dz / d; inp.ad = clamp(d / range, 0.15, 1); inp.fire = true; if (!busy && md < 1.6) { inp.mx = -dx / d; inp.mz = -dz / d; } } }
     return inp;
   };
 
