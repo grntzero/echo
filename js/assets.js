@@ -1,11 +1,11 @@
 /* 톱니골 던전 — GLB 풀기 (TG_MODELS base64 → GLTFLoader.parse). 네트워크 요청 0
-   11-16 MOSHEE: 주인공 GLB(베리·허조교·MOSHEE)는 js/pack_hero_<이름>.js 로 따로 묶여 있음(tools/pack_assets.py HERO_SPLIT) — 첫 로딩은 SEFO + 소품만(pack_models.js),
+   11-16 MOSHEE: 주인공 GLB(베리·허조교·MOSHEE)는 js/pack_hero_<이름>.js 로 따로 묶여 있음(묶음 나누기) — 첫 로딩은 SEFO + 소품만(pack_models.js),
    고른 주인공·보조 것만 <script> 태그로 받아 TG_MODELS 에 넣음(M.ensure). file:// 로 열어도 됨(fetch 아님) */
 (function () {
   'use strict';
   const TG = window.TG, T = THREE;
   const M = (TG.M = {});
-  const HERO_PACK = { berri: 1, gunner: 1, moshee: 1, sseni: 1, poy: 1, loki: 1, killaton: 1, pet_ssel: 1, pet_kkoma: 1, rogun: 1, annaconda: 1, haena: 1, deta: 1, woad: 1 }; // 12-06 주민 5명 던전 주인(js/resident.js — 던전 들어갈 때만 받음) // 11-30 펫 3D 쎌·꼬마 쎌(js/pet.js — 고른 펫 것만 받음) // 11-28 주민 던전 주인 3명(js/resident.js — 던전 들어갈 때만 받음) // 따로 묶인 주인공 모델 (pack_assets.py HERO_SPLIT 과 같게). 11-16 쎄니 추가
+  const HERO_PACK = { berri: 1, gunner: 1, moshee: 1, sseni: 1, poy: 1, loki: 1, killaton: 1, pet_ssel: 1, pet_kkoma: 1, rogun: 1, annaconda: 1, haena: 1, deta: 1, woad: 1 }; // 12-06 주민 5명 던전 주인(js/resident.js — 던전 들어갈 때만 받음) // 11-30 펫 3D 쎌·꼬마 쎌(js/pet.js — 고른 펫 것만 받음) // 11-28 주민 던전 주인 3명(js/resident.js — 던전 들어갈 때만 받음) // 따로 묶인 주인공 모델 (묶음 나누기와 같게). 11-16 쎄니 추가
   const loading = {}, parsed = {};
 
   function parse(name) {
@@ -110,7 +110,7 @@
     return chain.then(rest).then(() => list0)
       .then((list) => {
         const G = Object.fromEntries(list);
-        const F = -Math.PI / 2; // Tripo 모델은 앞면이 +x → 카메라 쪽(+z)으로 돌림
+        const F = -Math.PI / 2; // 이 소품 모델은 앞면이 +x → 카메라 쪽(+z)으로 돌림
         M.sefoGltf = G.sefo;
         M.gltf = Object.assign({ sefo: G.sefo }, M.gltf || {}); // 주인공 모델(11-16 베리·허조교·MOSHEE 는 M.hero 로 받은 것). 보조용 두 번째 사본은 M.parse 로 따로 풂
         M.tick = prop(G.tick, { rotY: F, height: 2.0, mat: { teal: true, gain: 1.25, gamma: 0.9, sat: 1.15, rim: 0.5, spec: 0.55, inst: true } });
@@ -121,7 +121,7 @@
         if (G.shop) M.shop = prop(G.shop, { rotY: F, height: 7.5, mat: { cut: true, gain: 1.0, gamma: 0.96, sat: 0.84, rim: 0.3, spec: 0.12 } });
         if (G.house) M.house = prop(G.house, { rotY: F, height: 8.2, mat: { cut: true, gain: 1.0, gamma: 0.96, sat: 0.84, rim: 0.3, spec: 0.12 } });
         if (G.lamp) M.lamp = prop(G.lamp, { rotY: F, height: 4.6, mat: { cut: true, gain: 1.05, gamma: 0.95, sat: 0.88, rim: 0.36, spec: 0.3 } });
-        // 12-07 세포 「메아리 체조 돔」 힉스필드 3D(Meshy 7): 뜀틀·체조 공·평균대·가운데 단상 + 보스 몸(졸린 뜀틀, 수면 모자). 앞면 +z(카메라 쪽) 그대로. 없으면 maps.js 가 옛 도형으로
+        // 12-07 세포 「메아리 체조 돔」 3D 모델: 뜀틀·체조 공·평균대·가운데 단상 + 보스 몸(졸린 뜀틀, 수면 모자). 앞면 +z(카메라 쪽) 그대로. 없으면 maps.js 가 옛 도형으로
         if (G.dome_vault && G.dome_ball && G.dome_beam && G.dome_podium) {
           const dm = { cut: true, gain: 1.02, gamma: 0.96, sat: 0.9, rim: 0.34, spec: 0.2 };
           M.dome = { vault: prop(G.dome_vault, { height: 1.5, mat: dm }), ball: prop(G.dome_ball, { height: 2.0, mat: dm }), beam: prop(G.dome_beam, { width: 3.3, mat: dm }), podium: prop(G.dome_podium, { width: 8.4, mat: dm }) };

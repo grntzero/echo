@@ -1,5 +1,5 @@
 /* 톱니골 던전 — 12-06 주민4플레이: 로건·애나콘다·해나·데타 주인공 규칙·그림 (TG.H4)
-   설계 = _AI/작업/게임_톱니골던전/주민5명_20261202/주민4명_평타필살기_설계.md v3(대표 지시 4건 반영). 대표 「시작」 12-06.
+   설계 = 주민5명_20261202/주민4명_평타필살기_설계.md v3(대표 지시 4건 반영). 대표 「시작」 12-06.
    · 넷 다 heroes.js style.h4 / big 키가 이 파일 것일 때만 탐 → 기존 9명 기록·해시 영향 0(wave.js·game.js·player.js 는 「TG.H4 가 있으면 부름」 한 줄씩)
    · 규칙 쪽은 난수 0(시간·자리만) — 기록 재생 같은 결과. 그림·소리만 TG.fr
    · 평타(launch/update, WV.pending 의 p.h4 로 나감 → WOAD 잔향 dmgK 도 받음)
@@ -530,7 +530,7 @@
   const K3 = { st: 0, geo: null, base: null, mat: null, matBig: null, LEN: 2.5, Y: 0.45, AMP: 0.09, wigT: -1 };
   function k3Load() {
     if (K3.st !== 0) return K3.st === 2;
-    const v2 = !!(window.TG_MODELS && window.TG_MODELS.konda_v2); // 12-07 새 콘다(길고 귀여운 분홍 뱀·하트 무늬·금 리본, Meshy 7) — 없으면 12-06 konda_flying
+    const v2 = !!(window.TG_MODELS && window.TG_MODELS.konda_v2); // 12-07 새 콘다(길고 귀여운 분홍 뱀·하트 무늬·금 리본) — 없으면 12-06 konda_flying
     if (!(window.TG_MODELS && (v2 || window.TG_MODELS.konda_flying) && TG.M && TG.M.parse)) return false;
     K3.st = 1;
     TG.M.parse(v2 ? 'konda_v2' : 'konda_flying').then((g) => {

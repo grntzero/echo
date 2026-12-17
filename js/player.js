@@ -1,6 +1,6 @@
 /* 톱니골 던전 — 주인공(SEFO·BERRI·허조교·MOSHEE, js/heroes.js): 리깅 모델 + idle/run 블렌딩 + 프로시저럴 덧칠(기울기·통통·스쿼시·반동·맞음·큰 소리 점프·쉬기)
-   11-16 베리: 같은 뼈 이름이라 SEFO 동작 9개를 그대로 씀(tools/build_berri.py). 딸기 막대(베리 마라카스)는 GLB 안에서 RightHand 뼈 자식 — 손을 따라감
-   11-16 MOSHEE: 큐브 머리 앞 화면판(moshee_face_screen, Head 뼈 자식)의 그림을 표정 아틀라스 7칸(tools/build_moshee.py)에서 골라 보임(PL.face) — 평소 웃음·소리 ^^·큰 소리 하트·안개 닿음 놀람·쉼 Z·이김 별눈·카드 윙크 */
+   11-16 베리: 같은 뼈 이름이라 SEFO 동작 9개를 그대로 씀. 딸기 막대(베리 마라카스)는 GLB 안에서 RightHand 뼈 자식 — 손을 따라감
+   11-16 MOSHEE: 큐브 머리 앞 화면판(moshee_face_screen, Head 뼈 자식)의 그림을 표정 아틀라스 7칸에서 골라 보임(PL.face) — 평소 웃음·소리 ^^·큰 소리 하트·안개 닿음 놀람·쉼 Z·이김 별눈·카드 윙크 */
 (function () {
   'use strict';
   const TG = window.TG, T = THREE;
@@ -343,7 +343,7 @@
     const t = c.t || 0, inK = Math.min(1, t / 0.18), outK = c.dur > 8 ? 1 : Math.min(1, Math.max(0, (c.dur - t) / 0.15)), k = inK * outK * (TG.G && (TG.G.cu || TG.G.uqPose) ? 1 : 0); PL.cuPoseK = k; if (k <= 0) return; // 11-25 유니크 연출(G.uqPose)도 같은 덧칠
     const yaw = PL.yaw, fwd = poseF.set(TG.dm.sin(yaw), 0, TG.dm.cos(yaw)), right = poseR.set(TG.dm.cos(yaw), 0, -TG.dm.sin(yaw)), up = poseAx2.set(0, 1, 0);
     if (PL.__cuOps) { for (const [bn, ax, ang] of PL.__cuOps) rotW(B[bn], ax === 'r' ? right : ax === 'f' ? fwd : up, ang * k); return; } // 시험용 덮어쓰기(자세 맞추기)
-    if (c.name === 'helmet') { // 오른손을 헬멧 위로(톡톡) — 자세값은 캡처로 맞춤(11-24 스크래치 pose.py: 위팔 right −1.6·fwd +0.5, 아래팔 right −2.3)
+    if (c.name === 'helmet') { // 오른손을 헬멧 위로(톡톡) — 자세값은 캡처로 맞춤(11-24: 위팔 right −1.6·fwd +0.5, 아래팔 right −2.3)
       const tap = Math.abs(TG.dm.sin(t * 14)) * 0.2;
       rotW(B.RightArm, right, -1.6 * k); rotW(B.RightArm, fwd, 0.5 * k); rotW(B.RightForeArm, right, -(2.3 - tap) * k);
       rotW(B.Head, right, 0.1 * k); rotW(B.Spine02, right, -0.06 * k);
@@ -364,7 +364,7 @@
       const tap = TG.dm.sin(t * 13) * 0.18;
       rotW(B.RightArm, right, -1.15 * k); rotW(B.RightArm, fwd, -0.25 * k); rotW(B.RightForeArm, right, -(1.1 + tap) * k);
       rotW(B.Head, fwd, 0.14 * k); rotW(B.Spine02, right, -0.08 * k);
-    } else if (c.name === 'vee') { // 11-24 쎄니 「브이」: 오른손을 볼 옆으로(위팔 right −1.3·fwd −0.2, 아래팔 right −2.1 — 스크래치 pose.py 로 3벌 비교, fwd + 는 이 리그에서 손이 머리 뒤로 숨음) + 고개 갸웃·살짝 숙임(귀엽게)
+    } else if (c.name === 'vee') { // 11-24 쎄니 「브이」: 오른손을 볼 옆으로(위팔 right −1.3·fwd −0.2, 아래팔 right −2.1 — 3벌 비교, fwd + 는 이 리그에서 손이 머리 뒤로 숨음) + 고개 갸웃·살짝 숙임(귀엽게)
       const bob = TG.dm.sin(t * 8) * 0.05;
       rotW(B.RightArm, right, -1.3 * k); rotW(B.RightArm, fwd, -0.2 * k); rotW(B.RightForeArm, right, (-2.1 + bob) * k);
       rotW(B.Head, fwd, 0.22 * k); rotW(B.Head, right, 0.06 * k); rotW(B.Spine02, fwd, 0.06 * k);
@@ -605,7 +605,7 @@
   function buildProps() {
     const R = TG.R, B = PL.bones || {};
     const keep = (g) => g.traverse((o) => { if (o.isMesh && !o.userData.isOutline) { o.castShadow = true; o.renderOrder = 9; PL.mats.push(o.material); } else if (o.userData.isOutline) { o.renderOrder = 1; PL.outlines = PL.outlines || []; PL.outlines.push(o); } });
-    if (PL.hero.propNode) { // 베리 딸기 막대·세포 확성기(v0)·쎄니 소리굽쇠·MOSHEE 붐박스(RightHand 자식)·허조교 호루라기(Spine 자식)는 GLB 안 노드 (tools/build_hero.py) — 찾아서 소리 낼 때 톡 커지게만
+    if (PL.hero.propNode) { // 베리 딸기 막대·세포 확성기(v0)·쎄니 소리굽쇠·MOSHEE 붐박스(RightHand 자식)·허조교 호루라기(Spine 자식)는 GLB 안 노드  — 찾아서 소리 낼 때 톡 커지게만
       PL.model.traverse((o) => { if (o.name === PL.hero.propNode) PL.wand = o; });
       if (PL.wand) { PL.wandS0 = PL.wand.scale.clone(); if (PL.hero.propScale) { PL.wandS0.multiplyScalar(PL.hero.propScale); PL.wand.scale.copy(PL.wandS0); } } // 11-18 propScale: 세포 확성기 1.55배(GLB 확성기가 몸 대비 작아 들고 있는 느낌이 안 났음)
     }

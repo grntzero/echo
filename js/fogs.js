@@ -172,7 +172,7 @@
       // 단계별 표정(맞을수록 기가 꺾임): 심술 → 당황(땀방울) → 지쳐 울상. 무섭지 않게
       sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood },
       faces: [{ brow: true, mouth: 'pout' }, { brow: 'worry', mouth: 'o', sweat: true }, { brow: 'worry', lid: 0.26, mouth: 'wavy', sweat: true }] });
-    // 11-24 귀여운 보스(쎄니 「삐진 먹구름」·베리 「잠꾸러기 큰 나무」, 계획 v8 11쪽): 같은 포도송이 모양·같은 규칙 틀, 재질(표정 3벌)만 바꿔 끼움 — 새 3D 없음(크레딧 0)
+    // 11-24 귀여운 보스(쎄니 「삐진 먹구름」·베리 「잠꾸러기 큰 나무」, 계획 v8 11쪽): 같은 포도송이 모양·같은 규칙 틀, 재질(표정 3벌)만 바꿔 끼움 — 새 3D 없음
     //  먹구름: 삐짐(눈썹↘·삐죽) → 놀람(물감 맞음) → 웃음(친구) / 큰 나무: 쿨쿨(눈 감김) → 하품(반쯤 뜸) → 웃음. 무서운 얼굴 X
     const bossMatCloud = fogMat({ color: 0xd8dcee, key: 'bosscloud', rim: 0.55, spec: 0.6, flashCol: 'vec3(1.0, 0.9, 1.05)', gy0: '0.0', gy1: '4.6', cx: '0.0', cy: '2.3', cz: '-0.3', sep: 0.3, ey: 0.1, size: 0.205,
       sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ brow: true, mouth: 'pout' }, { mouth: 'o' }, { mouth: 'smile' }] });

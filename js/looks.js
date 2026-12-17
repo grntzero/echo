@@ -1,5 +1,5 @@
 /* 에코 제로 — 던전별 안개·보스 「모양」 표 (2026-11-24 대표 지시: 던전마다 일반 안개·보스 모양을 다르게)
-   · 전부 three.js 기본 도형 조합(크레딧 0) — 기존 툰 재질·외곽선·얼굴 셰이더를 그대로 쓰고 「몸 모양」만 바꿔 끼움(js/fogs.js F.setLook).
+   · 전부 three.js 기본 도형 조합 — 기존 툰 재질·외곽선·얼굴 셰이더를 그대로 쓰고 「몸 모양」만 바꿔 끼움(js/fogs.js F.setLook).
    · 그림만: 판정 반지름(RAD)·튼튼함·규칙·난수는 손대지 않음. 기록 재생과 무관.
    · 색: 안개 재질은 한 색(몸 색 × 단계 색) → 부품 색은 정점 색(color 속성)으로 — 「원하는 색 ÷ 몸 색」을 정점에 넣어 한 드로콜로 두 색 이상(값이 1 을 넘어도 됨, 상한 2.4).
    · 모양 한 줄 = TG.LOOKS.<던전 id> = { bubble, clump, echo, boss(몸), parts(보스 부품), spin(부품 돌림), bossC(보스 얼굴 중심), walk(걸음 7종 — 규칙, fogs.js), names(층 띠·시험용 이름) }. 없는 던전은 pipe(기존 모양). 지오메트리는 처음 쓸 때 한 번만 만들어 둠(fogs.js).
@@ -152,7 +152,7 @@
   // 지오메트리 만들기: kind = bubble|clump|echo|boss|parts. base = 재질 몸 색(보스는 던전 tint). 외곽선 법선까지 붙여 돌려줌
   LK.build = function (id, kind, base) {
     const L = LK[id] && LK[id].bubble ? LK[id] : LK.pipe;
-    const F3 = TG.M && TG.M.fog3 && TG.M.fog3[L === LK.pipe ? 'pipe' : id]; // 12-08 힉스필드 3D 졸개·보스(assets.js fogGeo) — 있으면 그 모양(얼굴·깜빡임은 fogs.js 셰이더 그대로)
+    const F3 = TG.M && TG.M.fog3 && TG.M.fog3[L === LK.pipe ? 'pipe' : id]; // 12-08 3D 졸개·보스(assets.js fogGeo) — 있으면 그 모양(얼굴·깜빡임은 fogs.js 셰이더 그대로)
     if (F3 && F3[kind]) { const g3 = F3[kind].clone(); TG.R.addOutlineNormals(g3); return g3; }
     const b = base != null ? base : BASE[kind];
     let g = kind === 'parts' ? merge(L.parts(), BASE.parts) : L[kind](b);

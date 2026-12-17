@@ -1,8 +1,8 @@
 /* 톱니골 던전 — 12-07 캐릭터 공격 개편(TG.H5): 포이·로키·킬라톤·해나·애나콘다 새 평타·필살기
-   기획 = _AI/작업/게임_톱니골던전/게임팀회의_20261207_캐릭터공격개편.md 「추천안」(대표 「추천대로」 확정). 구현 기록 = 캐릭터개편_20261207/기록.md
+   기획 = 게임팀회의_20261207_캐릭터공격개편.md 「추천안」(대표 「추천대로」 확정). 구현 기록 = 캐릭터개편_20261207/기록.md
    · heroes4.js(TG.H4)의 갈래에 붙음: H4.stat/fire/launch/update/sim/draw/init/reset 가 맨 앞(또는 끝)에서 H5 를 한 줄로 부름. 필살기는 H4.BIG 에 칸을 더함
      → heroes.js style.h4 · big 키가 아래 것일 때만 탐(로건·데타·세포·허조교·모쉬·베리·오드 기록·해시 영향 0)
-   · 규칙 쪽은 난수 0(시간·자리·id 순서만) — 기록 재생 같은 결과. 그림·소리만 TG.fr. 소리 = 코드 합성(사람 목소리 합성 X). 그림 = 코드 도형·기존 알갱이(크레딧 0)
+   · 규칙 쪽은 난수 0(시간·자리·id 순서만) — 기록 재생 같은 결과. 그림·소리만 TG.fr. 소리 = 코드 합성(사람 목소리 합성 X). 그림 = 코드 도형·기존 알갱이
    · 평타(style.h4)
      포이   note  「딸깍 음표」 초록 음표 2개가 가장 가까운 안개(없으면 보스)를 곡선으로 따라가 맞힘(빗나감 없음) · 사거리 9 · 간격 0.45 · 음표마다 세기 ×0.6 · 보스 ×0.8
      로키   bub   「속사포 말풍선」 짧은 말풍선 3갈래(±0.35) · 사거리 5.5 · 한 갈래 첫 안개 하나 · 간격 0.38 → 달리는 중 0.28 · 세기 ×0.75
@@ -430,7 +430,7 @@
     }
   };
 
-  // ════════ 그림(코드 도형 — 크레딧 0) ════════
+  // ════════ 그림(코드 도형) ════════
   let scene = null; const M = (H5.M = {});
   function canvasTex(w, h, fn) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; fn(cv.getContext('2d'), w, h); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; }
   function toon(c, o) { return TG.R.toon(Object.assign({ color: c, rim: 0.5, spec: 0.3, gain: 1.1 }, o || {})); }

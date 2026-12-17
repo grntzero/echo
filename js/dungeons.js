@@ -1,7 +1,7 @@
 /* 에코 제로 — 던전·난이도 10단계 데이터 (2026-11-24 세포 「메아리 체조 돔」 + 공통 틀). 세계관 정본 v1.1 2·3장, 계획 v8 12·13-2쪽.
    · 던전 1개 = 이 표 한 줄. 11-24 5인 던전 전부 open:true(「곧 열려요」 없음). 주민 8명 던전은 나중에 이 표에 줄만 더하면 됨(open:false 면 「곧 열려요」).
    · music = 배경 음악 자리. 값은 js/pack_audio.js 의 TG_AUDIO 키(= assets/audio/<키>.mp3). 파일이 없으면 js/audio.js 가 임시 루프를 코드로 만들어 같은 키에 넣음(A.TEMP_LOOPS).
-     → 대표 곡이 오면: assets/audio/bgm_dome_sefo.mp3 로 넣고 python3 tools/pack_assets.py → 이 파일은 안 고쳐도 됨(키가 같으면 임시 루프는 건너뜀).
+     → 대표 곡이 오면: assets/audio/bgm_dome_sefo.mp3 로 넣고 묶음 다시 만들기 → 이 파일은 안 고쳐도 됨(키가 같으면 임시 루프는 건너뜀).
    · 난이도 10단계(TG.LEVELS)는 모든 던전 공통. 숫자는 계획 v8 13-2쪽 표 그대로([추정] — 측정으로 맞춤). 단계 진행은 localStorage ez_lv_<던전> (깬 최고 단계).
    · 규칙 계산에 들어가는 값(hp·num·atk·floors)은 기록(G.rec.dun / G.rec.lv)에 같이 적혀 재생 때 같은 값으로 돎. */
 (function () {
@@ -91,7 +91,7 @@
     //  slowpoke: 안개 3마리 중 1마리는 느림보(크기 1.5·튼튼함 3·느림, 맞을수록 작아짐) · tiles: 밟으면 켜지는 리듬 타일(그림만) · boss.cute: 귀여운 보스(닿아도 안 아픔·게이지 차오름·끝나면 친구·같이 춤)
     sseni_hall: { id: 'sseni_hall', name: '별빛 댄스홀', owner: 'sseni', ownerName: '쎄니', color: '#a46bff', open: true, dir: '북서',
       tag: '쎄니 던전 · 댄스홀 비트를 되찾자', again: '쎄니 던전 · 별빛 비트',
-      music: { floor: 'bgm_hall_sseni', boss: 'bgm_boss_cute', end: 'sfx_twinkle_sseni' }, // floor = 임시 루프(AI 음악팀 신곡 오면 assets/audio/bgm_hall_sseni.mp3 만), boss = 밝은 귀여운 보스 음악(베리와 공통, 임시 루프), end = 반짝 효과음(합성)
+      music: { floor: 'bgm_hall_sseni', boss: 'bgm_boss_cute', end: 'sfx_twinkle_sseni' }, // floor = 임시 루프(음악팀 신곡 오면 assets/audio/bgm_hall_sseni.mp3 만), boss = 밝은 귀여운 보스 음악(베리와 공통, 임시 루프), end = 반짝 효과음(합성)
       floors: [null,
         { title: '1층 · 댄스홀 비트가 멈췄어요!', sub: '느림보 안개는 크고 느려요 — 맞힐수록 작아져요' },
         { title: '2층 · 미러볼 안개 등장!', sub: '노랑 별 안개도 같이 와요 — 리듬 타일을 밟아요!' },
@@ -104,7 +104,7 @@
     //  seed: 무리마다 씨앗 안개 1마리(작고 열매 위에 콩콩) — 퐁 하면 「열매 익었다!」 + 꽃 자국(밟으면 회복, flowers.js)
     berri_orchard: { id: 'berri_orchard', name: '베리 과수원', owner: 'berri', ownerName: '베리', color: '#ff7fb6', open: true, dir: '북서',
       tag: '베리 던전 · 열매 익는 소리를 되찾자', again: '베리 던전 · 열매 익는 소리',
-      music: { floor: 'bgm_orchard_berri', boss: 'bgm_boss_cute', end: 'sfx_maraca_berri' }, // floor = 임시 루프(AI 음악팀 신곡 오면 assets/audio/bgm_orchard_berri.mp3 만), end = 마라카스 샤카샤카 + 톡(합성)
+      music: { floor: 'bgm_orchard_berri', boss: 'bgm_boss_cute', end: 'sfx_maraca_berri' }, // floor = 임시 루프(음악팀 신곡 오면 assets/audio/bgm_orchard_berri.mp3 만), end = 마라카스 샤카샤카 + 톡(합성)
       floors: [null,
         { title: '1층 · 열매 익는 소리가 멈췄어요!', sub: '씨앗 안개가 열매 위에 콩콩 — 퐁 하면 열매가 익어요' },
         { title: '2층 · 열매 송이 뭉치가 언덕을 굴러와요!', sub: '씨앗 안개도 같이 와요 — 터지면 열매 둘로' },

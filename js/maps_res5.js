@@ -1,5 +1,5 @@
-/* 에코 제로 — 주민 던전 맵 5개 (2026-12-06 주민5던전, 던전 아트 작업자 · 설계 `_AI/작업/게임_톱니골던전/주민5명_20261202/던전설계_5명.md` — 맨 위 「독립 검토 2명 반영」 표 우선)
-   · js/maps_res.js 바로 뒤. maps.js 틀(AR.mapKit)·arena.js 도우미(AR.kit add/addFar/mergeLists)를 그대로 씀 — 전부 기본 도형 + 캔버스 텍스처(크레딧 0)
+/* 에코 제로 — 주민 던전 맵 5개 (2026-12-06 주민5던전, 던전 아트 작업자 · 설계 `주민5명_20261202/던전설계_5명.md` — 맨 위 「독립 검토 2명 반영」 표 우선)
+   · js/maps_res.js 바로 뒤. maps.js 틀(AR.mapKit)·arena.js 도우미(AR.kit add/addFar/mergeLists)를 그대로 씀 — 전부 기본 도형 + 캔버스 텍스처
    · 규칙 0 변경: 충돌 자리(AR.SPOTS)·범위 공통, 그 자리에 설계서 소품(그림은 충돌 반지름 안). 남쪽 벽 ≤ 1.6. 층별 그룹(flGroup/flMesh). 꾸밈 난수는 TG.fr/fra·seeded 만
    · 규칙 장치 자리(game.js 와 맞춤, 그림만 — 규칙 값은 읽기만): DETA 분수 노즐 = AR.vents2 4곳 · HAENA 햇살 부채꼴 = (0,0)에서 G.r5.tT/per 각도(G.inSun 과 같은 식) · ROGUN 레인선 빨강(빠르게)·파랑(천천히) = G.r5.tT % per
    · 글자 X(전광판 칸·번호는 불빛 칸·점으로), 뱀·항아리·천막 X, 해시계·시계 눈금 X(HAENA), 그래피티 X(WOAD) */

@@ -21,13 +21,13 @@
 
   // ── 11-24 던전 배경 음악 임시 루프(코드 합성) ──
   // 던전표(js/dungeons.js music.floor)의 키가 TG_AUDIO 에 없을 때만 여기서 만들어 같은 키(A.buffers[키])에 넣음 → A.bgm(키)는 그대로.
-  // 대표 곡이 오면 assets/audio/<키>.mp3 를 넣고 tools/pack_assets.py → 이 합성은 자동으로 건너뜀(A.tempUsed 에 안 남음). 소리 크기는 bgm_battle 의 RMS 에 맞춤.
+  // 대표 곡이 오면 assets/audio/<키>.mp3 를 넣고 묶음 다시 만들기 → 이 합성은 자동으로 건너뜀(A.tempUsed 에 안 남음). 소리 크기는 bgm_battle 의 RMS 에 맞춤.
   A.tempUsed = {};
   A.TEMP_LOOPS = {
     bgm_dome_sefo: { bpm: 126, bars: 8, make: domeSefoLoop }, // 세포 「메아리 체조 돔」 — 밝은 체조 시간(C 장조, 어린이 전체이용가)
     bgm_camp_gunner: { bpm: 116, bars: 8, make: campGunnerLoop }, // 11-24 허조교 「연병장 지하」 — 씩씩한 행진·구령 느낌(F 장조, 북·스네어 행진·황동 화음·구령 스탭). 대표 〈Boot Camp〉 오면 assets/audio/bgm_camp_gunner.mp3 만
     bgm_mirror_moshee: { bpm: 128, bars: 8, make: mirrorMosheeLoop }, // 11-24 모쉬 「거울 네온 미로」 — 네온 클럽·일렉 느낌(A 단조 파스텔, 쿵쿵 네 박·엇박 햇·아르페지오·패드). 대표 「moshi moshi」 오면 assets/audio/bgm_mirror_moshee.mp3 만
-    bgm_hall_sseni: { bpm: 124, bars: 8, make: hallSseniLoop }, // 11-24 쎄니 「별빛 댄스홀」 — 반짝반짝 별빛 댄스(D 장조, 종소리 아르페지오·통통 베이스·박수). AI 음악팀 신곡 오면 assets/audio/bgm_hall_sseni.mp3 만
+    bgm_hall_sseni: { bpm: 124, bars: 8, make: hallSseniLoop }, // 11-24 쎄니 「별빛 댄스홀」 — 반짝반짝 별빛 댄스(D 장조, 종소리 아르페지오·통통 베이스·박수). 음악팀 신곡 오면 assets/audio/bgm_hall_sseni.mp3 만
     bgm_orchard_berri: { bpm: 108, bars: 8, make: orchardBerriLoop }, // 11-24 베리 「베리 과수원」 — 상큼한 과수원(G 장조, 우쿨렐레 느낌 플럭·마림바 가락·셰이커). 신곡 오면 assets/audio/bgm_orchard_berri.mp3 만
     bgm_boss_cute: { bpm: 132, bars: 8, make: bossCuteLoop }, // 11-24 귀여운 보스(쎄니·베리 공통) — 밝은 보스 음악(C 장조, 신나는 네 박·밝은 화음·높은 종소리, 무섭지 않게). 곡 오면 assets/audio/bgm_boss_cute.mp3 만
     // 한 번 소리(sfx: true, sec 길이 — 크기는 sfx_bonk 최대치에 맞춤): 확대 연출 끝 효과음 자리(던전표 music.end)
@@ -35,7 +35,7 @@
     sfx_drop_moshee: { sfx: true, sec: 1.3, make: dropMosheeSfx }, // 모쉬: 자체 음원 드롭 1초 자리(저음 쿵 + 올라가는 반짝 + 화음 스탭)
     sfx_twinkle_sseni: { sfx: true, sec: 1.1, make: twinkleSseniSfx }, // 11-24 쎄니: 반짝 효과음(올라가는 종소리)
     sfx_maraca_berri: { sfx: true, sec: 1.0, make: maracaBerriSfx }, // 11-24 베리: 마라카스 샤카샤카 두 번 + 톡
-    // 11-25 유니크 ★ 목소리 **임시 자리**(js/unique.js U.DEFS[].voice): 녹음(대표 「필승!」·허조교·모쉬·쎄니·베리 보호자, 각 1~1.5초·−15 LUFS)이 오면 assets/audio/uq_<id>.mp3 넣고 tools/pack_assets.py → 이 합성은 자동으로 건너뜀. 사람 목소리 합성 X — 짧은 「부름」 효과음(말렛 두 음 + 북/반짝) + 말풍선 자막
+    // 11-25 유니크 ★ 목소리 **임시 자리**(js/unique.js U.DEFS[].voice): 녹음(대표 「필승!」·허조교·모쉬·쎄니·베리 보호자, 각 1~1.5초·−15 LUFS)이 오면 assets/audio/uq_<id>.mp3 넣고 묶음 다시 만들기 → 이 합성은 자동으로 건너뜀. 사람 목소리 합성 X — 짧은 「부름」 효과음(말렛 두 음 + 북/반짝) + 말풍선 자막
     uq_sefo: { sfx: true, sec: 0.8, make: uqCallSefo },     // 세포 「필승!」: 밝은 기합 두 음(C→G) + 북 둥 한 번(고함 X)
     uq_gunner: { sfx: true, sec: 0.8, make: uqCallGunner }, // 허조교 「전원 집합!」: 호루라기 짧게 두 번 + 말렛 한 음
     uq_moshee: { sfx: true, sec: 0.8, make: uqCallMoshee }, // 모쉬 「픽셀 폭죽!」: 픽셀 아르페지오 올라감 + 작은 쿵
@@ -43,7 +43,7 @@
     uq_berri: { sfx: true, sec: 0.8, make: uqCallBerri },   // 베리 「베리 비!」: 마림바 두 음 + 마라카스 톡톡
     uq_sefo_kids: { sfx: true, sec: 0.9, make: uqCallSefoKids }, // 11-26 세포 「세포키즈 출동!」(2번째 연출): 호루라기 삑 짧게 + 박수 둘 + 말렛 세 음 올라감(아이 목소리 X — 효과음만). 대표 녹음 오면 assets/audio/uq_sefo_kids.mp3
     sfx_kids_stomp: { sfx: true, sec: 0.6, make: kidsStompSfx },   // 11-26 세포키즈 다 같이 「쿵!」: 낮은 북 둥 + 박수 한 번 + 반짝
-    // 11-28 주민 던전 3개 임시 루프·끝 효과음(던전설계.md 1~3절). 본인 음원 오면 assets/audio/<키>.mp3 만 넣고 tools/pack_assets.py (권리 확인 뒤). 사람 목소리 합성 X
+    // 11-28 주민 던전 3개 임시 루프·끝 효과음(던전설계.md 1~3절). 본인 음원 오면 assets/audio/<키>.mp3 만 넣고 묶음 다시 만들기 (권리 확인 뒤). 사람 목소리 합성 X
     bgm_dial_poy: { bpm: 120, bars: 8, make: dialPoyLoop },          // POY 「다이얼 기관실」 — 부드러운 하우스/로파이(Eb 장조, 일렉피아노 화음·부드러운 킥·딸깍 햇·필터 열림)
     bgm_train_loki: { bpm: 132, bars: 8, make: trainLokiLoop },      // LOKI 「말풍선 객차」 — 빠른 트레인 비트(G 단조 밝은 쪽, 칙-칙-폭-폭 셰이커·브라스 스탭·콜앤리스폰스 자리는 브라스로)
     bgm_jungle_killaton: { bpm: 122, bars: 8, make: jungleKillatonLoop }, // KILLATON 「정글 온실」 — 정글 퍼커션 하우스(F 장조, 봉고·콩가·셰이커·둥근 베이스·마림바·떼창 패드)

@@ -1,6 +1,6 @@
 /* 에코 제로 공성전 PVP 시제품 — 화면·조작·HUD (2026-12-07, PVP시제품_20261207)
    규칙은 js/pvp_sim.js(TG.PVPS). 여기는 그리기만: 규칙 값을 읽어 모양을 맞추고, 사건(S.ev)으로 연출.
-   그림: 기존 세포·오드 3D 모델(pack_models / pack_hero_woad) + 코드 도형(성·안개 친구·길) — 크레딧 0.
+   그림: 기존 세포·오드 3D 모델(pack_models / pack_hero_woad) + 코드 도형(성·안개 친구·길).
    전체이용가: 「피」 말·붉은 연출 없음. 쓰러짐 = 「퐁!」 별이 되어 성으로. */
 (function () {
   'use strict';
@@ -113,8 +113,8 @@
   function mesh(geo, mat, ol) { const m = new T.Mesh(geo, mat); m.castShadow = true; m.userData.ol = ol === false ? 0 : (ol || 1.12); return m; }
   function outlineAll(root) { const L = []; root.traverse((o) => { if (o.isMesh && o.userData.ol) L.push(o); }); L.forEach((o) => { R().addOutline(o, o.userData.ol); o.userData.ol = 0; }); }
 
-  // ───────── 힉스필드 그림 (대표 12-07: 맵·관객 힉스필드로, 퀄리티 올려) ─────────
-  // 카메라는 옆으로만 따라가고 돌지 않음 → 카메라 쪽을 보는 그림판(2.5D). 그림 원본·프롬프트: ai_생성/
+  // ───────── 그림 (대표 12-07: 맵·관객 새 그림으로, 퀄리티 올려) ─────────
+  // 카메라는 옆으로만 따라가고 돌지 않음 → 카메라 쪽을 보는 그림판(2.5D).
   const FEST = {}, FA = { stage0: 1024 / 696, stage1: 1024 / 625, spk: 210 / 512, booth: 512 / 435, truss: 183 / 512, gate: 768 / 454, flag: 243 / 384, truck: 511 / 512, fan0: 177 / 256, fan1: 166 / 256, fan2: 145 / 256, fan3: 167 / 256, fan4: 193 / 256, fan5: 200 / 256 };
   const CAMQ = (() => { const c = new T.PerspectiveCamera(); c.position.set(0, 30, 25); c.lookAt(0, 0, -1.5); return c.quaternion.clone(); })();
   const CUP = new T.Vector3(0, 1, 0).applyQuaternion(CAMQ), CNR = new T.Vector3(0, 0, 1).applyQuaternion(CAMQ);
@@ -122,8 +122,8 @@
     const L = new T.TextureLoader(); $('ldp').textContent = '무대 꾸미는 중…'; // 12-10 검토 I: 100% 에서 멈춘 것처럼 보였음
     return Promise.all(Object.keys(FA).concat(['grass', 'tg_cobble', 'tg_checker', 'tg_emblem']).map((n) => new Promise((ok) => L.load('img/fest/' + n + (n === 'grass' ? '.jpg' : '.webp'), (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; FEST[n] = t; ok(); }, undefined, () => ok()))));
   }
-  // 힉스필드 SAM 3D로 만든 진짜 입체 모델(GLB) — 관객 6종·조명 트러스·푸드트럭
-  const MDL = {}, MDLF = { fan0: '10_fan1_meshy', fan1: '11_fan2_meshy', fan2: '12_fan3_meshy', fan3: '13_fan4_meshy', fan4: '14_fan5_meshy', fan5: '15_fan6_meshy', fan6: '16_fan7_meshy', fan7: '17_fan8_meshy', fan8: '18_fan9_meshy', arch: '19_arch_meshy', truss: '05_truss_meshy', truck: '08_truck_meshy', spk: '03_speaker_meshy', stage0: '01_stage_blue_meshy', stage1: '02_stage_purple_meshy', booth: '04_booth_meshy', gate: '06_gate_meshy', flag: '07_flag_meshy' };
+  // 진짜 입체 모델(GLB) — 관객 6종·조명 트러스·푸드트럭
+  const MDL = {}, MDLF = { fan0: '10_fan1', fan1: '11_fan2', fan2: '12_fan3', fan3: '13_fan4', fan4: '14_fan5', fan5: '15_fan6', fan6: '16_fan7', fan7: '17_fan8', fan8: '18_fan9', arch: '19_arch', truss: '05_truss', truck: '08_truck', spk: '03_speaker', stage0: '01_stage_blue', stage1: '02_stage_purple', booth: '04_booth', gate: '06_gate', flag: '07_flag' };
   function mdlLoad() {
     const L = new T.GLTFLoader();
     return Promise.all(Object.keys(MDLF).map((n) => new Promise((ok) => L.load('models/fest/' + MDLF[n] + '.glb', (g) => {
@@ -158,7 +158,7 @@
     const CONF = ['#ff5fa2', '#ffd23f', '#46c8ff', '#7dffb0', '#a46bff', '#ff8a3d'];
     const tex = R().canvasTex(2048, 1024, (g, w, h) => {
       g.fillStyle = '#e39a6e'; g.fillRect(0, 0, w, h);
-      const gi = FEST.tg_cobble && FEST.tg_cobble.image; if (gi) { for (let x = 0; x < w; x += 150) for (let y = 0; y < h; y += 150) g.drawImage(gi, x, y, 150, 150); g.fillStyle = 'rgba(120,70,60,0.12)'; g.fillRect(0, 0, w, h); } // 12-10 톱니골 돌바닥(힉스필드 그림)
+      const gi = FEST.tg_cobble && FEST.tg_cobble.image; if (gi) { for (let x = 0; x < w; x += 150) for (let y = 0; y < h; y += 150) g.drawImage(gi, x, y, 150, 150); g.fillStyle = 'rgba(120,70,60,0.12)'; g.fillRect(0, 0, w, h); } // 12-10 톱니골 돌바닥(그림)
       const zy = (z) => h / 2 + (z / 45) * (h / 2);
       // 바닥 매트(관객 구역 바닥판): 연보라 판 + 줄눈
       const y0 = zy(-M.ZW - 0.8), y1 = zy(M.ZW + 0.8);
@@ -166,7 +166,7 @@
       if (ci) { g.save(); g.beginPath(); g.rect(0, y0, w, y1 - y0); g.clip(); for (let x = 0; x < w; x += cs) for (let y = y0; y < y1; y += cs) g.drawImage(ci, x, y, cs, cs); g.restore(); g.fillStyle = 'rgba(246,236,222,0.42)'; g.fillRect(0, y0, w, y1 - y0); } // 검토 K: 빨강 안개 친구·흰 고리가 묻혀 더 연하게 // 12-10 톱니골 체크 타일(연하게 — 안개 친구·캐릭터가 묻히지 않게)
       else { g.fillStyle = '#efe0cc'; g.fillRect(0, y0, w, y1 - y0); }
       for (const yy of [y0, y1]) { const gr = g.createLinearGradient(0, yy - 9, 0, yy + 9); gr.addColorStop(0, '#8a5a1c'); gr.addColorStop(0.35, '#ffd977'); gr.addColorStop(0.65, '#d9a034'); gr.addColorStop(1, '#6e4614'); g.fillStyle = gr; g.fillRect(0, yy - 9, w, 18); g.fillStyle = '#fff1b8'; for (let x = 18; x < w; x += 64) { g.beginPath(); g.arc(x, yy, 3.2, 0, 6.29); g.fill(); } } // 황동 테두리 + 리벳
-      // 가운데 톱니 문장(힉스필드 그림) + 양쪽 작게
+      // 가운데 톱니 문장(그림) + 양쪽 작게
       const ei = FEST.tg_emblem && FEST.tg_emblem.image; if (ei) { const es = (y1 - y0) * 0.6; g.globalAlpha = 0.5; g.drawImage(ei, w / 2 - es / 2, h / 2 - es / 2, es, es); g.globalAlpha = 0.3; for (const ex of [0.27, 0.73]) g.drawImage(ei, w * ex - es * 0.22, h / 2 - es * 0.22, es * 0.44, es * 0.44); g.globalAlpha = 1; }
       else { g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillText('ECHO ZERO', w / 2, h / 2); }
       // 꽃가루
@@ -292,12 +292,12 @@
     { const hb = new T.Mesh(new T.RingGeometry(M.HOME - 0.5, M.HOME + 0.15, 64), new T.MeshBasicMaterial({ color: 0x1b1424, transparent: true, opacity: 0.35, depthWrite: false })); hb.rotation.x = -Math.PI / 2; hb.position.y = 0.025; hb.userData.homeBack = 1; home.userData.back = hb; } // 검토 K: 체크 타일 위 구역 원 테두리
     home.rotation.x = -Math.PI / 2; home.position.y = 0.04; root.add(home); root.add(home.userData.back);
     scene.add(root); outlineAll(g);
-    // 힉스필드 무대 그림으로 바꿈 — 코드 무대는 숨기고 무빙 빔만 남김
+    // 무대 그림으로 바꿈 — 코드 무대는 숨기고 무빙 빔만 남김
     g.children.forEach((o) => { if (!beams.includes(o)) o.visible = false; });
     const sz = -3.2, sh = 12.5, sw = sh * FA['stage' + team];
     const S3 = MDL['stage' + team]; let bossP = onArt(0, sz, sh * 0.2, 1.2);
     screen.removeFromParent(); screen.rotation.set(0, 0, 0); screen.visible = true; root.add(screen);
-    if (S3) { // 힉스필드 Meshy 7 진짜 3D 무대
+    if (S3) { // 진짜 3D 무대
       const H3 = sw * 0.92 / S3.w, D3 = H3 * S3.d, cz = sz - 1.6, st = new T.Mesh(S3.geo, S3.mat); st.scale.setScalar(H3); st.position.set(0, 0, cz); st.castShadow = st.receiveShadow = true; root.add(st);
       blob(0, cz, sw * 0.55, root);
       screen.scale.set(sw * 0.36 / 8.6, sh * 0.27 / 4.8, 1); screen.position.set(0, H3 * 0.47, cz - D3 * 0.3); screen.rotation.x = -0.2;
@@ -310,7 +310,7 @@
     }
     const SH0 = 1.25, sg = new T.PlaneGeometry(SH0 * 2.0, SH0); sg.translate(0, SH0 / 2, 0);
     const K3 = MDL.spk, st3 = MDL['stage' + team];
-    if (K3 && st3) { // 힉스필드 3D 스피커 탑을 가로로 6조각 — 칸마다 따로 떨어짐
+    if (K3 && st3) { // 3D 스피커 탑을 가로로 6조각 — 칸마다 따로 떨어짐
       const Ht = 7.2, band = Ht / LAYERS, H3 = sw * 0.92 / st3.w, cz = sz - 1.6;
       if (!K3.bands) { const ng = K3.geo.toNonIndexed(), P0 = ng.attributes.position, keys = Object.keys(ng.attributes), parts = []; for (let b = 0; b < LAYERS; b++) parts.push(keys.reduce((o, k) => (o[k] = [], o), {}));
         // 칸 경계를 넘는 큰 삼각형은 잘게 나눠서(가는 조각 선이 안 남게) 칸에 넣음
@@ -381,7 +381,7 @@
     else if (stood) { body.rotation.x = Math.PI / 4; root.scale.setScalar(5.0 / 6.4); }
     else root.scale.setScalar(k);
     let by = -bb.min.y; if (stood) { body.updateMatrixWorld(true); const b2 = new T.Box3().setFromObject(body); by = -b2.min.y; }
-    body.position.y = flat ? sz.z * 0.45 : by; root.rotation.y = 0; // 앞(+z) → 카메라 쪽(힉스필드 무대 그림 위)
+    body.position.y = flat ? sz.z * 0.45 : by; root.rotation.y = 0; // 앞(+z) → 카메라 쪽(무대 그림 위)
     root.position.copy(v.bossP); v.g.add(root); outlineAll(body);
     v.boss = { root, body, parts, spin: L.spin !== false, k, flat, y0: body.position.y, rx0: body.rotation.x, name: (L.names && L.name) || '' };
   }

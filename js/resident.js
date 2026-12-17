@@ -1,20 +1,20 @@
 /* 에코 제로 — 주민 던전 주인 3D (2026-11-28 주민던전): 포이·로키·킬라톤은 플레이 캐릭터가 아니라 던전 주인 → 입구에서 반기고(손 흔듦) 끝 확대 때 옆에서 같이 환호.
    · 그림만: 규칙·난수(TG.sr)·기록과 무관(꾸밈 난수 TG.fr 만). 충돌 없음(서 있는 자리는 맨홀 옆 빈 자리).
-   · 모델 = js/pack_hero_<id>.js(tools/pack_assets.py HERO_SPLIT, 주인공과 같은 Meshy 24뼈 + 옛 SEFO 동작 9개 — tools/build_res.py). 묶음이 없거나 못 풀면 2D 초상(hud.js H.resSay)만 나옴
+   · 모델 = js/pack_hero_<id>.js(묶음 나누기, 주인공과 같은 24뼈 + 옛 SEFO 동작 9개). 묶음이 없거나 못 풀면 2D 초상(hud.js H.resSay)만 나옴
    · 키: 어른 주민 2.75(허조교 2.78·모쉬 2.7 과 같은 무리, 2.4등신 — 주민던전_20261128/3D/라인업_3D_비교.png) */
 (function () {
   'use strict';
   const TG = window.TG, T = THREE;
   const RS = (TG.RES = { on: false, id: null, mode: null, t: 0, ready: {}, vis: null });
   const HEIGHT = { poy: 2.75, loki: 2.75, killaton: 2.62, // 킬라톤은 3D 머리가 작게 나와(2.71등신) 머리 1.15배 + 키를 낮춰 같은 키로(세포 0.82 때와 같은 방식, 3D_기록.md)
-    // 12-06 주민 5명(주민5명_20261202/3D/<ID>/소품마감/<id>_game_final.glb — 깃발·보드는 GLB 안 뼈 자식 소품). 측정 = 주민5던전_20261206 기록(정면 직교 렌더 + 시안4 meas.py, 같은 자로 POY 2.44·허조교 2.38)
+    // 12-06 주민 5명(주민5명_20261202/3D/<ID>/소품마감/<id>_game_final.glb — 깃발·보드는 GLB 안 뼈 자식 소품). 측정 = 주민5던전_20261206 기록(정면 직교 렌더, 같은 자로 POY 2.44·허조교 2.38)
     rogun: 2.68,     // 3D 머리 작음(2.58등신) → 머리 1.08배(2.46) + 키 낮춰 같은 겉키(bbox 3.39 → 3.30)
     annaconda: 2.75, // 긴 머리 포함 2.50등신 — 그대로
     haena: 2.93,     // 12-06 수정2(대표: 머리 장식 포함으로 재서 얼굴이 작아 보임) — 톱니 원반을 뺀 순수 머리(머리카락 위~턱)로 다시 잼: 원반 뺀 겉키 3.02(다른 어른 3.29)·2.66등신·얼굴 폭 0.85 → 머리 1.06배 + 키 2.93 = 원반 뺀 겉키 3.29·2.56등신(ANNACONDA 2.61·POY 2.52·WOAD 2.55 무리)·얼굴 폭 0.94(ANNACONDA 1.00). 원반은 머리 뼈에 같이 묶여 있어 같이 1.06배 · 원반 포함 겉키 3.60(장식이라 키 맞춤에서 뺌) · 측정 = 주민5명_20261202/던전5개_기록.md 수정2 절
     deta: 2.88,      // 모히칸 낮춰 bbox 3.14(다른 사람 3.30) → 2.88 로 겉키 맞춤(모히칸 포함 2.31등신, 몸 Head 뼈 높이 1.96 = 허조교 1.98·POY 2.02 무리)
     woad: 2.75 };    // 머리 숱 포함 2.44등신(= POY) — 그대로
   const HEADS = { killaton: 1.15, rogun: 1.08, haena: 1.06 };
-  // 손 소품(3D 생성에서 빠짐 → 코드 도형으로, 크레딧 0): 포이 은색 다이얼(왼손) · 로키 금 마이크(오른손) · 킬라톤 LP(왼손). 뼈 자식(모델 단위 — 키 1 기준)
+  // 손 소품(3D 모델에 없음 → 코드 도형으로): 포이 은색 다이얼(왼손) · 로키 금 마이크(오른손) · 킬라톤 LP(왼손). 뼈 자식(모델 단위 — 키 1 기준)
   function prop(id) {
     const R = TG.R, g = new T.Group();
     const M = (c, o) => R.toon(Object.assign({ color: c, rim: 0.5, spec: 0.5, gain: 1.1 }, o || {}));
@@ -43,7 +43,7 @@
     return pg;
   };
   // 11-28 포즈판: 주인 대표 포즈(시안1 그대로 — LOKI 오른손 마이크 들기 · KILLATON 오른손 엄지척 · POY 왼손 다이얼 앞으로 내밀기).
-  //   그림만·크레딧 0: 동작 클립 위에 「포즈 팔」 위팔·아래팔 뼈만 겹쳐 돌림(반대 팔·몸·다리는 클립 그대로 — 입구 손 흔들기·끝 환호 유지).
+  //   그림만: 동작 클립 위에 「포즈 팔」 위팔·아래팔 뼈만 겹쳐 돌림(반대 팔·몸·다리는 클립 그대로 — 입구 손 흔들기·끝 환호 유지).
   //   방향 = 주인 바닥(root) 기준(앞 +z · 위 +y, 캐릭터 오른쪽 = −x). 소품은 손 뼈 자식 그대로 두고 방향만 바닥 기준으로 맞춤(마이크 머리 위로·다이얼 얼굴 위앞으로·엄지 위로).
   //   KILLATON 엄지척 = 오른손에 코드 도형 주먹+엄지(손가락 뼈가 없음). LP 는 왼손 그대로.
   const POSE = {
@@ -161,7 +161,7 @@
   // 11-30 대표: 카드 화면 수정만 먼저 공개 → 광장 주민은 꺼 둠(광장 전체를 나중에 새로 설계). 코드는 그대로 남김(재사용).
   //   꺼짐 = 광장에 주민 X · 주민 묶음(pack_hero_poy/loki/killaton 7.8MB)을 타이틀에서 미리 안 받음(던전 들어갈 때 예전처럼 RS.preload) · game.js 타이틀 카메라 고정 2줄도 예전 동작
   TG.PLAZA_RES = false; // ← 설정 한 줄(true = 광장 주민 켬)
-  if (/[?&]plaza=1(&|$)/.test(location.search)) TG.PLAZA_RES = true; // 시험용 켜기(?plaza=1 — 광장주민_20261129/test_plaza.py)
+  if (/[?&]plaza=1(&|$)/.test(location.search)) TG.PLAZA_RES = true; // 시험용 켜기(?plaza=1)
   const PLAZA_IDS = ['killaton', 'poy', 'loki']; // 자리 고르는 순서(남동 자리가 좁아 킬라톤 먼저)
   const PLAZA_DUN = { poy: 'poy_dial', loki: 'loki_train', killaton: 'killaton_jungle', rogun: 'rogun_track', annaconda: 'annaconda_stage', haena: 'haena_sunrise', deta: 'deta_pool', woad: 'woad_skate' }; // 12-06 주민 5명 던전(dungeons_res5.js) — 옛 광장(PLAZA_IDS)엔 안 세움(꺼 둔 설계)
   // 자리 = 화면에 맞춰 고름(plazaSolve): 광장 바닥 후보 칸 중 ① 던전 방향(동·남동)에 가깝고 ② 타이틀 글·단추·쎌 말풍선(3줄까지)·안내 줄과 안 겹치고(카메라 흔들림 양 끝 둘 다)

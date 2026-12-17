@@ -1,5 +1,5 @@
 /* 톱니골 던전 — 리믹스 카드(레벨업 3택1) 28종 = 공통 7 + 함께하는 친구 3(POY 다이얼 링·WOAD 거품 자국·ROGUN 째깍 원판) + 모쉬 기존 2 + 11-18 새 16(전용 13 + 공통 3)
-   sim = 규칙 계산(1/60초, 난수는 TG.sr 만) / draw = 그리기. 아이콘은 캔버스로 직접 그림(0크레딧)
+   sim = 규칙 계산(1/60초, 난수는 TG.sr 만) / draw = 그리기. 아이콘은 캔버스로 직접 그림
    11-18 리믹스 카드 28종(리믹스카드_기획_20261117.md·계획 v4 3~4쪽, 대표 「진행해」): 전용은 hero 칸, 3택1 에 전용은 최대 1장(C.offer). 수치는 기획 그대로, 밸런스 측정(기록.md)으로 맞춘 것만 주석에 적음
      세포  echo 확성기 메아리(파동이 끝에서 튕겨 돌아옴 35/50/60%, 돌아온 파동은 원래 파동이 맞힌 안개는 다시 안 맞힘) · beat 34 박자(3초 안 연속 퐁 1겹씩 +5/8/10%, 최대 3겹=+30% 상한, 3단은 34연속 때 음표 비) · run 세포런(2초 쉬지 않고 달리면 이동 +2%·파동 범위 +1.5%, 2/3/4겹, 이동은 「이동 빠르게」와 합쳐 +45% 상한)
      허조교 stun 올려놔!(멈춤 0.5→0.7/0.9/1.1초, 보스는 절반) · line 줄 맞춰!(멈춤 둘레 +25/50/75%) · whistle2 호루라기 두 번(0.15초 뒤 2번째 고함 50/75/100%, 3단은 멈춤까지+간격 +10%)
@@ -513,7 +513,7 @@
     [[34, 44], [64, 44], [94, 44]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x - 13, y - 14); c.lineTo(x + 13, y - 14); c.quadraticCurveTo(x + 17, y - 14, x + 17, y - 9); c.lineTo(x + 17, y + 8); c.quadraticCurveTo(x + 17, y + 13, x + 13, y + 13); c.lineTo(x, y + 13); c.lineTo(x - 8, y + 24); c.lineTo(x - 7, y + 13); c.lineTo(x - 13, y + 13); c.quadraticCurveTo(x - 17, y + 13, x - 17, y + 8); c.lineTo(x - 17, y - 9); c.quadraticCurveTo(x - 17, y - 14, x - 13, y - 14); c.closePath(); ol(c, '#ff5a4a', 6); });
     c.beginPath(); c.moveTo(64, 78); c.lineTo(64, 110); c.moveTo(50, 96); c.lineTo(64, 80); c.lineTo(78, 96); c.lineWidth = 13; c.strokeStyle = INK; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); c.lineWidth = 6; c.strokeStyle = '#8cf06a'; c.stroke();
   };
-  // 12-06 주민4플레이 전용 카드 12장 아이콘(순한 그림 — 공·콘다·햇님·물풍선, 0크레딧)
+  // 12-06 주민4플레이 전용 카드 12장 아이콘(순한 그림 — 공·콘다·햇님·물풍선)
   function circ(c, x, y, r, fill, w) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); ol(c, fill, w); }
   function ball(c, x, y, r) { circ(c, x, y, r, '#ffffff', 6); c.save(); c.beginPath(); c.arc(x, y, r - 3, 0, Math.PI * 2); c.clip(); ['#3d7bff', '#ffd23f', '#ff5a4a'].forEach((col, i) => { c.fillStyle = col; c.fillRect(x - r + i * (2 * r / 3), y - r, 2 * r / 3 + 1, 2 * r); }); c.restore(); circ(c, x, y, r, null, 6); }
   function konda(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); c.beginPath(); c.moveTo(-34, 18); c.quadraticCurveTo(-14, -6, 0, 12); c.quadraticCurveTo(14, 30, 26, 4); c.lineWidth = 22; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke(); c.lineWidth = 13; c.strokeStyle = '#ff8cc4'; c.stroke(); circ(c, 30, -4, 15, '#ff8cc4', 6); heart(c, 25, -7, 5, '#f2459b'); heart(c, 36, -7, 5, '#f2459b'); c.restore(); }

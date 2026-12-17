@@ -216,7 +216,7 @@
     H.walNote.textContent = ((W.data.gift | 0) ? '베타 선물 톱니 ' + W.data.gift + '개 받았어요 · ' : '') + '같은 톱니 5개 → 윗등급 1개 · 보호자께: 하루 ' + W.DAY_FULL + '판까지 톱니 100%, 그 뒤엔 30% — 쎌이 쉬는 시간을 안내해요';
   };
   // ── 11-30 능력 별 화면(능력별_20261130 기획 1장 · 회의록 「아이가 보는 화면 1장」): 남은 별 · 큰 칸 4개(확성기·방패·신발·박자 바늘) · 동그라미 25개(10 큰·10 중간·5 작은) · −1 · 골고루 · 다 꺼내기(공짜) · 좋아! · 쎌 한 줄(게임 안 쎌 반말)
-  //   그림은 코드 도형(SVG) + 기존 쎌 표정 — 크레딧 0. 판 안에서는 안 열림(광장 지갑 화면에서만)
+  //   그림은 코드 도형(SVG) + 기존 쎌 표정. 판 안에서는 안 열림(광장 지갑 화면에서만)
   const ST_ICO = {
     power: '<svg viewBox="0 0 48 48"><path d="M8 19 h7 l15 -9 v28 l-15 -9 h-7 z" fill="#ff8a5b" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/><path d="M35 17 q5 7 0 14 M39 12 q9 12 0 24" fill="none" stroke="#1b1424" stroke-width="3" stroke-linecap="round"/></svg>',
     guard: '<svg viewBox="0 0 48 48"><path d="M24 5 l16 6 v11 c0 11 -7 18 -16 21 c-9 -3 -16 -10 -16 -21 v-11 z" fill="#5fc6ff" stroke="#1b1424" stroke-width="3" stroke-linejoin="round"/><path d="M24 12 v25 M15 20 h18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.85"/></svg>',

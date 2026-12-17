@@ -6,7 +6,7 @@
    11-16 대표 지시(밸런스_대표지시_20261116.md):
    · 기본 소리 = 모두 파형(세포와 같은 범위·위력·간격, js/wave.js WV.LV 한 표) — 주인공마다 색(style.in/out)·소품 모션·곁 알갱이(style.cell)만 다름. 이름은 shotName(버튼에 표시)
    · 큰 소리(big): sefo 'dance' 「세포체조!」(시야 안 안개 3초 춤 → 전부 퐁) / gunner 'push' 「좌우로 밀착!」(둘레 안개 바깥으로 밀려 벽에 퐁) / moshee 'beam' 「픽셀 빔!」(큐브 4방향 빛줄기 → 회전 → 퐁) / berri 'flower' 「꽃 피었다!」(그대로)
-   · ult = 큰 소리 목소리 파일 이름(assets/audio/<ult>.mp3 → js/pack_audio.js). 없으면 조용히 건너뜀(베리는 파일만 넣고 pack_assets.py 돌리면 됨)
+   · ult = 큰 소리 목소리 파일 이름(assets/audio/<ult>.mp3 → js/pack_audio.js). 없으면 조용히 건너뜀(베리는 파일만 넣고 묶음을 다시 만들면 됨)
    주인공 GLB 는 고른 것만 따로 받음(js/assets.js M.hero) — 설정은 여기, 묶음은 js/pack_hero_<model>.js
    고르는 법: 주인공이 베리면 보조는 쎄니만. 지금은 「없음」도 둠(끝까지 모드 전까지 — 기존 SEFO 한 판은 그대로).
    화면에 보이는 이름은 전부 한글(세포·허조교·모쉬·쎄니·베리) — 코드 키(sefo·gunner·moshee·sseni·berri)는 그대로. 타이틀 주인공 순서 세포·허조교·모쉬·쎄니·베리
@@ -31,7 +31,7 @@
       big: 'flower', bigSay: '꽃 피었다!', ult: 'ult_berri',
       guide: { auto: '가까운 안개에 베리 방울이 저절로 퍼져요', man: '「베리 방울」 버튼을 꾹! 핑크 방울이 퐁퐁 퍼져요' },
     },
-    gunner: { // 허조교(SGT.GUNNER): 호루라기는 GLB 안 Spine 뼈 자식(tools/build_gunner.py). 어른 — 쓰러짐·보스 연출은 SEFO 와 같음
+    gunner: { // 허조교(SGT.GUNNER): 호루라기는 GLB 안 Spine 뼈 자식. 어른 — 쓰러짐·보스 연출은 SEFO 와 같음
       id: 'gunner', name: '허조교', model: 'gunner', height: 2.78, kid: false, // 11-16 밤 v2(2.38등신, 철모 글자 또렷 — 덧칠 없음)
       color: 0xa7b04f, colorCss: '#a7b04f', xray: 0xb9c25a, aim: 0xd8e26c, charge: [0xdce383, 0xa7b04f, 0xffe88a],
       prop: 'whistle', propNode: 'gunner_whistle_mount', badge: null, headScale: 1.0, faceCam: [2.7, 4.3, 2.4],
@@ -39,7 +39,7 @@
       big: 'push', bigSay: '좌우로 밀착!', ult: 'ult_gunner',
       guide: { auto: '가까운 안개에 호루라기 「올려놔!」 고함이 저절로 나가요 — 맞은 안개는 뚱 멈춰요', man: '「올려놔!」 버튼을 꾹! 호루라기 고함에 맞은 안개가 뚱 멈춰요' },
     },
-    moshee: { // MOSHEE: 큐브 머리 화면 표정 7종(tools/build_moshee.py 아틀라스, js/player.js PL.face), 붐박스는 GLB 안 RightHand 뼈 자식. 어른 — 쓰러짐·보스 연출은 SEFO 와 같음
+    moshee: { // MOSHEE: 큐브 머리 화면 표정 7종(아틀라스, js/player.js PL.face), 붐박스는 GLB 안 RightHand 뼈 자식. 어른 — 쓰러짐·보스 연출은 SEFO 와 같음
       id: 'moshee', name: '모쉬', model: 'moshee', height: 2.7, kid: false,
       color: 0x2fe0f0, colorCss: '#2fe0f0', xray: 0x3de8f5, aim: 0x5df0ff, charge: [0x8ff4ff, 0x2fe0f0, 0xff5fb8],
       prop: 'boombox', propNode: 'moshee_boombox_grip', badge: null, headScale: 1.0, faceCam: [2.7, 4.6, 2.7], rimGlow: true,
@@ -52,10 +52,10 @@
       color: 0xa46bff, colorCss: '#a46bff', xray: 0xb07fff, aim: 0xc39bff, charge: [0xd6c0ff, 0xa46bff, 0xfff0a8],
       prop: 'fork', propNode: 'sseni_fork_grip', badge: null, headScale: 1.0, faceCam: [2.6, 4.4, 2.35],
       shot: 'wave', shotName: '퍼플팝', style: { in: 0xe4d2ff, out: 0xa46bff, edge: [0.28, 0.12, 0.5], cell: 'star', spark: [1.8, 1.2, 2.6], stars: true },
-      big: 'paint', bigSay: '퍼플팡팡!', ult: 'ult_sseni', // 목소리 녹음 없음 — assets/audio/ult_sseni.mp3 넣고 pack_assets.py 돌리면 재생
+      big: 'paint', bigSay: '퍼플팡팡!', ult: 'ult_sseni', // 목소리 녹음 없음 — assets/audio/ult_sseni.mp3 넣고 묶음을 다시 만들면 재생
       guide: { auto: '가까운 안개에 퍼플팝 보라 별이 저절로 퍼져요', man: '「퍼플팝」 버튼을 꾹! 보라 작은 별들이 퍼져요' },
     },
-    // ── 12-01 대표 지시(3인주인공_20261201): 포이·로키·킬라톤도 주인공으로 고를 수 있게. 모델 = 던전 주인 3D 그대로(js/pack_hero_<id>.js — 주인공과 같은 24뼈 + 동작 9개, 새 그림·크레딧 0)
+    // ── 12-01 대표 지시(3인주인공_20261201): 포이·로키·킬라톤도 주인공으로 고를 수 있게. 모델 = 던전 주인 3D 그대로(js/pack_hero_<id>.js — 주인공과 같은 24뼈 + 동작 9개)
     //   키·머리 = js/resident.js 와 같은 값(어른 2.4등신 — 포이·로키 2.75 · 킬라톤 2.62 + 머리 1.15배). 손 소품은 3D 에 없어 코드 도형(codeProp → resident.js RS.makeProp, 주인 때와 같은 것)
     //   능력 = 기존 틀 재사용(규칙 새로 X): 기본 소리는 파형(wave)·고함(shout, style.shout) 그대로, 큰 소리는 beam·push·drum(옛 둥근 파동 틀) — 색·이름·효과 글(bigFx)만 각자 던전 테마
     //   · 포이(다이얼 기관실): 「다이얼 파동」 + 큰 소리 「볼륨 바늘 휙!」 = 모쉬 픽셀 빔 틀(4방향 바늘이 두 바퀴 돌며 훑음) — 머리 대신 몸이 한 바퀴(bigFx.spin 'body')
@@ -90,7 +90,7 @@
       guide: { auto: '가까이 온 안개에 박자마다 북이 둥 울려요', man: '「둥둥 박자 북」을 꾹! 발밑 링이 줄어들 때 맞춰 누르면 「딱!」 더 크게' },
     },
     // ── 12-06 대표 「시작」(주민4플레이_20261206, 설계 주민5명_20261202/주민4명_평타필살기_설계.md v3): 로건·애나콘다·해나·데타도 주인공 ──
-    //   모델 = 던전 주인 3D 그대로(js/pack_hero_<id>.js — 24뼈·동작 9개, 새 그림·크레딧 0). 키·머리 = js/resident.js HEIGHT·HEADS 와 같은 값
+    //   모델 = 던전 주인 3D 그대로(js/pack_hero_<id>.js — 24뼈·동작 9개). 키·머리 = js/resident.js HEIGHT·HEADS 와 같은 값
     //   평타·필살기·특성 규칙은 js/heroes4.js(TG.H4) — style.h4 / big 키가 이 넷일 때만 탐(다른 주인공 기록·해시 영향 0)
     //   손 소품 = 코드 도형(codeProp → resident.js RS.makeProp 의 주인공 전용 칸 — 던전 주인 모습은 그대로)
     rogun: { // 유아체육 선생님: 「통통 공」(굴러가는 관통 공, 하나·둘·셋! 셋째 큰 공) · 「알록달록 낙하산!」(세 번 펄럭) · 깡총 출발
@@ -126,7 +126,7 @@
       guide: { auto: '가까운 안개에 물풍선이 저절로 멀리 날아가요', man: '「몰래 물풍선」 버튼을 꾹! 멀리 던질수록 촤악 커져요' },
     },
     // ── 12-07 대표 확정(오드광장_20261207, 본인 희망 주민5명_20261202/WOAD_본인희망_20261205.md): 오드도 주인공 ──
-    //   모델 = 던전 주인 3D 그대로(js/pack_hero_woad.js — 보드·트럭·바퀴는 GLB 안 소품, 새 그림·크레딧 0). 키 2.75 = js/resident.js HEIGHT(머리 배율 없음)
+    //   모델 = 던전 주인 3D 그대로(js/pack_hero_woad.js — 보드·트럭·바퀴는 GLB 안 소품). 키 2.75 = js/resident.js HEIGHT(머리 배율 없음)
     //   규칙 = js/heroes4.js(TG.H4) style.h4 'echo' / big 'ride' / trait 'skate' 일 때만 탐(다른 주인공 기록·해시 영향 0)
     woad: { // 스케이트보드 DJ: 「잔향 파동」(5번째마다 「잔향!」 ×1.2 + 밀쳐냄) · 「드롭 더 라이드!」(보드 착지 + 주황 잔향 8방향 세 번) · 보드 걸음(이동 조금 빠름)
       id: 'woad', name: '오드', model: 'woad', height: 2.75, kid: false,

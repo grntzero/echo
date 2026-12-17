@@ -2,7 +2,7 @@
 /* 에코 제로 공성전 v3 「음표 쟁탈전 · 스피커 부수기」 — 화면·조작·HUD (2026-12-10)
    v3(대표 「모드·캐릭터 다, 맵 업그레이드, 더 재밌는 요소, 디자인·효과」): 캐릭터 13명 · 맵 3 · 점프대 · 부서지는 상자 · 에너지 캔 · 황금 음표 · 필살기 컷인 · 퐁 알림 · 이번 판 으뜸
    규칙은 js/brawl_sim.js(TG.BRAWL). 여기는 그리기만. 대표 12-10 A안: 브롤스타즈처럼 짧은 실시간 대결(방식만 참고).
-   그림: 세포·오드 3D 모델 + 톱니골 소품(상자·스피커·가로등·집) + 힉스필드 바닥 그림 — 크레딧 0.
+   그림: 세포·오드 3D 모델 + 톱니골 소품(상자·스피커·가로등·집) + 바닥 그림.
    전체이용가: 쓰러짐 = 「퐁!」, 피·붉은 연출 없음. */
 (function () {
   'use strict';
@@ -351,7 +351,7 @@
     const put3 = (P, x, z, yaw, k) => { if (!P || !P.geo) return null; const m = new T.Mesh(P.geo, P.mat); m.position.set(x, 0, z); m.rotation.y = yaw || 0; if (k) m.scale.setScalar(k); m.castShadow = true; scene.add(m); return m; };
     const i3 = (x, z) => (x > 0) !== (z > 0);
     for (let i = 0, x = -44; x <= 44; x += 11, i++) put3(i % 2 ? TM.shop : TM.house, x + (i % 3) * 0.7, -M.HZ - 7.5 - (i % 2), (i % 2 ? -0.2 : 0.2), 0.62);
-    // 12-11 대표: 양쪽 진영 뒤에 우리가 만든 무대 + 스피커(힉스필드 3D, 옛 공성전 것). 정면 말고 45도 틀어서 반쯤 보이게. 늦게 받아져도 판은 그대로 시작
+    // 12-11 대표: 양쪽 진영 뒤에 우리가 만든 무대 + 스피커(3D 모델, 옛 공성전 것). 정면 말고 45도 틀어서 반쯤 보이게. 늦게 받아져도 판은 그대로 시작
     if (T.GLTFLoader) { const GL = new T.GLTFLoader(), festPut = (file, size, byW, x, z, yaw, red, done) => GL.load('models/fest/' + file + '.glb', (g) => {
         g.scene.updateMatrixWorld(true); let ms = null; g.scene.traverse((o) => { if (o.isMesh && !ms) ms = o; }); if (!ms) return;
         const geo = ms.geometry.clone(); geo.applyMatrix4(ms.matrixWorld); geo.computeBoundingBox(); const b = geo.boundingBox; geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
@@ -365,8 +365,8 @@
         const m = new T.Mesh(geo, new T.MeshLambertMaterial({ map, color: 0xffffff, emissive: 0x2a2030, emissiveIntensity: 0.35 })); m.position.set(x, 0, z); m.rotation.y = yaw; m.castShadow = true; scene.add(m); if (done) done(m);
       }, undefined, () => {});
       for (const sd of [-1, 1]) { const yaw = -sd * Math.PI / 4, cx = sd * 32.5, cz = -3, ax = 0.7071 * 8.6;
-        festPut(sd < 0 ? '01_stage_blue_meshy' : '02_stage_purple_meshy', 12.5, true, cx, cz, yaw, sd > 0, (m) => { const st = FEST[sd < 0 ? 0 : 1]; st.mesh = m; m.updateMatrixWorld(true); st.deck = st.at(0, 0.6, 1)[1]; const bp = st.at(0, 2.3, 1); festPut('04_booth_meshy', 3.4, true, bp[0], bp[2], yaw, false, (b) => { b.position.y = bp[1]; }); });
-        festPut('03_speaker_meshy', 5.6, false, cx - sd * ax, cz - ax, yaw); festPut('03_speaker_meshy', 5.6, false, cx + sd * ax, cz + ax, yaw); }
+        festPut(sd < 0 ? '01_stage_blue' : '02_stage_purple', 12.5, true, cx, cz, yaw, sd > 0, (m) => { const st = FEST[sd < 0 ? 0 : 1]; st.mesh = m; m.updateMatrixWorld(true); st.deck = st.at(0, 0.6, 1)[1]; const bp = st.at(0, 2.3, 1); festPut('04_booth', 3.4, true, bp[0], bp[2], yaw, false, (b) => { b.position.y = bp[1]; }); });
+        festPut('03_speaker', 5.6, false, cx - sd * ax, cz - ax, yaw); festPut('03_speaker', 5.6, false, cx + sd * ax, cz + ax, yaw); }
     } else for (const x of [-30, 30]) for (const z of [-6, 6]) put3(i3(x, z) ? TM.house : TM.shop, x, z, x < 0 ? Math.PI / 2 : -Math.PI / 2, 0.55);
     if (TM.lamp) { for (let x = -M.HX; x <= M.HX; x += 11) put3(TM.lamp, x, -M.HZ - 1.6, 0, 0.55); for (const x of [-M.HX - 1.6, M.HX + 1.6]) for (const z of [-8, 0, 8]) { const l = put3(TM.lamp, x, z, 0, 0.55); if (l) lampV.push(l); } }
     if (TM.speaker) for (const x of [-M.HX - 3, M.HX + 3]) for (const z of [-M.HZ - 2, M.HZ - 1]) put3(TM.speaker, x, z, x < 0 ? 0.6 : -0.6, 0.9);
