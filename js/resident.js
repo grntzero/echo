@@ -162,7 +162,7 @@
   //   꺼짐 = 광장에 주민 X · 주민 묶음(pack_hero_poy/loki/killaton 7.8MB)을 타이틀에서 미리 안 받음(던전 들어갈 때 예전처럼 RS.preload) · game.js 타이틀 카메라 고정 2줄도 예전 동작
   TG.PLAZA_RES = false; // ← 설정 한 줄(true = 광장 주민 켬)
   if (/[?&]plaza=1(&|$)/.test(location.search)) TG.PLAZA_RES = true; // 시험용 켜기(?plaza=1)
-  const PLAZA_IDS = ['killaton', 'poy', 'loki']; // 자리 고르는 순서(남동 자리가 좁아 킬라톤 먼저)
+  const PLAZA_IDS = ['killaton', 'poy', 'loki'].filter((id) => TG.isOpen(id)); // 자리 고르는 순서(남동 자리가 좁아 킬라톤 먼저)
   const PLAZA_DUN = { poy: 'poy_dial', loki: 'loki_train', killaton: 'killaton_jungle', rogun: 'rogun_track', annaconda: 'annaconda_stage', haena: 'haena_sunrise', deta: 'deta_pool', woad: 'woad_skate' }; // 12-06 주민 5명 던전(dungeons_res5.js) — 옛 광장(PLAZA_IDS)엔 안 세움(꺼 둔 설계)
   // 자리 = 화면에 맞춰 고름(plazaSolve): 광장 바닥 후보 칸 중 ① 던전 방향(동·남동)에 가깝고 ② 타이틀 글·단추·쎌 말풍선(3줄까지)·안내 줄과 안 겹치고(카메라 흔들림 양 끝 둘 다)
   //   ③ 주인공에 머리·이름표가 안 가리고 ④ 서로 안 겹치는 칸. 키 1배로 안 되면 0.9·0.8 까지만 줄여 봄, 그래도 없으면 그 주민은 안 세움. 화면 크기 바뀌면·광장 올 때마다 다시

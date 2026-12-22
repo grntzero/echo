@@ -124,7 +124,9 @@
   H.dunRender = function () {
     const DN = TG.DN, cur = DN.sel.dun;
     H.dunList.innerHTML = '';
-    TG.DUNGEON_ORDER.forEach((id) => {
+    const shown = TG.dunList(); // 공개 목록에 있는 던전만(js/dungeons.js TG.dunList)
+    H.dunList.style.gridTemplateColumns = shown.length <= 6 ? 'repeat(3, 1fr)' : shown.length <= 8 ? 'repeat(4, 1fr)' : ''; // 칸 수가 적을 땐 줄을 고르게(6곳 = 3 + 3). 많으면 CSS 그대로
+    shown.forEach((id) => {
       const d = TG.DUNGEONS[id], b = document.createElement('button'); b.type = 'button'; b.className = 'dunB' + (d.open ? '' : ' lock') + (id === cur ? ' on' : ''); b.dataset.dun = id; b.style.setProperty('--dc', d.color);
       const done = d.tut ? 0 : DN.cleared(id);
       b.innerHTML = '<span class="dimg"></span><span class="tx"><b></b><small></small></span>'; // 12-08 색 점 → 던전 그림(작은 판 s/)
@@ -421,7 +423,8 @@
 
   H.colOpen = function (artist) {
     if (!H.title || H.title.classList.contains('hide') || !TG.K) return false;
-    if (artist && TG.K.byId[artist]) colArtist = artist;
+    if (artist && TG.K.byId[artist] && TG.K.open(artist)) colArtist = artist;
+    if (!TG.K.open(colArtist) && TG.K.ARTISTS[0]) colArtist = TG.K.ARTISTS[0].id;
     H.colRender(); H.show(H.colPick, true); return true;
   };
   H.colClose_ = function () { H.cardClose(); H.show(H.colPick, false); H.hubRefresh(hubTut, hubBack); };
@@ -956,7 +959,7 @@
       const d = C.byId[id], lv = C.lv(id);
       const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--cc', d.col);
       const cv = document.createElement('canvas'); cv.width = cv.height = 320; C.icon(id, cv); b.appendChild(cv);
-      const tag = document.createElement('div'); tag.className = 'ctag'; tag.textContent = d.tag ? 'with ' + d.tag : ''; b.appendChild(tag);
+      const tag = document.createElement('div'); tag.className = 'ctag'; tag.textContent = d.tag && (!TG.HEROES[d.id] || TG.isOpen(d.id)) ? 'with ' + d.tag : ''; b.appendChild(tag); // 친구 이름표는 그 친구가 공개 목록에 있을 때만
       const nm = document.createElement('div'); nm.className = 'cname' + (d.name.replace(/\s/g, '').length >= 6 ? ' long' : ''); nm.textContent = d.name; b.appendChild(nm); // 11-18: 긴 이름(호루라기 두 번·마라카스 샤카·다시 일어나기)은 글자 조금 작게
       const pp = document.createElement('div'); pp.className = 'pips';
       for (let k = 0; k < C.maxOf(id); k++) { const p = document.createElement('i'); if (k < lv) p.className = 'on'; else if (k === lv) p.className = 'new'; pp.appendChild(p); }

@@ -14,6 +14,17 @@
 (function () {
   'use strict';
   const TG = window.TG;
+  // ── 공개 목록 ── 여기 적힌 id 만 화면에 나옴: 그 주인공(고르기·광장·함께 가는 친구·같이 깨는 보스전) + 그 사람 던전 + 그 사람 카드(도감·받기·능력 계산).
+  //   한 명을 열려면 id 한 개를 이 줄에 더하면 됨(셋이 함께 열림). 웹·앱 같은 표. 목록 밖 설정·모델·그림·저장 기록은 그대로 두고 화면에서만 빠짐
+  //   id: sefo gunner moshee sseni berri poy loki killaton rogun annaconda haena deta woad
+  TG.OPEN = ['sefo', 'gunner', 'moshee', 'sseni', 'berri'];
+  // 시험용 주소 값 ?open=all (또는 ?open=loki,poy 처럼 더 열 id) — 이 기기(127.0.0.1·localhost)에서 열었을 때만. 공개 주소에서는 무시
+  TG.OPEN_ALL = false;
+  try {
+    const qo = new URLSearchParams(location.search).get('open');
+    if (qo && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { if (qo === 'all') TG.OPEN_ALL = true; else qo.split(',').forEach((k) => { if (k && TG.OPEN.indexOf(k) < 0) TG.OPEN.push(k); }); }
+  } catch (e) { /* 무시 */ }
+  TG.isOpen = (id) => TG.OPEN_ALL || TG.OPEN.indexOf(id) >= 0;
   TG.HEROES = {
     sefo: {
       id: 'sefo', name: '세포', model: 'sefo', height: 3.0, kid: false, // 11-16 밤 v0: 머리가 커 headScale 0.82, 키 2.87→3.0(월드 약 3.3, 전과 같은 눈높이)
@@ -146,12 +157,20 @@
   let hero = q.get('hero'), assist = q.get('assist');
   try { if (!hero) hero = localStorage.getItem('tg_hero'); if (!assist) assist = localStorage.getItem('tg_assist'); } catch (e) { /* 없음 */ }
   TG.pickHero = function (h, a, noSave) {
-    if (!TG.HEROES[h]) h = 'sefo';
-    if (!TG.ASSISTS[a]) a = 'none';
+    if (!TG.HEROES[h] || !TG.isOpen(h)) h = 'sefo';                  // 공개 목록 밖 주인공 → 세포
+    if (!TG.ASSISTS[a] || (a !== 'none' && !TG.isOpen(a))) a = 'none'; // 공개 목록 밖 친구 → 없음
     if (a === h) a = h === 'berri' ? 'sseni' : h === 'sseni' ? 'berri' : 'none'; // 같은 사람을 둘로 두지 않음 (주인공 베리 → 보조 쎄니 / 주인공 쎄니 → 보조 베리)
     TG.heroId = h; TG.assistId = a; TG.hero = TG.HEROES[h]; TG.assist = TG.ASSISTS[a];
     if (!noSave) try { localStorage.setItem('tg_hero', h); localStorage.setItem('tg_assist', a); } catch (e) { /* 저장 안 되는 곳 */ }
     return { hero: h, assist: a };
   };
-  TG.pickHero(hero || 'sefo', assist || 'none');
+  // 저장된 주인공·친구가 공개 목록 밖이면 세포·없음으로 바꿔 쓰기만 함(저장값은 그대로 — 다시 고를 때까지)
+  TG.pickHero(hero || 'sefo', assist || 'none', !!((hero && TG.HEROES[hero] && !TG.isOpen(hero)) || (assist && assist !== 'none' && TG.ASSISTS[assist] && !TG.isOpen(assist))));
+  // 고르기 단추(index.html #charPick): 공개 목록 밖 단추는 뺌. 빈 줄도 같이
+  try {
+    document.querySelectorAll('#charPick [data-hero], #charPick [data-assist]').forEach((b) => {
+      const id = b.dataset.hero || b.dataset.assist; if (id === 'none' || TG.isOpen(id)) return;
+      const row = b.parentNode; b.remove(); if (row && row.classList.contains('heroRow2') && !row.querySelector('button')) row.remove();
+    });
+  } catch (e) { /* 화면 없는 곳 */ }
 })();

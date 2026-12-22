@@ -54,8 +54,13 @@
     { id: 'deta', name: '데타', col: '#c6ff00', dun: 'deta_pool', set: { eff: 'petal', pct: 2 } },
     { id: 'rogun', name: '로건', col: '#3d7bff', dun: 'rogun_track', set: { eff: 'star', pct: 2 } },
     { id: 'woad', name: '오드', col: '#ff6f61', dun: 'woad_skate', set: { eff: 'spark', pct: 2 } }]; // 12-06 주민5던전: 5명 dun = 새 던전(카드 나오는 던전) — 확률·상한·총 1,040장 그대로
-  K.byId = {}; K.ARTISTS.forEach((a) => (K.byId[a.id] = a));
-  K.TOTAL = K.ARTISTS.length * K.PER; // 1,040
+  // 공개 목록(js/heroes.js TG.OPEN): K.ALL = 13명 전부(저장된 카드 이름·그림 찾기용) · K.ARTISTS = 지금 공개된 사람만(도감 탭·전체 장수·받기 대상·세트 응원). 목록 밖 사람의 가진 카드는 저장에 그대로 두고 화면·능력 계산에서만 빠짐
+  K.ALL = K.ARTISTS;
+  K.byId = {}; K.ALL.forEach((a) => (K.byId[a.id] = a));
+  K.open = (artist) => !!K.byId[artist] && (!TG.isOpen || TG.isOpen(artist));
+  K.ARTISTS = K.ALL.filter((a) => K.open(a.id));
+  K.shown = (id) => K.open(id.slice(0, id.indexOf(':')));
+  K.TOTAL = K.ARTISTS.length * K.PER; // 공개된 사람 수 × 80
   K.ownerOf = (dun) => { const a = K.ARTISTS.find((x) => x.dun === dun); return a ? a.id : null; };
 
   // ── 유니크 카드 그림 고르기(사람마다 한 줄) ──
@@ -87,7 +92,7 @@
   const UQ_TEST = {};
   try {
     const q = new URLSearchParams(location.search).get('cardart');
-    if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) q.split(',').forEach((t) => { const i = t.indexOf(':'), k = t.slice(0, i), v = t.slice(i + 1); if (v !== 'char' && v !== 'name') return; if (k === 'all') K.ARTISTS.forEach((x) => (UQ_TEST[x.id] = v)); else if (K.byId[k]) UQ_TEST[k] = v; });
+    if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) q.split(',').forEach((t) => { const i = t.indexOf(':'), k = t.slice(0, i), v = t.slice(i + 1); if (v !== 'char' && v !== 'name') return; if (k === 'all') K.ALL.forEach((x) => (UQ_TEST[x.id] = v)); else if (K.byId[k]) UQ_TEST[k] = v; });
   } catch (e) { /* 무시 */ }
   K.uqArt = (id) => { const a = K.byId[id]; if (!a) return 'name'; let m = UQ_TEST[id] || K.UQ_ART[id]; if (m === 'photo' && window.GZ_APP) m = 'char'; if (m === 'photo' && K.PHOTO[id]) return 'photo'; if ((m === 'photo' || m === 'char') && K.hasArt(a)) return 'char'; return 'name'; };
 
@@ -101,7 +106,7 @@
   K.effOf = (id) => { const s = K.split(id); if (s.idx === 'U') return K.EFFECTS.findIndex((e) => e.id === K.byId[s.artist].set.eff); return K.parts(s.idx).eff; }; // 유니크 능력치 = 그 아티스트 응원 종류 [대표 확인]
 
   // ── 저장 ──
-  const blank = () => ({ v: 1, c: {}, u: {}, eq: [null, null, null], day: '', dayN: 0, got: 0, boxSeen: 0, swaps: 0, ups: 0, dupG: 0, updated: 0, alt: {}, betaGift: 0 }); // 11-26 alt: 유니크 연출 고르기(세포 { sefo: 'kids' } = 「세포키즈 출동!」, 없으면 1번 「필승 모드!」) — js/unique.js U.altOf/U.pick
+  const blank = () => ({ v: 1, c: {}, u: {}, eq: [null, null, null], eqHid: [null, null, null], day: '', dayN: 0, got: 0, boxSeen: 0, swaps: 0, ups: 0, dupG: 0, updated: 0, alt: {}, betaGift: 0 }); // 11-26 alt: 유니크 연출 고르기(세포 { sefo: 'kids' } = 「세포키즈 출동!」, 없으면 1번 「필승 모드!」) — js/unique.js U.altOf/U.pick
   K.data = blank();
   K.load = function () {
     let d = null; try { d = JSON.parse(localStorage.getItem(K.KEY) || 'null'); } catch (e) { d = null; }
@@ -109,7 +114,10 @@
     if (d && typeof d === 'object' && d.v === 1) { for (const k of Object.keys(K.data)) if (d[k] != null) K.data[k] = d[k]; }
     if (!K.data.c || typeof K.data.c !== 'object') K.data.c = {}; if (!K.data.u || typeof K.data.u !== 'object') K.data.u = {}; if (!K.data.alt || typeof K.data.alt !== 'object') K.data.alt = {};
     if (!Array.isArray(K.data.eq) || K.data.eq.length !== 3) K.data.eq = [null, null, null];
-    K.data.eq = K.data.eq.map((id) => (id && K.has(id) ? id : null));
+    if (!Array.isArray(K.data.eqHid) || K.data.eqHid.length !== 3) K.data.eqHid = [null, null, null];
+    // 공개 목록 밖 카드가 끼워져 있으면 그 칸은 빈 칸으로 쓰고 따로 적어 둠(eqHid) → 그 사람이 공개되면, 그 칸이 아직 비어 있을 때 제자리로
+    K.data.eq = K.data.eq.map((id, i) => { if (id && !K.shown(id) && K.own(id)) { K.data.eqHid[i] = id; return null; } return id && K.has(id) ? id : null; });
+    K.data.eqHid = K.data.eqHid.map((id, i) => { if (!id || !K.own(id)) return null; if (!K.shown(id)) return id; if (!K.data.eq[i] && K.data.eq.indexOf(id) < 0) K.data.eq[i] = id; return null; });
     K.syncBox();
     return K.data;
   };
@@ -136,7 +144,8 @@
     for (let g = 0; g < 4; g++) { acc += K.PROB[g]; if (r < acc) return g + 1; }
     return uniqueOk ? 'U' : 4;        // 남은 0.1%: 그 아티스트 던전이면 유니크, 아니면 4단
   };
-  K.has = (id) => (K.isUnique(id) ? !!K.data.u[K.split(id).artist] : !!K.data.c[id]);
+  K.own = (id) => (K.isUnique(id) ? !!K.data.u[K.split(id).artist] : !!K.data.c[id]); // 저장에 있음(공개 여부와 무관)
+  K.has = (id) => K.shown(id) && K.own(id);                                              // 가졌고 지금 공개된 카드
   K.pickCell = function (artist, preferMissing) {
     if (K._cell.length) return K._cell.shift();
     if (preferMissing) { const miss = []; for (let i = 0; i < K.PER; i++) if (!K.data.c[K.cid(artist, i)]) miss.push(i); if (miss.length) return miss[(K.rng() * miss.length) | 0]; }
@@ -145,7 +154,7 @@
   // 카드 1장 넣기. idx null = 무작위 칸, g = 1~4 또는 'U'. 돌려줌 = 결과 화면용
   //   dupGear(11-30 꼬마 쎌 펫 효능 켜진 판만 — game.js 가 PET.dupTag()로 넘김): 그 아티스트 80칸이 이미 다 찼고 이 카드가 새 칸도·틀 색 오름도 아니면 → 카드 대신 1등급 톱니 2개(지갑 W.gain)
   K.give = function (artist, idx, g, preferMissing, dupGear) {
-    const a = K.byId[artist]; if (!a) return null;
+    const a = K.byId[artist]; if (!a || !K.open(artist)) return null; // 공개 목록 밖 사람 카드는 주지 않음
     if (g === 'U') {
       if (!K.data.u[artist]) { K.data.u[artist] = 1; K.data.got++; K.save(); return { id: K.uid(artist), artist, idx: 'U', g: 5, unique: true, isNew: true, up: false, n: 1 }; }
       g = 4; // 유니크를 또 받으면 4단 카드로 [대표 확인]
@@ -174,7 +183,7 @@
     return { artist, artistName: K.byId[artist].name, cards, capped, dayN: K.dayN(), dayMax: K.DAY_MAX, box: !!o.box, set: K.setInfo(artist), dupGear: cards.reduce((t, c) => t + ((c && c.dupGear) | 0), 0) };
   };
   // 같은 카드 3장 → 새 카드 1장(같은 아티스트, 없는 칸 우선 — v8 ⑧). 가진 1장은 그대로, 여분 2장 소비
-  K.canSwap = (id) => { const c = K.data.c[id]; return !!c && c.n >= K.SWAP_N; };
+  K.canSwap = (id) => { const c = K.data.c[id]; return !!c && K.shown(id) && c.n >= K.SWAP_N; };
   K.swap = function (id) {
     if (!K.canSwap(id)) return null;
     const s = K.split(id); K.data.c[id].n -= (K.SWAP_N - 1); K.data.swaps++;
@@ -199,7 +208,7 @@
   K.cardPct = (id) => (K.isUnique(id) ? K.UNIQUE_PCT : K.GRADES[K.data.c[id] ? K.data.c[id].g : 1].pct);
   // 세트: 그 아티스트 80칸 중 가진 수(유니크는 안 셈 — 완성 조건 밖)
   K.count = (artist) => { let n = 0; for (let i = 0; i < K.PER; i++) if (K.data.c[K.cid(artist, i)]) n++; return n; };
-  K.total = () => { let n = 0; for (const id in K.data.c) if (K.data.c[id]) n++; return n; };
+  K.total = () => { let n = 0; for (const id in K.data.c) if (K.data.c[id] && K.shown(id)) n++; return n; }; // 공개된 사람 카드만 셈
   K.setInfo = (artist) => { const n = K.count(artist), a = K.byId[artist]; return { n, fan: n >= K.SETS[0], cheer: n >= K.SETS[1], full: n >= K.SETS[2], title: n >= K.SETS[0] ? a.name + ' 팬' : null, cheerEff: a.set.eff, cheerPct: a.set.pct }; };
   // 장착 능력치(%) — 카드 3칸 + 30장 세트 응원, 상한 능력 하나 10 · 합계 15(유니크 끼우면 15/20). 돌려줌 { spark, petal, note, star, rainbow, raw, total, hasU, cap }
   K.bonusPct = function () {
@@ -215,7 +224,7 @@
   K.bonus = function () { const b = K.bonusPct(); const o = {}; K.EFFECTS.forEach((e) => (o[e.id] = b[e.id] / 100)); o.total = b.total / 100; return o; }; // game.js G.eq (비율)
   K.snap = function () {
     const owned = {}; K.ARTISTS.forEach((a) => (owned[a.id] = K.count(a.id)));
-    return { total: K.total(), max: K.TOTAL, owned, uniques: Object.keys(K.data.u), eq: K.data.eq.slice(), bonus: K.bonusPct(), dayN: K.dayN(), dayMax: K.DAY_MAX, got: K.data.got, swaps: K.data.swaps, ups: K.data.ups, dupG: K.data.dupG | 0, boxSeen: K.data.boxSeen, key: K.KEY, cards: Object.keys(K.data.c).length };
+    return { total: K.total(), max: K.TOTAL, owned, uniques: Object.keys(K.data.u).filter((a) => K.open(a)), eq: K.data.eq.slice(), bonus: K.bonusPct(), dayN: K.dayN(), dayMax: K.DAY_MAX, got: K.data.got, swaps: K.data.swaps, ups: K.data.ups, dupG: K.data.dupG | 0, boxSeen: K.data.boxSeen, key: K.KEY, cards: Object.keys(K.data.c).length };
   };
   K.card = (id) => { if (!K.has(id)) return null; const s = K.split(id); if (s.idx === 'U') return { id, artist: s.artist, idx: 'U', g: 5, n: 1, unique: true }; const c = K.data.c[id]; return { id, artist: s.artist, idx: s.idx, g: c.g, n: c.n, unique: false }; };
 
@@ -314,7 +323,7 @@
   //   15종 = 주인공 5명 × 서로 다른 카드 3장(1단 기본 틀, 의상·배경·효과가 다 다른 칸) + 그중 1종(세포 첫 칸)은 2장 더 = ×3(「3장 바꾸기」 시험용). 유니크 X.
   //   고정 목록(난수 0 — 규칙 난수·기록 재생과 무관) · 하루 6장 상한(dayN)에 안 셈. TG.W.wipe() 가 ez_beta_cards 도 지워 다시 받음. 이미 연습 끝낸 기기도 다음에 켤 때 받음(파일 끝에서 K.load 뒤 1번).
   K.BETA_KEY = 'ez_beta_cards';
-  K.BETA_HEROES = ['sefo', 'gunner', 'moshee', 'sseni', 'berri'];
+  K.BETA_HEROES = ['sefo', 'gunner', 'moshee', 'sseni', 'berri'].filter((h) => K.open(h));
   K.BETA_LIST = (() => { const a = []; K.BETA_HEROES.forEach((h, k) => { [[0, k % 4, k % 5], [1, (k + 1) % 4, (k + 2) % 5], [2, (k + 2) % 4, (k + 4) % 5]].forEach(([o, p, e]) => a.push(K.cid(h, o * 20 + p * 5 + e))); }); return a; })();
   K.BETA_TRIPLE = K.BETA_LIST[0];       // 이 1종만 ×3
   K.giftNew = null;                     // 이번에 켤 때 받았으면 { kinds, cards } — 광장 쎌 말풍선 한 번(hud.js sselTitleStart)

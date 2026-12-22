@@ -10,11 +10,12 @@
   const q = new URLSearchParams(location.search);
   const TEAM = [{ c: 0x46c8ff, light: 0x9fe6ff, css: '#46c8ff', name: '우리 편' }, { c: 0xff5a6e, light: 0xffb3c0, css: '#ff5a6e', name: '상대' }];
   const HN = (id) => (TG.HEROES[id] ? TG.HEROES[id].name : id);
+  const OPEN_IDS = BS.IDS.filter((id) => TG.isOpen(id)); // 공개 목록(js/heroes.js TG.OPEN): 고르기·함께할 친구·무작위 친구는 이 안에서만
   const $ = (id) => document.getElementById(id);
   const M = BS.MAP;
 
   let S = null, scene = null, cam = null, running = false;
-  const pick = { rank: '0', me: BS.HERO[q.get('me')] ? q.get('me') : 'sefo', bot: BS.HERO[q.get('bot')] ? q.get('bot') : 'rand', diff: q.has('diff') ? +q.get('diff') : 1, mode: q.get('mode') === '2' ? 2 : 1, game: 'boss', /* 보스전 */ game0: q.has('dev') && q.get('game') === 'spk' ? 'spk' : 'notes', /* 12-10 대표: 스피커 부수기는 뺌(코드만 남김, ?dev&game=spk 로만) */ map: 'bossroom' };
+  const pick = { rank: '0', me: BS.HERO[q.get('me')] && TG.isOpen(q.get('me')) ? q.get('me') : 'sefo', bot: BS.HERO[q.get('bot')] && TG.isOpen(q.get('bot')) ? q.get('bot') : 'rand', diff: q.has('diff') ? +q.get('diff') : 1, mode: q.get('mode') === '2' ? 2 : 1, game: 'boss', /* 보스전 */ game0: q.has('dev') && q.get('game') === 'spk' ? 'spk' : 'notes', /* 12-10 대표: 스피커 부수기는 뺌(코드만 남김, ?dev&game=spk 로만) */ map: 'bossroom' };
   const AUTO_ME = q.get('auto') === '1';
   const heroV = [];
   const castleV = [null, null]; // (옛 음악 코드 호환)
@@ -923,11 +924,11 @@
     }
     if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
     const seed = TG.Q.seed || ((Date.now() % 1000000) + 1);
-    const rnd = (ex) => { const L = BS.IDS.filter((i) => ex.indexOf(i) < 0); return L[Math.floor(TG.fr() * L.length) % L.length]; };
+    const rnd = (ex) => { const L = OPEN_IDS.filter((i) => ex.indexOf(i) < 0); return L[Math.floor(TG.fr() * L.length) % L.length]; };
     const bot = pick.bot === 'rand' ? rnd([pick.me]) : pick.bot;
     let hs = [pick.me, bot]; { const used = [pick.me, bot]; hs.push(rnd(used)); } // 보스전: 나 + 동료 둘
     if (0) { const used = [pick.me, bot], nx = () => { const c = rnd(used); used.push(c); return c; }, m1 = nx(), f1 = nx(), m2 = nx(), f2 = nx(); hs = [pick.me, bot, m1, f1, m2, f2]; } // 12-11 검토2: 여섯 명 모두 다른 캐릭터
-    const tq = q.get('team'); if (tq) { const L = tq.split(',').filter((i) => BS.HERO[i]); if (L.length === 3) hs = L; }
+    const tq = q.get('team'); if (tq) { const L = tq.split(',').filter((i) => BS.HERO[i] && TG.isOpen(i)); if (L.length === 3) hs = L; }
     const map = 'bossroom';
     start.busy = true; $('loading').style.display = 'flex'; $('ldp').textContent = '캐릭터 부르는 중…';
     Promise.all(hs.filter((v, i, a) => a.indexOf(v) === i).map((id) => TG.M.ensure(TG.HEROES[id].model).catch(() => 0))).then(() => { start.busy = false; $('loading').style.display = 'none'; begin(seed, hs, map); });
@@ -1229,9 +1230,9 @@
   }
   function boot() {
     for (let i = 0; i < 13; i++) { const d = document.createElement('div'); d.className = 'ht'; d.appendChild(document.createElement('i')); $('hearts').appendChild(d); }
-    const grid = $('pickMe'); for (const id of BS.IDS) { const t = document.createElement('div'); t.className = 'th'; t.dataset.h = id; t.style.background = 'linear-gradient(#ffffff40,' + HCSS(id) + ' 60%)'; t.style.backgroundColor = HCSS(id); t.innerHTML = '<img src="' + card(id) + '" alt="" loading="lazy"><span>' + HN(id) + '</span>'; t.addEventListener('click', () => { pick.me = id; paintStart(); if (AC) beep(880, 0.05, 'sine', 0.03); }); grid.appendChild(t); }
+    const grid = $('pickMe'); grid.dataset.n = OPEN_IDS.length; for (const id of OPEN_IDS) { const t = document.createElement('div'); t.className = 'th'; t.dataset.h = id; t.style.background = 'linear-gradient(#ffffff40,' + HCSS(id) + ' 60%)'; t.style.backgroundColor = HCSS(id); t.innerHTML = '<img src="' + card(id) + '" alt="" loading="lazy"><span>' + HN(id) + '</span>'; t.addEventListener('click', () => { pick.me = id; paintStart(); if (AC) beep(880, 0.05, 'sine', 0.03); }); grid.appendChild(t); }
     const cyc = (key, list, d) => { const i = list.indexOf(pick[key]); pick[key] = list[(i + d + list.length) % list.length]; paintStart(); };
-    const bots = ['rand'].concat(BS.IDS), maps = ['rand'].concat(BS.MAPIDS);
+    const bots = ['rand'].concat(OPEN_IDS), maps = ['rand'].concat(BS.MAPIDS);
     $('botPrev').addEventListener('click', () => cyc('bot', bots, -1)); $('botNext').addEventListener('click', () => cyc('bot', bots, 1)); $('botShow').addEventListener('click', () => cyc('bot', bots, 1));
     $('mapShow').addEventListener('click', () => cyc('map', maps, 1));
     bindPick('pickDiff', 'diff', 'd'); bindPick('pickMode', 'mode', 'm'); bindPick('pickGame', 'game', 'g'); bindPick('pickRank', 'rank', 'r'); paintRank(); if (NET) setTimeout(paintRank, 1500); paintStart();

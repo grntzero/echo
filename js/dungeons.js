@@ -122,6 +122,10 @@
   TG.beta = () => !!TG.BETA_OPEN_ALL;
   TG.openAll = () => TG.beta() && !window.GZ_APP; // 스토어 앱(GZ_APP)은 단계가 차례로 열림(깬 단계 다음만) — 웹은 지금처럼 전부 열림. 환영 선물·연습 던전 단계는 TG.beta() 그대로
 
+  // 공개 목록(js/heroes.js TG.OPEN): 주인 있는 던전은 그 주인이 목록에 있을 때만 보이고 들어갈 수 있음(연습 던전은 늘). 목록 밖 던전이 저장(ez_dun)·주소(?dun=)에 있으면 연습 던전으로 — 저장값·도장은 그대로
+  TG.dunShown = (id) => { const d = TG.DUNGEONS[id]; return !!d && (!d.owner || !TG.isOpen || TG.isOpen(d.owner)); };
+  TG.dunOpen = (id) => { const d = TG.DUNGEONS[id]; return !!d && !!d.open && TG.dunShown(id); };
+  TG.dunList = () => TG.DUNGEON_ORDER.filter(TG.dunShown);
   // 진행 저장 (기기): 깬 최고 단계 · 받은 첫 클리어 상자
   const DN = (TG.DN = {});
   const key = (id) => 'ez_lv_' + id;
@@ -141,11 +145,11 @@
   DN.get = (id) => TG.DUNGEONS[id] || TG.DUNGEONS.pipe;
   DN.levelName = (n, id) => { const L = TG.LEVELS[n]; if (!L) return ''; return L.hidden && DN.cleared(id || DN.sel.dun) < n ? '???' : L.name; };
   DN.select = function (id, lv) {
-    const d = DN.get(id); if (!d.open) return false;
+    const d = DN.get(id); if (!TG.dunOpen(d.id)) return false;
     DN.sel.dun = d.id; DN.sel.lv = Math.max(1, Math.min(DN.maxPick(d.id), lv | 0 || 1));
     try { localStorage.setItem('ez_dun', d.id); } catch (e) { /* 무시 */ }
     return true;
   };
-  DN.load = function () { let id = null; try { id = localStorage.getItem('ez_dun'); } catch (e) { /* 무시 */ } const q = new URLSearchParams(location.search).get('dun'); if (q && TG.DUNGEONS[q]) id = q; if (!id || !TG.DUNGEONS[id] || !TG.DUNGEONS[id].open) id = 'pipe'; DN.sel.dun = id; DN.sel.lv = Math.min(DN.maxPick(id), parseInt(new URLSearchParams(location.search).get('lv') || '1', 10) || 1); };
+  DN.load = function () { let id = null; try { id = localStorage.getItem('ez_dun'); } catch (e) { /* 무시 */ } const q = new URLSearchParams(location.search).get('dun'); if (q && TG.DUNGEONS[q]) id = q; if (!id || !TG.dunOpen(id)) id = 'pipe'; DN.sel.dun = id; DN.sel.lv = Math.min(DN.maxPick(id), parseInt(new URLSearchParams(location.search).get('lv') || '1', 10) || 1); };
   DN.load();
 })();

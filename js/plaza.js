@@ -26,8 +26,8 @@
     { id: 'sefo', kind: 'hero' }, { id: 'gunner', kind: 'hero' }, { id: 'moshee', kind: 'hero' }, { id: 'sseni', kind: 'hero' }, { id: 'berri', kind: 'hero' },
     { id: 'poy', kind: 'hero', dun: 'poy_dial' }, { id: 'loki', kind: 'hero', dun: 'loki_train' }, { id: 'killaton', kind: 'hero', dun: 'killaton_jungle' },
     { id: 'rogun', kind: 'hero', dun: 'rogun_track' }, { id: 'annaconda', kind: 'hero', dun: 'annaconda_stage' }, { id: 'haena', kind: 'hero', dun: 'haena_sunrise' }, { id: 'deta', kind: 'hero', dun: 'deta_pool' },
-    { id: 'woad', kind: 'hero', dun: 'woad_skate' }, // 12-07 오드광장: 오드도 주인공(13명) // 12-06 주민4플레이: 로건·애나콘다·해나·데타도 주인공 // 12-01 대표: 포이·로키·킬라톤도 주인공(「이 캐릭터로 시작」) — 'res'(곧 만나요·던전 가기) 틀은 코드에 남김
-  ];
+    { id: 'woad', kind: 'hero', dun: 'woad_skate' }, // 공개 목록(js/heroes.js TG.OPEN)에 있는 사람만 광장에 서고 모델도 그 사람 것만 받음 — 아래 ].filter // 12-07 오드광장: 오드도 주인공(13명) // 12-06 주민4플레이: 로건·애나콘다·해나·데타도 주인공 // 12-01 대표: 포이·로키·킬라톤도 주인공(「이 캐릭터로 시작」) — 'res'(곧 만나요·던전 가기) 틀은 코드에 남김
+  ].filter((c) => TG.isOpen(c.id));
   const INTRO = { // 자기소개 말풍선(기획 3장, 실제 이름·개인정보 X)
     sefo: '안녕! 난 세포예요. 확성기 한 번이면 톱니골 안개도 싹~ 같이 세포체조 해 볼래요?',
     gunner: '허조교 도착! 호루라기 「올려놔!」 한 번이면 안개도 꼼짝 마요. 좌우로 밀착, 준비됐죠?',
@@ -703,7 +703,7 @@
     if (a.kind === 'hero') {
       const l = document.createElement('span'); l.className = 'atkL'; l.textContent = '함께'; as.appendChild(l);
       Object.keys(TG.ASSISTS).forEach((k) => {
-        if (k === a.id) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'atkB ' + k + ((PZ.assist || 'none') === k ? ' on' : ''); b.textContent = TG.ASSISTS[k].name; b.dataset.pzAssist = k;
+        if (k === a.id || (k !== 'none' && !TG.isOpen(k))) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'atkB ' + k + ((PZ.assist || 'none') === k ? ' on' : ''); b.textContent = TG.ASSISTS[k].name; b.dataset.pzAssist = k;
         b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); PZ.assist = k; as.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.pzAssist === k)); });
         as.appendChild(b);
       });
