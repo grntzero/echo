@@ -88,15 +88,16 @@
   const D = document, DE = D.documentElement;
   const ua = navigator.userAgent || '';
   const iPhone = /iPhone|iPod/.test(ua);
+  V.isApp = () => !!window.GZ_APP;   // 스토어 앱 껍데기 안: 이미 꽉 찬 화면 → 전체화면 단추·「홈 화면에 추가」 안내 없음
   V.fsSupported = function () {
-    if (iPhone) return false;
+    if (iPhone || V.isApp()) return false;
     const rq = DE.requestFullscreen || DE.webkitRequestFullscreen;
     const en = D.fullscreenEnabled != null ? D.fullscreenEnabled : D.webkitFullscreenEnabled;
     return !!rq && en !== false;
   };
   V.isFs = () => !!(D.fullscreenElement || D.webkitFullscreenElement);
   // 홈 화면 앱으로 연 상태(아이폰 「홈 화면에 추가」·안드로이드 앱 설치) — 이미 주소창 없이 꽉 찬 화면
-  V.isStandalone = () => !!(navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)));
+  V.isStandalone = () => !!(V.isApp() || navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)));
   V.isIOS = () => iPhone || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || /iPad/.test(ua);
   V.isTouchDev = () => (window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0;
   // 자동 시험 브라우저(navigator.webdriver)에서는 자동 전체화면(첫 터치·시작 버튼·다시 시도)을 끔 — 기존 시험의 화면 크기가 바뀌지 않게. ?fs=1 이면 켬(전체화면 시험용). ⛶ 버튼은 늘 됨
@@ -209,6 +210,7 @@
   // r8f: ⛶ 버튼·메뉴 단추 공통. 전체화면이 안 되는 곳(아이폰 사파리 등)은 「홈 화면에 추가」 안내
   V.toggle = function (why) {
     V.fs.first = false;
+    if (V.isApp()) return 'app';
     if (!V.fsSupported()) { V.help(); return 'help'; }
     if (V.isFs()) { V.fs.userOff = true; V.fs.wasFs = false; V.exit(); return 'off'; }
     V.fs.userOff = false; V.enter(why || 'button'); return 'on';
@@ -216,6 +218,7 @@
   let help = null;
   V.helpShown = () => !!(help && !help.classList.contains('hide'));
   V.help = function () {
+    if (V.isApp()) return false;
     try { if (V.cfg.onHelp) V.cfg.onHelp(); } catch (e) { /* 무시 */ }
     if (!help) {
       help = D.createElement('div'); help.id = 'gzFsHelp'; help.setAttribute('role', 'dialog');

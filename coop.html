@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><script>/* 카카오톡 인앱 브라우저 → 외부 브라우저로 열기 */(function(){var u=navigator.userAgent||"";if(!/KAKAOTALK/.test(u)||/scrap|bot/i.test(u))return;var go=function(){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};try{if(!sessionStorage.getItem("gz_ext")){sessionStorage.setItem("gz_ext","1");go();}}catch(e){go()}document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#C6A35C;color:#0D0A06;font:600 14px/1.4 -apple-system,sans-serif;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:space-between";b.innerHTML='<span>카카오톡 안에서는 일부 기능이 안 될 수 있어요</span><a style="flex:none;background:#0D0A06;color:#fff;padding:8px 12px;border-radius:4px;text-decoration:none" href="#">브라우저로 열기</a>';b.querySelector("a").addEventListener("click",function(e){e.preventDefault();go()});document.body.appendChild(b)})})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>에코 제로 — 같이 깨기(시험판)</title>
+<title>에코 제로 — 같이 깨는 보스전</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
 <style>
@@ -250,11 +250,11 @@ body.party #banner{top:auto;bottom:6%;font-size:24px}
   <div id="flash"></div>
   <div id="banner"></div><div id="ultSay"></div><div id="cut"></div><div id="feed"></div>
   <div id="wait"></div>
-  <div id="zoomBtn" aria-label="화면 거리">🔍<small>가까이</small></div><div id="proto">시험판</div><a id="exitPlaza" href="index.html" aria-label="광장으로">✕</a>
+  <div id="zoomBtn" aria-label="화면 거리">🔍<small>가까이</small></div><div id="proto">같이 깨는 보스전</div><a id="exitPlaza" href="index.html" aria-label="광장으로">✕</a>
 </div>
 <div class="panel" id="start"><!-- 12-10 v3: 캐릭터 13명 · 모드 2 · 맵 3 -->
   <div class="tgWrap">
-    <div class="tgHead"><img class="tgLogo" src="assets/img/logo/logo.webp" alt="에코 제로"><div class="tgTitle"><b class="ol tgT1">같이 깨기</b><span class="tgT2">보스전 시험판</span></div><div class="tgRule" id="rule"></div></div>
+    <div class="tgHead"><img class="tgLogo" src="assets/img/logo/logo.webp" alt="에코 제로"><div class="tgTitle"><b class="ol tgT1">같이 깨기</b><span class="tgT2">같이 깨는 보스전</span></div><div class="tgRule" id="rule"></div></div>
     <div class="tgBody">
       <div class="prev" id="mePrev"></div>
       <div class="tgCol tgMid">
@@ -276,7 +276,7 @@ body.party #banner{top:auto;bottom:6%;font-size:24px}
       <button class="go bub yel ol" id="goBtn">시작!</button>
       <a class="toPlaza bub sky ol" href="index.html">← 광장</a>
     </div>
-    <div class="keys">키보드: WASD 이동 · 마우스로 조준, 클릭 공격 · 스페이스 자동 조준 · 오른쪽 클릭(E) 필살기 · 터치: 왼쪽 끌어 이동 · 공격 버튼 톡 또는 끌어서 조준</div>
+    <div class="keys" id="keysTip">키보드: WASD 이동 · 마우스로 조준, 클릭 공격 · 스페이스 자동 조준 · 오른쪽 클릭(E) 필살기 · 터치: 왼쪽 끌어 이동 · 공격 버튼 톡 또는 끌어서 조준</div>
   </div>
 </div>
 <div class="panel" id="end" style="display:none">
@@ -301,6 +301,6 @@ body.party #banner{top:auto;bottom:6%;font-size:24px}
 <script src="js/pack_audio_pvp.js?v=1" async></script>
 <script src="js/audio.js"></script><script src="js/fx.js"></script><script src="js/wave.js"></script><script src="js/heroes4.js"></script><script src="js/heroes5.js"></script><script src="js/fogs.js"></script><script src="js/coop_fx.js?v=5"></script>
 <script src="js/coop_sim.js?v=6"></script>
-<script src="js/coop.js?v=12"></script>
+<script src="js/coop.js?v=13"></script>
 </body>
 </html>

@@ -146,7 +146,7 @@
         H.lvRow.appendChild(b);
       }
       const L = TG.LEVELS[DN.sel.lv], stars = Math.min(5, Math.ceil(DN.sel.lv / 2));
-      H.lvInfo.textContent = (TG.beta() ? '베타 · 모든 단계 열림 · ' : '') + DN.levelName(DN.sel.lv, cur) + ' · ' + L.note + ' · 이쯤이면 편해요 ' + '★'.repeat(stars) + '☆'.repeat(5 - stars) + ' (Lv ' + L.lv + '+)' + ' · 깨면 ' + L.gear;
+      H.lvInfo.textContent = (TG.openAll() ? '모든 단계 열림 · ' : '') + DN.levelName(DN.sel.lv, cur) + ' · ' + L.note + ' · 이쯤이면 편해요 ' + '★'.repeat(stars) + '☆'.repeat(5 - stars) + ' (Lv ' + L.lv + '+)' + ' · 깨면 ' + L.gear;
     }
     H.dunPre(cur); // 12-08 고른 던전 큰 그림 미리 받기(입장 카드가 바로 뜨게)
     H.dunGo.querySelector('span').textContent = (lvs ? d.name + ' · ' + DN.levelName(DN.sel.lv, cur) : d.name) + ' 가기';
@@ -213,7 +213,7 @@
         row.appendChild(b); }
       H.walList.appendChild(row);
     }
-    H.walNote.textContent = ((W.data.gift | 0) ? '베타 선물 톱니 ' + W.data.gift + '개 받았어요 · ' : '') + '같은 톱니 5개 → 윗등급 1개 · 보호자께: 하루 ' + W.DAY_FULL + '판까지 톱니 100%, 그 뒤엔 30% — 쎌이 쉬는 시간을 안내해요';
+    H.walNote.textContent = ((W.data.gift | 0) ? '환영 선물 톱니 ' + W.data.gift + '개 받았어요 · ' : '') + '같은 톱니 5개 → 윗등급 1개 · 보호자께: 하루 ' + W.DAY_FULL + '판까지 톱니 100%, 그 뒤엔 30% — 쎌이 쉬는 시간을 안내해요';
   };
   // ── 11-30 능력 별 화면(능력별_20261130 기획 1장 · 회의록 「아이가 보는 화면 1장」): 남은 별 · 큰 칸 4개(확성기·방패·신발·박자 바늘) · 동그라미 25개(10 큰·10 중간·5 작은) · −1 · 골고루 · 다 꺼내기(공짜) · 좋아! · 쎌 한 줄(게임 안 쎌 반말)
   //   그림은 코드 도형(SVG) + 기존 쎌 표정. 판 안에서는 안 열림(광장 지갑 화면에서만)
@@ -684,7 +684,7 @@
     H.show(H.bossBar, !!(b && b.state !== 'gather' && !b.popped));
     if (b) { // 11-24 귀여운 보스(쎄니·베리): 막대가 「물감/꽃 게이지」 — 꾸며 줄수록 차오름(체력·HP 말 X). 보통 보스는 남은 양이 줄어듦
       const cute = !!b.cute, k = cute ? 1 - b.hp / b.maxHp : b.hp / b.maxHp, w = (k * 100).toFixed(1) + '%'; H.bossFill.style.width = w; H.bossGhost.style.width = w;
-      const nm = cute ? (b.gauge || '꾸미기') + ' 게이지' : '큰 침묵 안개'; // 이름은 띠로 보였으니 짧게(진행 톱니 아이콘과 안 겹치게)
+      const nm = cute ? (b.gauge || '꾸미기') + ' 게이지' : (TG.G && TG.G.bossName ? TG.G.bossName() : '큰 침묵 안개'); // 12-22 다듬기: 던전마다 그 보스 이름(dungeons.js bossName) — 전엔 어느 던전이든 「큰 침묵 안개」
       if (H.bossNameShown !== nm) { H.bossNameShown = nm; const e = H.bossBar.querySelector('.bname'); if (e) e.textContent = nm; H.bossBar.classList.toggle('cute', cute); H.bossBar.classList.toggle('tree', cute && b.variant === 'tree'); }
     }
     // 연속

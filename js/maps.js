@@ -11,6 +11,8 @@
   const AR = TG.AR;
   AR.mapBuilders = AR.mapBuilders || [];
   const PI = Math.PI;
+  // 12-22 던전 전용 3D 를 쓰는 맵 5개는 처음엔 만들지 않음 — 그 던전에 처음 들어갈 때 3D 묶음을 받은 뒤 만듦(AR.needMap, js/arena.js). 3D 가 이미 들어와 있으면 처음에 바로
+  const late = (id, fn) => { (AR.mapLate = AR.mapLate || {})[id] = fn; AR.mapBuilders.push(() => { if (!(TG.M && TG.M.dunNeed && TG.M.dunNeed(id))) AR.needMap(id); }); };
 
   // ── 공통 ──
   function start(scene, id) {
@@ -95,9 +97,10 @@
   }
 
   // ═══ ① 세포 「메아리 체조 돔」 — 둥근 체육관: 체조 매트 바닥·코트 선·관중석·돔 뼈대, 뜀틀·체조 공·평균대·콘·깃발·트램펄린, 가운데 단상 + 큰 확성기 (빨강·크림·황동)
-  AR.mapBuilders.push(function (scene) {
+  late('sefo_dome', function (scene) {
     const K = AR.kit, R = TG.R, { box, cyl, cylBig, sph, ico } = K.geos, add = K.add, addFar = K.addFar, S = AR.SPOTS;
     const { g, rec } = start(scene, 'sefo_dome');
+    const D2 = (TG.M && TG.M.dome2) || {}; // 12-22 추가 3D(새 단상·깃발·트램펄린·콘·점수판·관중석 토막) — 있는 것만 바꿔 세움, 없으면 아래 옛 도형
     const RED = 0xd9543f, RED2 = 0xb9463a, CREAM = 0xe9d3a8, CREAM2 = 0xf6ecd6, BRASS = 0xba9a4c, BLUE = 0x5aa7d9, WOOD = 0xc9a46a, TAN = 0xd9c08f, WALL = 0xf1e4cc;
     // 바닥: 체육관 마루(밝은 단풍나무 널, 엇갈린 이음새) — 12-22 크림 매트에서 한 단계 진하게(바닥·벽·단상·뜀틀 윗면이 모두 크림이라 하얗게 날렸음)
     const tex = R.canvasTex(512, 512, (c) => {
@@ -129,11 +132,11 @@
       [['rgba(250,240,216,0.6)', 0.42], ['rgba(205,66,50,0.95)', 0.22]].forEach(([col, lw]) => { // 코트 선: 크림 테 위에 빨강
         c.strokeStyle = col; c.lineWidth = lw * u;
         c.strokeRect(X(-18.2), Z(-12.2), 36.4 * u, 24.4 * u);
-        c.beginPath(); c.arc(X(0), Z(1), 5.2 * u, 0, 6.3); c.stroke();
         c.beginPath(); c.moveTo(X(-18.2), Z(1)); c.lineTo(X(-5.2), Z(1)); c.moveTo(X(5.2), Z(1)); c.lineTo(X(18.2), Z(1)); c.stroke();
         [[-18.2, -12.2, 0], [18.2, -12.2, PI / 2], [18.2, 12.2, PI], [-18.2, 12.2, -PI / 2]].forEach(([x, z, a]) => { c.beginPath(); c.arc(X(x), Z(z), 3.0 * u, a, a + PI / 2); c.stroke(); });
       });
-      c.beginPath(); c.arc(X(0), Z(1), 0.5 * u, 0, 6.3); c.fillStyle = 'rgba(205,66,50,0.85)'; c.fill();
+      [['rgba(250,240,216,0.55)', 0.32], ['rgba(240,142,44,0.95)', 0.16]].forEach(([col, lw]) => { c.strokeStyle = col; c.lineWidth = lw * u; c.beginPath(); c.arc(X(0), Z(1), 5.2 * u, 0, 6.3); c.stroke(); }); // 12-22 다듬기: 가운데 원은 주황·가늘게(보스 빨간 경고 원과 헷갈리지 않게)
+      c.beginPath(); c.arc(X(0), Z(1), 0.5 * u, 0, 6.3); c.fillStyle = 'rgba(240,142,44,0.9)'; c.fill();
       c.strokeStyle = 'rgba(205,66,50,0.5)'; c.lineWidth = 0.1 * u; c.beginPath(); c.arc(X(0), Z(-5.2), 5.6 * u, 0, 6.3); c.stroke();
     });
     ground(g, 0xd6c6a2);
@@ -146,8 +149,8 @@
     [[-K.fx, -K.fz], [K.fx, -K.fz], [-K.fx, K.fz], [K.fx, K.fz]].forEach(([x, z], i) => { add(RED2, cylBig, x, (i < 2 ? 1.7 : 1.0), z, 0, 1.1, i < 2 ? 3.4 : 2.0, 1.1); add(BRASS, sph, x, (i < 2 ? 3.5 : 2.1), z, 0, 0.6, 0.4, 0.6); });
     for (let r = 0; r < 3; r++) { // 관중석: 북·동·서 3단(빨강·크림 번갈아), 남 1단 낮게
       const h = 0.9 * (r + 1), d = 1.7, zz = K.fz + 0.9 + d * r + d / 2, col = r % 2 ? CREAM : RED;
-      addFar(col, box, 0, h / 2, -zz, 0, K.W + 4 + d * r * 2, h, d); addFar(CREAM2, box, 0, h + 0.05, -zz + 0.3, 0, K.W + 4 + d * r * 2, 0.1, 0.5);
-      addFar(col, box, -(K.fx + 0.9 + d * r + d / 2), h / 2, 0, PI / 2, K.D + 2 + d * r * 2, h, d); addFar(col, box, K.fx + 0.9 + d * r + d / 2, h / 2, 0, PI / 2, K.D + 2 + d * r * 2, h, d);
+      if (!D2.stand) { addFar(col, box, 0, h / 2, -zz, 0, K.W + 4 + d * r * 2, h, d); addFar(CREAM2, box, 0, h + 0.05, -zz + 0.3, 0, K.W + 4 + d * r * 2, 0.1, 0.5);
+      addFar(col, box, -(K.fx + 0.9 + d * r + d / 2), h / 2, 0, PI / 2, K.D + 2 + d * r * 2, h, d); addFar(col, box, K.fx + 0.9 + d * r + d / 2, h / 2, 0, PI / 2, K.D + 2 + d * r * 2, h, d); }
       if (r === 0) addFar(RED, box, 0, 0.4, zz, 0, K.W + 4, 0.8, d);
     }
     for (let i = 0; i < 7; i++) { // 돔 뼈대(멀리·높이): 북쪽 반원 갈비뼈 7 + 고리 — 남쪽(카메라 쪽)엔 안 둠(주인공을 가림)
@@ -156,7 +159,7 @@
     }
     addFar(RED, new T.TorusGeometry(34, 0.5, 5, 40), 0, 11.5, -12, 0, 1, 1, 1, PI / 2, 0);
     addFar(BRASS, sph, 0, 24.5, -12, 0, 1.6, 1.0, 1.6);
-    { const wz = -K.fz + 0.5; add(CREAM2, box, 0, 2.3, wz, 0, 11, 1.0, 0.12); add(RED, box, 0, 2.72, wz - 0.02, 0, 11.2, 0.18, 0.14); add(RED, box, 0, 1.88, wz - 0.02, 0, 11.2, 0.18, 0.14); [-4.2, -2.1, 0, 2.1, 4.2].forEach((x, i) => add(i % 2 ? BLUE : BRASS, ico, x, 2.3, wz + 0.1, 0, 0.3)); add(BRASS, cyl, -5.7, 2.3, wz + 0.05, 0, 0.08, 1.6, 0.08); add(BRASS, cyl, 5.7, 2.3, wz + 0.05, 0, 0.08, 1.6, 0.08); } // 11-27 북쪽 벽 「체조 시간」 현수막(글자 없이 색 띠·별)
+    if (!D2.board) { const wz = -K.fz + 0.5; add(CREAM2, box, 0, 2.3, wz, 0, 11, 1.0, 0.12); add(RED, box, 0, 2.72, wz - 0.02, 0, 11.2, 0.18, 0.14); add(RED, box, 0, 1.88, wz - 0.02, 0, 11.2, 0.18, 0.14); [-4.2, -2.1, 0, 2.1, 4.2].forEach((x, i) => add(i % 2 ? BLUE : BRASS, ico, x, 2.3, wz + 0.1, 0, 0.3)); add(BRASS, cyl, -5.7, 2.3, wz + 0.05, 0, 0.08, 1.6, 0.08); add(BRASS, cyl, 5.7, 2.3, wz + 0.05, 0, 0.08, 1.6, 0.08); } // 11-27 북쪽 벽 「체조 시간」 현수막(글자 없이 색 띠·별)
     { // 12-22 벽·관중석 꾸밈(그림만 — 벽 선 밖이라 충돌 0, 판을 가리면 재질이 알아서 안 그림): 늑목(벽 사다리)·하늘색 창 / 관중석 방석 줄무늬·응원 솜방울
       const RUNG = 0xe2c796, GLASS = { hex: 0x9fd4f2, k: 1.12 }, SEAT = [BLUE, CREAM2, 0xe8c060, RED2], knob = new T.IcosahedronGeometry(1, 0); // 솜방울은 멀리 있어 20면체로 가볍게
       // 벽 안쪽 면 기준 자리: side n/w/e, t = 벽 따라 자리, du = 벽 따라 옮김, dd = 방 쪽으로 나온 깊이
@@ -167,8 +170,8 @@
       ['w', 'e'].forEach((sd) => { [-10.6, -8.5, 1.0, 3.1].forEach((z) => ladder(sd, z)); [-3.4, 9.2].forEach((z) => win(sd, z)); });
       for (let r = 0; r < 3; r++) { // 관중석 단마다 방석(4색 번갈아) + 한 칸 건너 응원 솜방울
         const h = 0.9 * (r + 1), d = 1.7, off = K.fz + 0.9 + d * r + d / 2, offx = K.fx + 0.9 + d * r + d / 2;
-        for (let x = -(K.W / 2 + 1.2 + d * r), i = 0; x <= K.W / 2 + 1.2 + d * r; x += 2.3, i++) { addFar(SEAT[(i + r) % 4], box, x, h + 0.06, -off - 0.2, 0, 1.8, 0.12, 0.8); if ((i + r) % 3 === 0) addFar(SEAT[(i + r * 2 + 1) % 4], knob, x, h + 0.42, -off - 0.2, 0, 0.34, 0.3, 0.34); if (r === 0) addFar(SEAT[(i + 1) % 4], box, x, 0.86, off + 0.2, 0, 1.8, 0.12, 0.8); } // 남쪽 낮은 1단에도 방석
-        for (let z = -(K.D / 2 + d * r), i = 0; z <= K.D / 2 - 2; z += 2.3, i++) [-1, 1].forEach((s) => { addFar(SEAT[(i + r + (s > 0 ? 2 : 0)) % 4], box, s * (offx + 0.2), h + 0.06, z, 0, 0.8, 0.12, 1.8); if ((i + r) % 3 === 1) addFar(SEAT[(i + r * 2 + (s > 0 ? 3 : 1)) % 4], knob, s * (offx + 0.2), h + 0.42, z, 0, 0.34, 0.3, 0.34); });
+        for (let x = -(K.W / 2 + 1.2 + d * r), i = 0; x <= K.W / 2 + 1.2 + d * r; x += 2.3, i++) { if (!D2.stand) { addFar(SEAT[(i + r) % 4], box, x, h + 0.06, -off - 0.2, 0, 1.8, 0.12, 0.8); if ((i + r) % 3 === 0) addFar(SEAT[(i + r * 2 + 1) % 4], knob, x, h + 0.42, -off - 0.2, 0, 0.34, 0.3, 0.34); } if (r === 0) addFar(SEAT[(i + 1) % 4], box, x, 0.86, off + 0.2, 0, 1.8, 0.12, 0.8); } // 남쪽 낮은 1단에도 방석
+        if (!D2.stand) for (let z = -(K.D / 2 + d * r), i = 0; z <= K.D / 2 - 2; z += 2.3, i++) [-1, 1].forEach((s) => { addFar(SEAT[(i + r + (s > 0 ? 2 : 0)) % 4], box, s * (offx + 0.2), h + 0.06, z, 0, 0.8, 0.12, 1.8); if ((i + r) % 3 === 1) addFar(SEAT[(i + r * 2 + (s > 0 ? 3 : 1)) % 4], knob, s * (offx + 0.2), h + 0.42, z, 0, 0.34, 0.3, 0.34); });
       }
     }
     // 12-07 3D(TG.M.dome — 뜀틀·체조 공·평균대·가운데 단상): 같은 자리(AR.SPOTS)·같은 크기에 인스턴스로. 없으면 아래 옛 도형
@@ -176,9 +179,31 @@
     if (D3) {
       K.inst(D3.vault, S.crates.map(([x, z, ry]) => [x, z, ry]), { parent: g, map: 'sefo_dome' });
       // 12-22 체조 공 절반(짝수 자리 3개)은 파랑으로 — 빨간 졸개와 헷갈리지 않게. 같은 인스턴스 묶음(드로콜 +0): 자리로 골라 빨간 칠만 파랑으로 바꿈(흰 줄·황동 받침 그대로). 재질 값은 assets.js 돔 소품과 같게
-      const ballMat = R.toon({ map: D3.ball.mat.map, cut: true, gain: 1.02, gamma: 0.96, sat: 0.9, rim: 0.34, spec: 0.2, fColor: '{ vec2 q = vCutW.xz; if (' + S.speakers.filter((p, i) => i % 2 === 0).map(([x, z]) => 'distance(q, vec2(' + x.toFixed(2) + ', ' + z.toFixed(2) + ')) < 1.6').join(' || ') + ') { float k = smoothstep(0.12, 0.3, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(diffuseColor.b * 1.5 + 0.03, diffuseColor.r * 0.55, diffuseColor.r), k); } }\n' });
+      const ballMat = R.toon({ map: D3.ball.mat.map, cut: true, gain: 1.02, gamma: 0.96, sat: 0.9, rim: 0.34, spec: 0.2, fColor: '{ vec2 q = vCutW.xz; if (' + S.speakers.filter((p, i) => i % 2 === 0).map(([x, z]) => 'distance(q, vec2(' + x.toFixed(2) + ', ' + z.toFixed(2) + ')) < 1.6').join(' || ') + ') { float k = smoothstep(0.12, 0.3, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(diffuseColor.b * 1.5 + 0.03, diffuseColor.r * 0.55, diffuseColor.r), k); }' +
+        ' else { float k = smoothstep(0.12, 0.3, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)); if (distance(q, vec2(' + S.speakers[3][0].toFixed(2) + ', ' + S.speakers[3][1].toFixed(2) + ')) < 1.6) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(diffuseColor.r * 0.3 + 0.02, diffuseColor.r * 0.82, diffuseColor.r * 0.34), k); else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(diffuseColor.r * 1.08, diffuseColor.r * 0.8, diffuseColor.b * 0.5 + 0.03), k); } }\n' }); // 12-22 다듬기: 남은 빨간 공도 노랑 2·초록 1 로(빨간 방울 졸개와 헷갈리지 않게)
       K.inst({ geo: D3.ball.geo, mat: ballMat }, S.speakers.map(([x, z, ry]) => [x, z, ry]), { parent: g, map: 'sefo_dome' });
       K.inst(D3.beam, S.bars.map((b) => { const m = barMid(b); return [m.x, m.z, m.ry]; }), { parent: g, map: 'sefo_dome' });
+    }
+    { // 12-22 추가 3D: 같은 자리(AR.SPOTS)·충돌 그대로. 접지 그늘은 바닥 덧그림에 이미 있어 그림자는 끔(가볍게)
+      const io = { parent: g, map: 'sefo_dome', shadow: false, margin: 0.6 }; // 그림자가 없으니 화면 밖 여유도 작게
+      if (D2.cone) K.inst(D2.cone, S.planters.map(([x, z], i) => [x, z, i * 0.8]), io);
+      if (D2.flag) { // 12-22 깃발 8개를 분홍·파랑·노랑·초록 번갈아(별 무늬는 그림에서 지움)(같은 인스턴스 묶음 — 드로콜 +0): 자리로 골라 빨간 천만 다른 색으로. 재질 값은 assets.js 돔 소품과 같게
+        const near = (n) => S.lamps.filter((p, i) => i % 4 === n).map(([x, z]) => 'distance(q, vec2(' + x.toFixed(2) + ', ' + z.toFixed(2) + ')) < 2.2').join(' || ');
+        const flagMat = R.toon({ map: D2.flag.mat.map, cut: true, gain: 1.02, gamma: 0.96, sat: 0.9, rim: 0.34, spec: 0.2, fColor: '{ vec2 q = vCutW.xz; float k = smoothstep(0.12, 0.3, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)); float r0 = diffuseColor.r;' +
+          ' if (' + near(1) + ') diffuseColor.rgb = mix(diffuseColor.rgb, vec3(r0 * 0.06, r0 * 0.34, r0 * 1.02), k);' +
+          ' else if (' + near(2) + ') diffuseColor.rgb = mix(diffuseColor.rgb, vec3(r0 * 1.1, r0 * 0.64, r0 * 0.03), k);' +
+          ' else if (' + near(3) + ') diffuseColor.rgb = mix(diffuseColor.rgb, vec3(r0 * 0.1, r0 * 0.64, r0 * 0.14), k);' +
+          ' else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(r0 * 1.08, r0 * 0.2, r0 * 0.3), k); }\n' });
+        K.inst({ geo: D2.flag.geo, mat: flagMat }, S.lamps.map(([x, z, ry]) => [x, z, ry]), io);
+      }
+      if (D2.tramp) K.inst(D2.tramp, S.vents.map(([x, z], i) => [x, z, i * 0.5]), io);
+      if (D2.board) K.inst(D2.board, [[0, -K.fz + 0.37 + D2.board.size.z / 2, 0]], io); // 북쪽 벽 가운데에 기대 세움(벽 선 밖 — 충돌 0)
+      if (D2.stand) { // 관중석 토막: 북 4 + 동·서 3씩(벽 밖 — 충돌 0). 옛 계단 자리(벽에서 0.9 뒤)
+        const w = D2.stand.size.x, dp = D2.stand.size.z, ks = (K.D + 2) / 3 / w, L = [];
+        for (let i = 0; i < 4; i++) L.push([(i - 1.5) * w, -(K.fz + 0.9 + dp / 2), 0]);
+        for (let i = 0; i < 3; i++) [-1, 1].forEach((s) => L.push([s * (K.fx + 0.9 + dp * ks / 2), (i - 1) * w * ks, -s * PI / 2, ks]));
+        K.inst(D2.stand, L, Object.assign({}, io, { margin: -1.5 })).userData.outline.material = new T.MeshBasicMaterial({ visible: false }); // 멀리 있는 관중석은 외곽선 없이(삼각형 절반)
+      }
     }
     // 뜀틀(상자 자리)
     if (!D3) S.crates.forEach(([x, z, ry]) => {
@@ -193,17 +218,24 @@
     // 평균대(난간 자리)
     if (!D3) S.bars.forEach((b) => { const m = barMid(b); add(BRASS, box, m.x, 0.45, m.z, m.ry, 2.9, 0.9, 0.26); add(RED, box, m.x, 0.98, m.z, m.ry, 3.3, 0.16, 0.34); add(CREAM, box, m.x, 1.08, m.z, m.ry, 3.3, 0.06, 0.34); });
     // 콘 표지(화분 자리)
-    S.planters.forEach(([x, z]) => { add(CREAM, cyl, x, 0.04, z, 0, 0.6, 0.08, 0.6); add(RED, new T.CylinderGeometry(0.08, 0.42, 0.9, 8), x, 0.52, z, 0, 1); add(CREAM, new T.TorusGeometry(0.3, 0.05, 4, 10), x, 0.56, z, 0, 1, 1, 1, PI / 2, 0); });
+    if (!D2.cone) S.planters.forEach(([x, z]) => { add(CREAM, cyl, x, 0.04, z, 0, 0.6, 0.08, 0.6); add(RED, new T.CylinderGeometry(0.08, 0.42, 0.9, 8), x, 0.52, z, 0, 1); add(CREAM, new T.TorusGeometry(0.3, 0.05, 4, 10), x, 0.56, z, 0, 1, 1, 1, PI / 2, 0); });
     // 깃발 기둥(가로등 자리)
-    S.lamps.forEach(([x, z, ry], i) => { add(BRASS, cyl, x, 2.0, z, 0, 0.08, 4.0, 0.08); add(BRASS, sph, x, 4.05, z, 0, 0.14); add(i % 2 ? RED : CREAM, box, x + TG.dm.cos(ry) * 0.55, 3.55, z - TG.dm.sin(ry) * 0.55, ry, 1.0, 0.62, 0.06); });
+    if (!D2.flag) S.lamps.forEach(([x, z, ry], i) => { add(BRASS, cyl, x, 2.0, z, 0, 0.08, 4.0, 0.08); add(BRASS, sph, x, 4.05, z, 0, 0.14); add(i % 2 ? RED : CREAM, box, x + TG.dm.cos(ry) * 0.55, 3.55, z - TG.dm.sin(ry) * 0.55, ry, 1.0, 0.62, 0.06); });
     // 트램펄린(분출구 자리)
-    S.vents.forEach(([x, z]) => { add(BLUE, cyl, x, 0.12, z, 0, 0.82, 0.22, 0.82); add(BRASS, new T.TorusGeometry(0.86, 0.1, 5, 18), x, 0.24, z, 0, 1, 1, 1, PI / 2, 0); });
+    if (!D2.tramp) S.vents.forEach(([x, z]) => { add(BLUE, cyl, x, 0.12, z, 0, 0.82, 0.22, 0.82); add(BRASS, new T.TorusGeometry(0.86, 0.1, 5, 18), x, 0.24, z, 0, 1, 1, 1, PI / 2, 0); });
     S.vents2.forEach(([x, z], i) => { add(i % 2 ? RED : BLUE, cyl, x, 0.03, z, 0, 0.9, 0.06, 0.9); add(CREAM, new T.TorusGeometry(0.9, 0.05, 4, 16), x, 0.06, z, 0, 1, 1, 1, PI / 2, 0); });
     K.mergeLists(g, null);
     // 가운데: 단상 3단 + 큰 황동 확성기 + 큰 공 + 응원 솜방울
-    if (D3) { // 12-07 가운데 단상 3D: 따로 메시(제 재질 복사) → 뒤로 가면 반투명(rec.center)·박자에 들썩(beatObj)은 옛 것과 같게
-      const tp = S.tower, m = new T.Mesh(D3.podium.geo, D3.podium.mat.clone()); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
+    const POD = D2.podium || (D3 && D3.podium); // 12-22 새 단상(빨강·크림 3단 + 확성기·줄무늬 공)이 있으면 그것
+    if (POD) { // 12-07 가운데 단상 3D: 따로 메시(제 재질 복사) → 뒤로 가면 반투명(rec.center)·박자에 들썩(beatObj)은 옛 것과 같게
+      // 12-22 새 단상의 진한 빨강을 연한 산호색으로(빨간 졸개·빨간 뜀틀 보스가 단상 앞에서 묻히지 않게). 흰 줄·크림·파란 공 무늬는 그대로. 재질 값은 assets.js 돔 소품과 같게
+      const podMat = D2.podium ? R.toon({ map: POD.mat.map, cut: true, gain: 1.02, gamma: 0.96, sat: 0.9, rim: 0.34, spec: 0.2, fColor: '{ float k = smoothstep(0.12, 0.3, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)); float r0 = diffuseColor.r; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(r0 * 1.08, r0 * 0.52, r0 * 0.42), k); }\n' }) : POD.mat.clone();
+      const tp = S.tower, m = new T.Mesh(POD.geo, podMat); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
       const ol = R.addOutline(m, 0.95);
+      if (D2.podium) { // 새 단상은 꼭대기(확성기·공)가 「판 안 물체 높이 한계(6)」를 넘음 → 이 메시·외곽선만 높이 자르기를 끔(광장 박동탑과 같은 방법). 주인공 둘레 뚫림·뒤로 가면 반투명은 그대로
+        const src = ol.material, off = { value: new T.Vector4(-1, 0, 6, 0.5) }; ol.material = src.clone(); ol.material.onBeforeCompile = src.onBeforeCompile; ol.material.customProgramCacheKey = src.customProgramCacheKey;
+        [m.material, ol.material].forEach((q) => { const f = q.onBeforeCompile; q.onBeforeCompile = function (sh, r) { f.call(this, sh, r); if (sh.uniforms.uCutB) sh.uniforms.uCutB = off; }; });
+      }
       rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 }; rec.beatObj = [m, ol];
     } else { const tp = S.tower;
       add(CREAM, cylBig, tp.x, 0.25, tp.z, 0, 4.2, 0.5, 4.2); add(RED, cylBig, tp.x, 0.75, tp.z, 0, 3.3, 0.5, 3.3); add(CREAM, cylBig, tp.x, 1.25, tp.z, 0, 2.4, 0.5, 2.4);
@@ -251,7 +283,7 @@
   });
 
   // ═══ ② 허조교 「연병장 지하」 — 좁은 지하 복도: 콘크리트·흙 바닥, 가까운 높은 벽(북·동·서)·낮은 철망(남), 모래주머니·타이어 더미·철망 장애물·통·벽 등·납작 타이어, 가운데 타이어 탑 + 깃발 (올리브) — 정본 안전 규칙: 호루라기·구령·타이어만
-  AR.mapBuilders.push(function (scene) {
+  late('gunner_camp', function (scene) {
     const K = AR.kit, R = TG.R, { box, cyl, cylBig, sph } = K.geos, add = K.add, addFar = K.addFar, S = AR.SPOTS;
     const { g, rec } = start(scene, 'gunner_camp');
     const CON = 0x707a52, CON2 = 0x565e3e, OLIVE = 0x9aa24f, OLIVE2 = 0x6f7538, TAN = 0xd9c69c, TIRE = 0x3f3f4a, HUB = 0x9a9aa4, YEL = 0xe8c84a, STEEL = 0x6a6f7a, WHITE = 0xf2efe4, REDW = 0xd9543f, ROPE = 0x8a7a52; // 11-27 색 3도: 바닥 밝은 모래 · 벽 짙은 올리브 · 소품 흰·빨간 줄무늬
@@ -289,7 +321,8 @@
     if (C3) {
       K.inst(C3.sand, S.crates.map(([x, z, ry]) => [x, z, ry]), { parent: g, map: 'gunner_camp' });
       K.inst(C3.tire, S.speakers.map(([x, z], i) => [x, z, i * 1.3]), { parent: g, map: 'gunner_camp' });
-      K.inst(C3.hurdle, S.bars.map((b) => { const m = barMid(b); return [m.x, m.z, m.ry]; }), { parent: g, map: 'gunner_camp' });
+      const hg = C3.hurdle.geo.clone(); hg.scale(1, 1, 0.6); hg.computeBoundingBox(); hg.computeBoundingSphere(); // 12-22 다듬기: 허들 다리 폭(±0.73)이 충돌(반지름 0.42)보다 넓게 보였음 → 보이는 두께만 줄임(충돌 그대로)
+      K.inst({ geo: hg, mat: C3.hurdle.mat }, S.bars.map((b) => { const m = barMid(b); return [m.x, m.z, m.ry]; }), { parent: g, map: 'gunner_camp' });
     }
     // 모래주머니(상자 자리) — 11-27 포대 모양(끈·주름 선): 둥근 통 + 끈 고리 + 위 묶음
     if (!C3) S.crates.forEach(([x, z, ry]) => { [[-0.5, 0.3, 0.15, 0], [0.5, 0.3, -0.15, 1], [0, 0.78, 0, 0], [-0.1, 0.3, 0.75, 1], [0.25, 0.3, -0.72, 0]].forEach(([ox, y, oz, k]) => { const px = x + TG.dm.cos(ry) * ox + TG.dm.sin(ry) * oz, pz = z - TG.dm.sin(ry) * ox + TG.dm.cos(ry) * oz; add(k ? TAN : 0xc9b486, new T.CylinderGeometry(0.4, 0.46, 0.58, 9), px, y, pz, ry, 1, 1, 1, 0, PI / 2); add(ROPE, new T.TorusGeometry(0.42, 0.04, 4, 12), px, y, pz, ry, 1, 1, 1, 0, 0); add(ROPE, sph, px + TG.dm.sin(ry) * 0.38, y + 0.12, pz + TG.dm.cos(ry) * 0.38, 0, 0.11, 0.09, 0.11); }); });
@@ -330,7 +363,7 @@
   });
 
   // ═══ ③ 모쉬 「거울 네온 미로」 — 반짝이는 어두운 바닥 + 네온 줄, 거울·유리 벽, 밖은 작은 거울 미로, 거울 큐브·거울 기둥·유리 벽·네온 등·네온 기둥·빛 원반, 가운데 수정 (어둡지만 파스텔)
-  AR.mapBuilders.push(function (scene) {
+  late('moshee_mirror', function (scene) {
     const K = AR.kit, R = TG.R, { box, cyl, cylBig, sph } = K.geos, add = K.add, addFar = K.addFar, S = AR.SPOTS;
     const { g, rec } = start(scene, 'moshee_mirror');
     const LAV = 0xe2e8ff, LAV2 = 0xc4caf0, DARK = 0x3c3c68, CY = { hex: 0x7ff2ff, k: 1.7 }, PK = { hex: 0xffa6e6, k: 1.6 }, MINT = { hex: 0xc4ffee, k: 1.5 }; // 11-27 소품은 더 밝은 유리 톤(안개는 불투명 진한 색 → 분리), 바닥은 더 어둡게
@@ -405,7 +438,7 @@
   });
 
   // ═══ ④ 쎄니 「별빛 댄스홀」 — 보라 댄스 플로어(빛나는 타일), 커튼 벽 + 별 조명, 무대 블록·조명 스탠드·벨벳 줄·별 등·조명 탑·빛 원반, 가운데 무대 계단 + 큰 미러볼 + 별 배경
-  AR.mapBuilders.push(function (scene) {
+  late('sseni_hall', function (scene) {
     const K = AR.kit, R = TG.R, { box, cyl, cylBig, sph, ico, knob } = K.geos, add = K.add, addFar = K.addFar, S = AR.SPOTS;
     const { g, rec } = start(scene, 'sseni_hall');
     const PUR = 0x8e67d6, PUR2 = 0x6d4db0, LAV = 0xdcc8ff, PINK = 0xff9ccb, GOLD = 0xe0ae2c, SILVER = 0xe6eaf4, DARK = 0x4a3a7a, STAR = { hex: 0xfff4b0, k: 1.7 }, PKL = { hex: 0xffb3d9, k: 1.45 }, CYL = { hex: 0x9ff4ff, k: 1.45 };
@@ -459,9 +492,13 @@
     K.mergeLists(g, null);
     // 가운데: 둥근 무대 + 앞 계단 + 미러볼 기둥 + 별 배경
     if (H3 && H3.stage) { // 12-22 가운데 3D: 따로 메시 → 뒤로 가면 반투명(rec.center)·박자에 들썩(beatObj)
-      const tp = S.tower, m = new T.Mesh(H3.stage.geo, H3.stage.mat.clone()); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
+      // 12-22 다듬기: 3층에 무대 위 미러볼이 켜지게 — 공 자리만 밝은 파스텔 조각으로(emissive 값을 스위치로 씀: 0 = 꺼짐, 3층만 켬). 재질 값은 assets.js 댄스홀 소품과 같게
+      const tp = S.tower, bc = 'vec3(' + (tp.x - 0.06).toFixed(2) + ', 2.74, ' + (tp.z - 0.69).toFixed(2) + ')';
+      const sm = R.toon({ map: H3.stage.mat.map, cut: true, gain: 1.04, gamma: 0.96, sat: 0.92, rim: 0.34, spec: 0.3, fFinal: '{ float bk = (1.0 - smoothstep(0.84, 0.92, distance(vCutW, ' + bc + '))) * clamp(emissive.r * 250.0, 0.0, 1.0); if (bk > 0.0) { vec3 q = floor(vCutW * 4.0); float hh = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453); vec3 pc = hh < 0.3 ? vec3(1.0, 0.6, 0.84) : (hh < 0.6 ? vec3(0.5, 0.88, 1.0) : (hh < 0.85 ? vec3(1.0, 0.88, 0.45) : vec3(1.0))); outgoingLight = mix(outgoingLight, pc * 0.72 + outgoingLight * 0.2, bk); } }\n' });
+      const m = new T.Mesh(H3.stage.geo, sm); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
       const ol = R.addOutline(m, 0.95);
       rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 }; rec.beatObj = [m, ol];
+      rec.onFloor = (n) => { rec.ballOn = n === 3; sm.emissive.setRGB(n === 3 ? 0.004 : 0, 0, 0); }; // 보스전(4)엔 다시 꺼짐 — 보스(큰 미러볼)와 겹쳐 보이지 않게
     } else { const tp = S.tower;
       add(PUR2, cylBig, tp.x, 0.3, tp.z, 0, 4.2, 0.6, 4.2); add(LAV, new T.TorusGeometry(4.2, 0.12, 5, 40), tp.x, 0.6, tp.z, 0, 1, 1, 1, PI / 2, 0); add(PINK, cylBig, tp.x, 0.62, tp.z, 0, 3.0, 0.06, 3.0);
       add(PUR, box, tp.x, 0.2, tp.z + 4.0, 0, 3.6, 0.4, 0.5); add(PUR, box, tp.x, 0.1, tp.z + 4.4, 0, 4.2, 0.2, 0.5);
@@ -476,12 +513,13 @@
       rec.flShow = [null, [], ['tiles'], ['ball'], []];
       rec.flLook = [null, { hemi: 1.0, sun: 1.0, sunCol: 0xe0d0ff }, { hemi: 1.0, sun: 1.0, sunCol: 0xffc8f0 }, { hemi: 1.02, sun: 1.05, sunCol: 0xfff4c0 }, { hemi: 0.9, sun: 0.8, sunCol: 0xc8c0e0 }];
     }
-    rec.ambient = (dt) => { rec.t = (rec.t || 0) + dt; if (rec.t > 0.3) { rec.t = 0; const x = TG.fra(-19, 19), z = TG.fr() < 0.5 ? -13.5 : TG.fra(-13, 13), xx = Math.abs(z) < 13.4 ? (TG.fr() < 0.5 ? -19.8 : 19.8) : x; TG.FX.emit(TG.FX.CELL.sparkle, xx, 3.3 + TG.fra(0, 0.6), z, { vy: 0.3, life: 0.6, size: 0.4, size1: 0, color: [2.6, 2.4, 1.3] }); } };
+    rec.ambient = (dt) => { rec.t = (rec.t || 0) + dt; if (rec.t > 0.3) { rec.t = 0; const x = TG.fra(-19, 19), z = TG.fr() < 0.5 ? -13.5 : TG.fra(-13, 13), xx = Math.abs(z) < 13.4 ? (TG.fr() < 0.5 ? -19.8 : 19.8) : x; TG.FX.emit(TG.FX.CELL.sparkle, xx, 3.3 + TG.fra(0, 0.6), z, { vy: 0.3, life: 0.6, size: 0.4, size1: 0, color: [2.6, 2.4, 1.3] });
+      if (rec.ballOn) { const a = TG.fra(0, 6.283); TG.FX.emit(TG.FX.CELL.sparkle, S.tower.x - 0.06 + TG.dm.cos(a) * 1.0, 2.74 + TG.fra(-0.6, 0.8), S.tower.z - 0.69 + TG.dm.sin(a) * 1.0, { vy: 0.4, life: 0.55, size: 0.34, size1: 0, color: [[2.4, 1.6, 2.2], [1.5, 2.2, 2.5], [2.5, 2.3, 1.4]][(TG.fr() * 3) | 0] }); } } }; // 12-22 다듬기: 3층 켜진 미러볼 둘레 반짝(꾸밈 난수 fr 만)
     finish(rec);
   });
 
   // ═══ ⑤ 베리 「베리 과수원」 — 잔디 언덕(흙길·꽃밭), 나무 울타리, 밖은 언덕·과일나무·꽃밭, 바구니·과일나무·나무 울타리·꽃밭·큰 나무·꽃 원반, 가운데 언덕 위 아주 큰 나무 (분홍·초록)
-  AR.mapBuilders.push(function (scene) {
+  late('berri_orchard', function (scene) {
     const K = AR.kit, R = TG.R, { box, cyl, cylBig, ico, knob } = K.geos, sph = knob, add = K.add, addFar = K.addFar, S = AR.SPOTS; // 열매·꽃은 낮은 폴리 공(knob)
     const { g, rec } = start(scene, 'berri_orchard');
     const O3 = TG.M && TG.M.orchard; // 12-22 3D 소품(바구니·과일나무·울타리·과일 수레). 없으면 옛 도형
@@ -550,7 +588,8 @@
       }
     }
     if (O3 && O3.cart) { // 12-22 가운데 3D: 따로 메시 → 뒤로 가면 반투명(rec.center)·박자에 들썩(beatObj)
-      const tp = S.tower, m = new T.Mesh(O3.cart.geo, O3.cart.mat.clone()); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
+      const cg = O3.cart.geo.clone(); cg.scale(0.93, 0.93, 0.93); cg.translate(0, 0, -0.3); cg.computeBoundingBox(); cg.computeBoundingSphere(); // 12-22 다듬기: 언덕 앞 끝이 보스(0,1) 뒤쪽과 0.5쯤 겹쳤음 → 조금 줄이고 뒤로(충돌·보스 자리 그대로)
+      const tp = S.tower, m = new T.Mesh(cg, O3.cart.mat.clone()); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
       const ol = R.addOutline(m, 0.95);
       rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 }; rec.beatObj = [m, ol];
     } else center(g, rec);

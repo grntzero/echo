@@ -278,7 +278,7 @@
     try { if (TG.H && TG.H.hubRefresh && TG.H.title && !TG.H.title.classList.contains('hide')) TG.H.hubRefresh(true, false); } catch (e) { /* 광장 아직 없음 */ }
     return K.giftNew;
   };
-  K.betaMsg = () => '베타 카드 ' + K.BETA_LIST.length + '장 받았어! 「카드」 단추를 눌러 봐~'; // 게임 안 쎌 반말(세계관 정본)
+  K.betaMsg = () => '환영 카드 ' + K.BETA_LIST.length + '장 받았어! 「카드」 단추를 눌러 봐~'; // 게임 안 쎌 반말(세계관 정본)
   K.probText = () => '받을 때 등급: 1단 ' + K.PROB[0] + '% · 2단 ' + K.PROB[1] + '% · 3단 ' + K.PROB[2] + '% · 4단 ' + K.PROB[3] + '% · 유니크 ' + K.PROB[4] + '%(그 아티스트 던전에서만 · 보장 없음)';
   K.load();
   K.betaGift();

@@ -265,7 +265,7 @@ body.ended #btnBig, body.ended #btnSnd, body.ended #stick, body.ended #keyHint, 
 @keyframes rot { 0%,30% { transform: rotate(0); } 60%,100% { transform: rotate(-90deg); } }
 
 /* 로딩 */
-#loading { background: radial-gradient(circle at 50% 40%, #4a3a66, #2a1f3d); gap: 14px; }
+#loading { background: radial-gradient(circle at 50% 40%, #4a3a66, #2a1f3d); gap: 14px; z-index: 45; } /* 12-22 광장 단추·창보다 위(받는 동안 아래 단추가 안 보이고 안 눌리게), 세로 안내보다는 아래 */
 .ltitle { font-size: 44px; color: #ffd23f; }
 .lbar { width: 260px; height: 22px; border: 3px solid var(--ink); border-radius: 12px; background: #3a2f48; overflow: hidden; box-shadow: 0 3px 0 var(--ink); }
 #lfill { height: 100%; width: 5%; background: linear-gradient(#ffe778, #ffc21f); transition: width 0.2s; }
@@ -914,6 +914,7 @@ body.pz2 #sselTitle .gtxt::after { right: auto; left: calc(-9px * var(--s)); bot
 #pzMenu #atkPick .atkL { font-size: calc(13.5px * var(--s)); min-width: calc(40px * var(--s)); }
 #pzMenu #atkPick .atkB { font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(8.5px * var(--s)); }
 #pzFs { color: #fff; background: rgba(98,68,190,.92); font-size: calc(15px * var(--s)); padding: calc(4px * var(--s)) calc(10px * var(--s)); align-self: flex-start; }
+#pzPrivacy { color: #fff; background: rgba(255,255,255,.14); font-size: calc(13px * var(--s)); padding: calc(4px * var(--s)) calc(10px * var(--s)); align-self: flex-start; }
 #pzMenuClose { align-self: center; font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(22px * var(--s)); }
 /* 12-07 ☰ 주인공 = 얼굴 그림 칸 두 묶음(js/plaza.js hgBuild — 같은 data-hero 단추를 옮겨 씀). 폰 가로 한 화면에 13명 + 함께·던전 줄 */
 #pzMenu #pzHeroGrid { display: flex; flex-direction: column; gap: calc(2px * var(--s)); width: 100%; }

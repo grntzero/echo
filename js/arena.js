@@ -465,12 +465,14 @@
     [[-31, -18, 1.5], [31, -18, 1.5], [-22.5, 17.5, 1.3], [22.5, 17.5, 1.3], [-34, 6, 1.6], [34, 6, 1.6], [-12.5, -19.5, 1.1], [12.5, -19.5, 1.1], [-3.5, -20, 1.0], [3.5, -20, 1.0]].forEach((t) => tree(t[0], t[1], t[2]));
     for (let x = -26; x <= 26; x += 3.2) { const z = 17.4 + TG.dm.sin(x) * 0.4; addFar(x % 2 ? 'leaf' : 'leaf2', ico, x, 0.5, z, x, 1.0, 0.65, 0.9); }
     // 광장 가장자리 화분 (낮게)
+    const PL3 = TG.M && TG.M.planter; // 12-22 화분 3D(황동 화분 + 둥근 나무): 같은 자리·충돌 0.7 그대로, 인스턴스 한 묶음. 없으면 옛 도형
     PLANTERS.forEach(([x, z], i) => {
-      add('copper', cyl, x, 0.4, z, 0, 0.5, 0.8, 0.5); add('brass', new T.TorusGeometry(0.5, 0.07, 5, 12), x, 0.8, z, 0, 1, 1, 1, Math.PI / 2);
+      if (!PL3) { add('copper', cyl, x, 0.4, z, 0, 0.5, 0.8, 0.5); add('brass', new T.TorusGeometry(0.5, 0.07, 5, 12), x, 0.8, z, 0, 1, 1, 1, Math.PI / 2);
       add(i % 2 ? 'leaf' : 'leaf2', ico, x, 1.15, z, i, 0.66, 0.5, 0.66);
-      add(i % 2 ? 'flowerR' : 'flowerY', sph, x + 0.26, 1.52, z + 0.18, 0, 0.15);
+      add(i % 2 ? 'flowerR' : 'flowerY', sph, x + 0.26, 1.52, z + 0.18, 0, 0.15); }
       AR.colliders.push({ x, z, r: 0.7 });
     });
+    if (PL3) inst(PL3, PLANTERS.map(([x, z], i) => [x, z, (i % 4) * 0.4 - 0.6]), { parent: gp, map: 'pipe' });
 
     // 벽면 톱니: 울타리 밖 벽돌 벽에 붙어 천천히 돎 (전투 영역 안에는 두지 않음)
     const wallPanel = (x, z, ry, w, h) => {
@@ -561,7 +563,34 @@
     try { const R = TG.R, G = TG.G; if (R && R.sun && G && G.sunBase) { R.sun.intensity = G.sunBase * AR.flK.sun; R.sun.color.set(G.sunCol || 0xfff1dc); if (AR.flK.sunCol) R.sun.color.lerp(new T.Color(AR.flK.sunCol), 0.45); } } catch (e) { /* 무시 */ } // 햇빛 색은 단계 색에 층 색을 45% 만 섞음(단계 1·5·10 색 차이는 유지)
     if (m && m.onFloor) m.onFloor(AR.floorN);
   };
+  // 12-22 늦게 만드는 던전 맵(js/maps.js late): 아직 없거나, 만든 뒤에 그 던전 3D 가 새로 들어왔으면 (다시) 만듦. 새로 만들었으면 true. 그림만
+  AR.needMap = function (id) {
+    const fn = AR.mapLate && AR.mapLate[id]; if (!fn) return false;
+    const ver = TG.M && TG.M.dunVer ? TG.M.dunVer(id) : 0, old = AR.maps[id], R = TG.R, cut0 = R.CUT_ON, K = AR.kit;
+    if (old && old.mv === ver) return false;
+    if (old) { // 옛 도형으로 만든 맵은 치움(그룹·화면 밖 빼기 목록)
+      if (old.group.parent) old.group.parent.remove(old.group);
+      try { // 12-22 옛 맵이 쓰던 그림 자원을 풀어 줌(다시 만들 때 쌓이지 않게). 공용 기본 도형은 그대로 둠 — 혹시 다른 곳과 같이 쓰던 것이면 다음에 그릴 때 저절로 다시 올라감
+        const keep = new Set(K ? Object.keys(K.geos).map((k) => K.geos[k]) : []), done = new Set();
+        const drop = (x) => { if (x && x.dispose && !done.has(x)) { done.add(x); x.dispose(); } };
+        old.group.traverse((o) => {
+          if (o.geometry && !keep.has(o.geometry)) drop(o.geometry);
+          if (o.isInstancedMesh) drop(o);
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m) { drop(m.map); drop(m); } });
+        });
+      } catch (e) { console.warn(e); }
+      for (let i = culled.length - 1; i >= 0; i--) if (culled[i].map === id) culled.splice(i, 1);
+      delete AR.maps[id];
+    }
+    R.CUT_ON = true;
+    try { fn(R.scene, AR); } catch (e) { console.error('맵 만들기 실패', e); if (K) K.lists.near.length = K.lists.far.length = K.lists.roof.length = 0; }
+    R.CUT_ON = cut0;
+    if (AR.maps[id]) AR.maps[id].mv = ver;
+    if (AR.mapId === id && AR.maps[id]) { AR.setMap(id); AR.setFloorLook(AR.floorN); }
+    return true;
+  };
   AR.setMap = function (id) {
+    if (!AR.maps[id] && AR.mapLate && AR.mapLate[id]) AR.needMap(id); // 아직 안 만든 던전 맵이면 지금 있는 것(3D 또는 옛 도형)으로 만듦
     if (!AR.maps[id]) id = 'pipe';
     AR.mapId = id;
     for (const k in AR.maps) AR.maps[k].group.visible = k === id;
@@ -699,7 +728,7 @@
     cutUpdate(P);
     if (AR.mapId === 'pipe') { // 광장만: 탑 꼭대기 김·증기 분출구 「칙」
       AR.towerSteamT -= dt;
-      if (AR.towerSteamT <= 0) { AR.towerSteamT = TG.rr(3, 5); TG.FX.steam(AR.towerPos.x + 0.6, AR.towerPos.z - 0.4, 8.9, 1.1); }
+      if (AR.towerSteamT <= 0) { AR.towerSteamT = TG.rr(3, 5); if (!(AR.towerFade < 0.45)) TG.FX.steam(AR.towerPos.x + 0.6, AR.towerPos.z - 0.4, 8.9, 1.1); } // 12-22 다듬기: 탑이 숨은 동안엔 꼭대기 김도 끔(빈 하늘에서 김이 나왔음)
       { const pr = AR.maps.pipe; if (pr.confetti) { pr.cfT = (pr.cfT || 0) + dt; if (pr.cfT > 0.16) { pr.cfT = 0; TG.FX.emit(TG.FX.CELL.sparkle, TG.fra(-18, 18), 6 + TG.fra(0, 2), TG.fra(-12, 12), { vy: -1.2, vx: TG.fra(-0.6, 0.6), life: 2.2, size: 0.36, size1: 0.3, color: [[2.4, 0.8, 0.7], [1.0, 2.0, 0.9], [2.4, 2.2, 0.9]][(TG.fr() * 3) | 0], vrot: 3, alpha: 0.9 }); } } } // 12-22 3층 날리는 색종이(꾸밈 난수 fr 만)
       AR.ventT.forEach((v, i) => {
         AR.ventT[i] -= dt;

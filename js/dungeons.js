@@ -83,7 +83,7 @@
         { title: '1층 · 공방 불빛이 꺼졌어요!', sub: '거울 안개를 맞히면 옆 안개로 빔이 튕겨요' },
         { title: '2층 · 깜깜 큐브가 불을 꺼요!', sub: '거울 큐브 안개도 같이 와요 — 깜깜 큐브를 퐁 하면 불이 켜져요' },
         { title: '3층 · 거울 조각 유성까지 셋이 다 같이!', sub: '유성은 한 번은 통! 두 번째에 퐁' }],
-      bossName: '꺼진 DJ 큐브', bossSub: '헤드폰을 쓴 채 공방 불빛을 꽁꽁 숨긴 큐브예요 — 불을 켜 주자!', // 11-27 「큰 침묵 안개 · 어둠 변형」 → 교체(대표 OK)
+      bossName: '꺼진 DJ 큐브', bossSub: '수면 모자를 쓴 채 공방 불빛을 꽁꽁 숨긴 큐브예요 — 불을 켜 주자!', // 11-27 「큰 침묵 안개 · 어둠 변형」 → 교체(대표 OK)
       theme: { bg: 0x2a2f55, sky: 0x9fe8f6, ground: 0x4a4478, pulse: 0x2fe0f0 },
       rule: { mirror: 3, mirrorR: 6.5, dark: true, boss: { var: 'dark', order: [['decoy', 'squeeze'], ['slam', 'decoy', 'squeeze', 'roll'], ['combo', 'slam', 'rolls', 'decoy']], tint: 0x3c4066, dim: 1.0, words: { decoy: '거울 분신!', slam: '비트 드롭 쿵!', squeeze: '레이저 줄!', combo: '레이저 줄에 분신까지!' } } }, // 11-27 dark = 2층 B 깜깜 큐브(뭉치 슬롯) · rain → decoy(진짜 1 + 가짜 큐브, 난수 수 같음) · 걸음: A float · B hop · C dash
       npc: '전자제품 로봇(토스터·선풍기)' },
@@ -96,9 +96,9 @@
         { title: '1층 · 댄스홀 비트가 멈췄어요!', sub: '느림보 안개는 크고 느려요 — 맞힐수록 작아져요' },
         { title: '2층 · 미러볼 안개 등장!', sub: '노랑 별 안개도 같이 와요 — 리듬 타일을 밟아요!' },
         { title: '3층 · 유성 별까지 셋이 다 같이!', sub: '유성 별은 한 번은 통! 두 번째에 퐁' }],
-      bossName: '삐진 미러볼', bossSub: '줄에 매달린 채 삐져서 불을 꺼 뒀어요 — 물감으로 꾸며 주자!', // 11-27 쎄니 보스 재작업: 먹구름 → 거대 꺼진 미러볼(대표 지시)
+      bossName: '삐진 미러볼 구름', bossSub: '미러볼 모자를 푹 눌러쓰고 삐져서 불을 꺼 뒀어요 — 물감으로 꾸며 주자!', // 11-27 쎄니 보스 재작업: 먹구름 → 거대 꺼진 미러볼(대표 지시)
       theme: { bg: 0x3a2a66, sky: 0xdcc8ff, ground: 0x6a4fb0, pulse: 0xc39bff },
-      rule: { slowpoke: 3, tiles: true, boss: { var: 'cloud', cute: true, gauge: '물감', order: [['rain', 'roll'], ['rain', 'slam', 'roll'], ['rain', 'roll', 'slam', 'rain']], tint: 0xd8dcee, sqY: 0.8, floatY: 1.4, friendTint: 0xf2e8ff, word: '물감 톡!', friendWord: '친구가 됐어요!', friendSub: '웃는 미러볼이 댄스홀을 반짝 켜 줬어요', words: { rain: '반짝 소나기!', nudge: '빙글 바람 후~' } } }, // 11-27 말만 추가 · 걸음: A spin · B zig · C dash
+      rule: { slowpoke: 3, tiles: true, boss: { var: 'cloud', cute: true, gauge: '물감', order: [['rain', 'roll'], ['rain', 'slam', 'roll'], ['rain', 'roll', 'slam', 'rain']], tint: 0xd8dcee, sqY: 0.8, floatY: 1.4, friendTint: 0xf2e8ff, word: '물감 톡!', friendWord: '친구가 됐어요!', friendSub: '웃는 미러볼 구름이 댄스홀을 반짝 켜 줬어요', words: { rain: '반짝 소나기!', nudge: '빙글 바람 후~' } } }, // 11-27 말만 추가 · 걸음: A spin · B zig · C dash
       npc: '꼬마 조명 로봇·미러볼' },
     // 11-24 베리 「베리 과수원」(정본 3장: 내리막 언덕·씨앗 안개(열매 위 작은 방울) · 끝 = 귀여운 보스 「잠꾸러기 큰 나무」 → 열매 전부 익음). 꽃으로 깨워 주면 친구, 게이지는 「꽃」 말, 하품 바람·떨어지는 잎뿐 아프게 X
     //  seed: 무리마다 씨앗 안개 1마리(작고 열매 위에 콩콩) — 퐁 하면 「열매 익었다!」 + 꽃 자국(밟으면 회복, flowers.js)
@@ -120,12 +120,13 @@
   TG.BETA_OPEN_ALL = true;
   { const qb = new URLSearchParams(location.search).get('beta'); if (qb === '0' || qb === '1') TG.BETA_OPEN_ALL = qb === '1'; }
   TG.beta = () => !!TG.BETA_OPEN_ALL;
+  TG.openAll = () => TG.beta() && !window.GZ_APP; // 스토어 앱(GZ_APP)은 단계가 차례로 열림(깬 단계 다음만) — 웹은 지금처럼 전부 열림. 환영 선물·연습 던전 단계는 TG.beta() 그대로
 
   // 진행 저장 (기기): 깬 최고 단계 · 받은 첫 클리어 상자
   const DN = (TG.DN = {});
   const key = (id) => 'ez_lv_' + id;
   DN.cleared = function (id) { try { return Math.max(0, Math.min(TG.LEVEL_MAX, parseInt(localStorage.getItem(key(id)) || '0', 10) || 0)); } catch (e) { return 0; } };
-  DN.maxPick = function (id) { return TG.beta() ? TG.LEVEL_MAX : Math.min(TG.LEVEL_MAX, DN.cleared(id) + 1); }; // 고를 수 있는 가장 높은 단계 = 깬 단계 + 1 (베타 깃발 켜면 10까지 전부)
+  DN.maxPick = function (id) { return TG.openAll() ? TG.LEVEL_MAX : Math.min(TG.LEVEL_MAX, DN.cleared(id) + 1); }; // 고를 수 있는 가장 높은 단계 = 깬 단계 + 1 (베타 깃발 켜면 10까지 전부)
   DN.hasLevels = function (id) { const d = DN.get(id); return !d.tut || TG.beta(); }; // 연습 던전(방송 파이프 굴)은 단계 없음 — 베타 기간엔 열린 던전 전부(파이프 굴 포함)에 단계 10칸
   DN.markClear = function (id, n) { // 돌려줌: { newLevel(처음 깸), boxNew(상자 처음), next(다음 단계 번호 또는 null) }
     const was = DN.cleared(id), first = n > was;

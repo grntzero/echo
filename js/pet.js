@@ -45,6 +45,7 @@
   PET.FACES = ['front', 'basic', 'smile', 'wink', 'think', 'surprise', 'bow', 'cheer', 'ok'];
   const qs = new URLSearchParams(location.search);
   { const o = qs.get('petown'); PET._own = o === 'all' ? { ssel: 1, kkoma: 1 } : PET.IDS.indexOf(o) >= 0 ? { [o]: 1 } : {}; } // 시험용 켜기 스위치(이 탭만)
+  if (window.GZ_APP) PET._own = { ssel: 1, kkoma: 1 }; // 스토어 앱: 체험 판 수 없이 두 펫 다 가진 것으로(웹은 체험 그대로)
   PET.force = null; // 시험: 봇·체험과 무관하게 이 펫으로(__tg.petForce)
 
   // ── 저장 ──

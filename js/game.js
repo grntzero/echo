@@ -135,7 +135,7 @@
       R.render(0);
       TG.AR.mapId = mapId0;
       if (F.bossObj && F.bossObj.mats) { const m0 = F.bossObj.mesh.material; for (const k of ['cloud', 'tree']) { F.bossObj.mesh.material = F.bossObj.mats[k]; R.render(0); } F.bossObj.mesh.material = m0; } // 11-24 귀여운 보스 재질 2벌도 미리 컴파일(첫 보스 등장 끊김 방지)
-      if (F.setLook && TG.LOOKS) { for (const id of TG.LOOKS.ids()) F.setLook(id); F.setLook('pipe'); } // 11-24 던전별 모양 지오메트리 전부 미리 만들어 둠(첫 입장 끊김 방지)
+      if (F.setLook && TG.LOOKS) { for (const id of TG.LOOKS.ids()) { if (TG.M.dunNeed && TG.M.dunNeed(id)) continue; F.setLook(id); } F.setLook('pipe'); } // 12-22 던전 3D 를 아직 안 받은 던전은 들어갈 때(dunGate) // 11-24 던전별 모양 지오메트리 전부 미리 만들어 둠(첫 입장 끊김 방지)
     } catch (e) { /* 예열 실패는 무시 */ }
     shown.forEach((o) => { o.visible = false; }); inst.forEach((o) => { o.count = 0; });
     try { FX.clear(); } catch (e) { /* 무시 */ }
@@ -207,13 +207,51 @@
     TG.H.sselTitleStart();
   }
 
+  // ── 12-22 던전 전용 3D 늦게 받기(그림만 — 규칙·난수와 무관) ──
+  //   그 던전에 처음 들어갈 때 3D 묶음을 받고(TG.M.dun) 맵을 만든 뒤(TG.AR.needMap) 시작. 받는 동안은 불러오기 화면.
+  //   못 받거나 8초가 넘으면 옛 도형으로 그대로 시작(늦게 온 묶음은 다음에 들어갈 때 씀). 한 번 받은 던전은 바로 지나감
+  function dunOk(id) {
+    const AR = TG.AR, M = TG.M; if (!AR.mapLate || !AR.mapLate[id] || !M.dunVer || G.dunPass === id) return true;
+    const r = AR.maps[id]; return !!r && r.mv === M.dunVer(id) && !M.dunTry(id);
+  }
+  function dunGate(id, cb) {
+    if (G.dunWait) return;
+    const H = TG.H, M = TG.M, hold = !!G.replay && !G.replayWait; if (hold) G.replayWait = 'map'; // 기록 재생은 판이 시작될 때까지 걸음 멈춤(api.run)
+    H.show(H.loading, true); H.loadProg(0.2);
+    const t0 = performance.now(), lock = [H.title, H.hud, H.result].filter((e) => e && !e.inert); lock.forEach((e) => { e.inert = true; }); // 받는 동안 아래 단추는 글쇠로도 안 눌리게
+    const tick = setInterval(() => { const t = (performance.now() - t0) / 1000; H.loadProg(0.2 + 0.55 * (1 - Math.exp(-t / 2.2))); }, 120); // 받는 동안 막대가 천천히 차오름(0.2→0.75, 그림만)
+    G.dunWait = (async () => {
+      let fresh = false;
+      try {
+        try { if (M.dunTry(id)) fresh = await M.dun(id, 8000); } catch (e) { console.warn(e); }
+        clearInterval(tick); H.loadProg(0.8);
+        try { const made = TG.AR.needMap(id); if (fresh && TG.F.lookRenew) TG.F.lookRenew(id); if (made || fresh) dunWarm(id); } catch (e) { console.warn(e); }
+        clearInterval(tick); H.loadProg(1); await new Promise((r) => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(go); setTimeout(go, 80); }); // 화면 갱신이 멈춘 탭에서도 풀리게
+      } finally { clearInterval(tick); lock.forEach((e) => { e.inert = false; }); H.show(H.loading, false); G.dunWait = null; if (hold && G.replayWait === 'map') G.replayWait = null; } // 어떤 경우에도 관문은 풀림
+      G.dunPass = id; try { cb(); } finally { G.dunPass = null; }
+    })();
+  }
+  // 새로 만든 맵·졸개·보스 재질을 불러오기 화면 뒤에서 한 번 그려 둠(들어가자마자 끊기지 않게). 그린 뒤 원래대로
+  function dunWarm(id) {
+    const AR = TG.AR, R = TG.R, F = TG.F, map0 = AR.mapId, look0 = F.lookId, cam = R.camera, cp = cam.position.clone(), cq = cam.quaternion.clone(), o = F.bossObj, m0 = o.mesh.material, vis = o.group.visible;
+    try {
+      AR.setMap(id); F.setLook(id);
+      const d = TG.DN.get(id), v = d.rule && d.rule.boss && d.rule.boss.var; if (v && o.mats[v]) o.mesh.material = o.mats[v]; o.group.visible = true;
+      cam.position.set(0, 30, 34); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true);
+      const mid = AR.mapId; AR.mapId = id; R.render(0); AR.mapId = mid;
+    } catch (e) { /* 예열 실패는 무시 */ }
+    o.mesh.material = m0; o.group.visible = vis; cam.position.copy(cp); cam.quaternion.copy(cq); cam.updateMatrixWorld(true);
+    try { AR.setMap(map0); if (AR.setFloorLook) AR.setFloorLook(AR.floorN); F.setLook(look0 || 'pipe'); } catch (e) { /* 무시 */ }
+  }
+
   function showHud() {
     TG.H.show(TG.H.title, false); TG.H.show(TG.H.hud, true); TG.H.show(TG.H.result, false);
     TG.H.show(TG.H.stick, TG.isTouch); TG.H.show(TG.H.keyHint, !TG.isTouch);
   }
   // 시작 연출: 맨홀 덜컹 → SEFO 튀어나와 착지 → 출발!
   function startIntro() {
-    if (G.heroWait) return; // 주인공 모델을 받는 중이면 잠깐(버튼도 잠김)
+    if (G.heroWait || G.dunWait) return; // 주인공 모델을 받는 중이면 잠깐(버튼도 잠김) · 12-22 던전 3D 받는 중에도
+    { const id = TG.DN.get(TG.DN.sel.dun).id, ph = G.phase; if (!TG.netRun && !dunOk(id)) { dunGate(id, () => { if (G.phase === ph) startIntro(); }); return; } } // 12-22 이 던전 3D 를 처음 받음 → 끝나면 다시 부름(서버 판은 바로 시작 연출로 — 받기는 판 시작 관문이 맡음)
     pickFromHub();
     resetRun();
     showHud();
@@ -252,6 +290,9 @@
   }
   // 놀이 시작: 여기서부터 규칙 계산이 기록·재생 대상 (처음 상태를 늘 똑같이 맞춤)
   function startPlay(skipIntro) {
+    if (G.dunWait) return;
+    { const rp0 = G.replay, ph = G.phase, id = TG.DN.get(rp0 ? rp0.dun || 'pipe' : TG.netRun ? TG.netRun.dun : skipIntro ? TG.DN.sel.dun : DUNGEON.id).id; // 12-22 이 판의 던전 3D 를 처음 받음 → 끝나면 다시 부름
+      if ((skipIntro || rp0 || TG.netRun) && !dunOk(id)) { dunGate(id, () => { if (G.replay === rp0 && G.phase === ph) startPlay(skipIntro); }); return; } } // 시작 연출을 거친 판(skipIntro 아님)은 연출 앞에서 이미 받음
     { const rp0 = G.replay; if (rp0) { const rh = rp0.hero || 'sefo', ra = rp0.assist || 'none'; if (rh !== TG.heroId || ra !== TG.assistId) setHeroNow(rh, ra, true); } } // 기록에 적힌 주인공·보조로 (옛 기록 v2 = SEFO·없음)
     { const rp0 = G.replay; if (rp0) { setDungeon(rp0.dun || 'pipe', rp0.lv || 1); applyTheme(DUNGEON, LV); } else if (TG.netRun) { TG.DN.select(TG.netRun.dun, TG.netRun.lv); setDungeon(TG.netRun.dun, TG.netRun.lv); applyTheme(DUNGEON, LV); } else if (skipIntro) pickFromHub(); } // 기록엔 던전·단계가 적힘(없는 옛 기록 = 파이프 굴 1단계) // 11-27 카드 2단계: 서버 판(js/net.js)은 서버가 준 던전·단계
     G.netRun = G.replay ? null : TG.netRun || null; TG.netRun = null; // 서버 판 표(판 번호·시드·던전·단계·모드)는 이 판에만 — 다음 판에 안 남게 바로 비움
@@ -620,7 +661,7 @@
     if (cute) { FX.trauma = Math.min(FX.trauma || 0, 0.3); TG.A.play('sfx_big', { rate: 0.95, gain: 0.4 }); }
     else { TG.A.play('sfx_big', { rate: 0.6, gain: TG.hero.kid ? 0.55 : 0.9 }); if (!TG.hero.kid) TG.A.boom(); } // 아이로 하면 큰 효과음 줄임 (놀람 방지)
     TG.H.showBanner(DUNGEON.bossName || '큰 침묵 안개', DUNGEON.bossSub || '노래를 꽁꽁 숨긴 안개예요', cute ? 'gold name' : 'boss name', 2.2);
-    if (cute) SSEL('smile', RULE.boss.var === 'tree' ? '큰 나무가 잠들었어요! 꽃으로 깨워 주자!' : '미러볼이 삐졌어요! 물감으로 꾸며 주자!', 3.0);
+    if (cute) SSEL('smile', RULE.boss.var === 'tree' ? '큰 나무가 잠들었어요! 꽃으로 깨워 주자!' : '미러볼 구름이 삐졌어요! 물감으로 꾸며 주자!', 3.0);
     else if (RULE.boss && RULE.boss.bossSay) SSEL('surprise', RULE.boss.bossSay, 3.0); // 11-28 주민 던전 보스 등장 쎌 말(던전표)
     else SSEL('surprise', RULE.boss && RULE.boss.var === 'drill' ? '헉, 헬멧 쓴 큰 안개야! 구령에 맞춰 굴러와!' : RULE.boss && RULE.boss.var === 'dark' ? '헉, DJ 큐브가 꺼졌어! 불을 켜 주자!' : RULE.boss && RULE.boss.var === 'gym' ? '헉, 뜀틀 위에 큰 안개야! 구령 4박에 조심!' : '헉, 엄청 큰 안개야! 같이 해 보자!', 3.0);
     G.camZoom = 0.74; G.camFocusK = kidK(0.85); // 잠깐 줌 (아이 주인공은 보스만 — 아이는 원경, 기획서 ④ 안전 3)
@@ -700,7 +741,7 @@
     if (r === 'phase') {
       FX.hitstop(100); FX.shake(0.55); FX.punch(0.06); TG.R.bloomPulse = 0.12; vib('bossPhase');
       FX.popBurst(b.x, 2.5, b.z, 2.0, [1.3, 1.26, 1.16]); FX.ring(b.x, b.z, { r0: 1, r1: 8, dur: 0.5, color: 0xfff3d6, width: 0.1, alpha: 0.7, hdr: 1.1 });
-      if (cute) { FX.text(b.variant === 'tree' ? '꽃이 피었어요!' : '보라로 물들었어요!', b.x, 5 + (b.floatY || 0), b.z, 'cheer'); SSEL('cheer', b.variant === 'tree' ? '나무가 꿈틀! 조금 더 꾸며 주자!' : '먹구름이 살짝 웃었어! 더 꾸며 주자!', 2.4); } // 귀여운 보스: 작아지는 게 아니라 예뻐지는 중
+      if (cute) { FX.text(b.variant === 'tree' ? '꽃이 피었어요!' : '보라로 물들었어요!', b.x, 5 + (b.floatY || 0), b.z, 'cheer'); SSEL('cheer', b.variant === 'tree' ? '나무가 꿈틀! 조금 더 꾸며 주자!' : '구름이 살짝 웃었어! 더 꾸며 주자!', 2.4); } // 귀여운 보스: 작아지는 게 아니라 예뻐지는 중
       else { FX.text('작아졌어요!', b.x, 5, b.z, 'word'); SSEL('cheer', '작아졌다! 그대로 계속 가!', 2.4); }
       TG.A.syn('bossPhase'); TG.A.pop(0, true);
       TG.F.dropNotes(b.x, b.z, 8, 1.6);
@@ -804,7 +845,7 @@
       const tree = b.variant === 'tree', cfg = RULE.boss || {};
       FX.hitstop(60); FX.shake(0.25); TG.R.bloomPulse = 0.5; vib('bossPhase'); G.friendN = (G.friendN || 0) + 1;
       TG.A.play('sfx_big', { gain: 0.5, rate: 1.25 }); TG.A.syn('rescue'); TG.A.play('sfx_pick', { rate: 1.4, gain: 0.8 });
-      SSEL('cheer', tree ? '열매가 전부 익었다! 고마워, 큰 나무!' : '미러볼이 웃었다! 댄스홀 반짝!', 3.0);
+      SSEL('cheer', tree ? '열매가 전부 익었다! 고마워, 큰 나무!' : '미러볼 구름이 웃었다! 댄스홀 반짝!', 3.0);
       const by = 2.4 + (b.floatY || 0);
       for (let i = 0; i < 3; i++) FX.ring(b.x, b.z, { r0: 1, r1: 12 + i * 3, dur: 0.8 + i * 0.15, color: tree ? [0xff9ccb, 0xffe36b, 0xcdebb0][i] : [0xc39bff, 0xffffff, 0xff9ccb][i], width: 0.14, delay: i * 0.12 });
       if (tree) { for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.283 + TG.fr() * 0.3, r = TG.fra(1.5, 4.2); FX.emit(i % 2 ? FX.CELL.heart : FX.CELL.flower, b.x + TG.dm.cos(a) * r, by + TG.fra(0.5, 3.2), b.z + TG.dm.sin(a) * r, { vx: TG.dm.cos(a) * 1.2, vy: TG.fra(-0.5, 1.5), vz: TG.dm.sin(a) * 1.2, life: TG.fra(1.4, 2.2), size: TG.fra(0.6, 0.9), size1: 0.5, color: i % 2 ? [2.4, 0.7, 0.8] : [2.3, 1.2, 1.6], grav: 1.5, drag: 0.8, vrot: TG.fra(-2, 2), rot: 0, pop: true }); } } // 열매 톡톡 익음
@@ -2232,6 +2273,8 @@
       for (let i = 0; i < n; i++) { const a = TG.sr() * 6.28, r = near || TG.srr(5, 10); const u = TG.F.spawn(kind, TG.clamp(P().x + TG.dm.cos(a) * r, -18, 18), TG.clamp(P().z + TG.dm.sin(a) * r, -12, 12), { slot: i }); if (u) u.spawnT = 0.5; }
     },
     jump(name) {
+      if (G.dunWait) { G.dunWait.then(() => api.jump(name)); return; } // 12-22 던전 3D 받는 중이면 끝난 뒤에
+      if (name !== 'title' && name !== 'intro' && !isPlay()) { const id = TG.DN.get(TG.DN.sel.dun).id; if (!dunOk(id)) { dunGate(id, () => api.jump(name)); return; } }
       if (name === 'title') return toTitle();
       if (name === 'intro') return startIntro();
       if (name === 'play' || name === 'floor1' || name === 'wave1') return startPlay(true);

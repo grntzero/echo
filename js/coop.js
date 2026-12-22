@@ -853,6 +853,7 @@
     btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
   }
   stick($('bAtk'), 'fire'); stick($('bUlt'), 'ult');
+  { const kt = $('keysTip'); if (kt && (TG.isTouch || window.GZ_APP)) kt.textContent = '왼쪽을 끌어 이동 · 공격 단추 톡 또는 끌어서 조준 · 필살기 단추 톡'; } // 터치 기기·앱: 키보드 안내 대신 터치 안내
   { // 왼쪽 끌기 = 이동 (터치)
     const J = $('joy'), K = $('knob'); let ox = 0, oy = 0, pid = null;
     if (TG.isTouch) J.style.display = 'block';
@@ -940,7 +941,7 @@
     buildArena();
     for (let i = 0; i < S.heroes.length; i++) heroV[i] = heroView(S.heroes[i]);
     const spk = S.mode === 'spk', me = S.heroes[0];
-    $('proto').textContent = '시험판 · 같이 깨는 보스전';
+    $('proto').textContent = '같이 깨는 보스전';
     $('bAtk').style.background = 'radial-gradient(circle at 50% 35%,#ffffffaa,' + HCSS(me.id) + ' 70%)'; $('ultFill').style.background = 'linear-gradient(0deg,' + HCSS(me.id) + ',#fff6b0)'; $('mename').style.color = HCSS(me.id);
     $('meFace').style.background = HCSS(me.id) + " url('assets/cards/ch_" + me.id + "_0_0.webp') 50% 10% / 215% auto no-repeat";
     $('mename').textContent = HN(me.id); $('ultName').textContent = me.P.ultN; $('atkName').textContent = me.P.atkN;

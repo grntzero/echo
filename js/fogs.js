@@ -42,9 +42,11 @@
     }
     L.push('  float dark = max(rim * (1.0 - white), pup);',
       '  white *= 1.0 - blink; hl *= 1.0 - blink; dark = mix(dark, shut, blink);');
+    if (o.lite) L.push('  float lite = 0.0;'); // 12-22 어두운 몸(모쉬 큐브): 눈썹·입을 밝은 선으로
+    const INK = o.lite ? 'lite' : 'dark';
     if (any((f) => f.brow)) L.push('  { float bon = ' + sum((f) => (f.brow ? 1 : 0)) + '; float bsl = ' + sum((f) => (f.brow === 'worry' ? -0.5 : f.brow ? 0.55 : 0)) + ';',
       '    float by = ' + f3(EY + S * 1.75) + ' + (abs(ep.x) - ' + f3(SEP) + ') * bsl;',
-      '    float br = (1.0 - smoothstep(0.022, 0.04, abs(ep.y - by))) * (1.0 - smoothstep(' + f3(S * 0.85) + ', ' + f3(S * 0.95) + ', abs(abs(ep.x) - ' + f3(SEP) + '))) * front; dark = max(dark, br * bon); }');
+      '    float br = (1.0 - smoothstep(0.022, 0.04, abs(ep.y - by))) * (1.0 - smoothstep(' + f3(S * 0.85) + ', ' + f3(S * 0.95) + ', abs(abs(ep.x) - ' + f3(SEP) + '))) * front; ' + INK + ' = max(' + INK + ', br * bon); }');
     const MYa = f3(EY - S * 1.45), MYp = f3(EY - S * 1.55);
     const MOUTH = {
       o: '(1.0 - smoothstep(0.03, 0.045, length(vec2(ep.x, (ep.y - ' + MYa + ') * 1.25))))',
@@ -53,14 +55,16 @@
       wavy: '(1.0 - smoothstep(0.014, 0.03, abs(ep.y - ' + MYa + ' - sin(ep.x * 50.0) * 0.02))) * (1.0 - smoothstep(0.1, 0.115, abs(ep.x)))',
       smile: '(1.0 - smoothstep(0.016, 0.032, abs(ep.y - ' + f3(EY - S * 1.35) + ' - ep.x * ep.x * 4.0))) * (1.0 - smoothstep(0.095, 0.11, abs(ep.x)))', // 11-24 귀여운 보스(쎄니·베리): 웃는 입(삐진 입을 뒤집은 U)
     };
-    Object.keys(MOUTH).forEach((k) => { if (any((f) => f.mouth === k)) L.push('  dark = max(dark, ' + MOUTH[k] + ' * front * (' + sum((f) => (f.mouth === k ? 1 : 0)) + '));'); });
+    const MK = +o.mk || 1, MSRC = (s) => (MK === 1 ? s : s.split('ep.x').join('mq.x').split('ep.y').join('mq.y')); // 12-22 입 크기(mk 배, 입 자리 기준) — 기본 1 이면 옛 식 그대로
+    if (MK !== 1) L.push('  vec2 mq = vec2(ep.x / ' + f3(MK) + ', ' + MYa + ' + (ep.y - ' + MYa + ') / ' + f3(MK) + ');');
+    Object.keys(MOUTH).forEach((k) => { if (any((f) => f.mouth === k)) L.push('  ' + INK + ' = max(' + INK + ', ' + MSRC(MOUTH[k]) + ' * front * (' + sum((f) => (f.mouth === k ? 1 : 0)) + '));'); });
     if (any((f) => f.sweat)) L.push('  { vec2 sq = vec2(ep.x - ' + f3(SEP * 2.15) + ', (ep.y - ' + f3(EY + S * 2.0) + ') * 0.72); float sl = length(sq) - max(0.0, sq.y) * 0.45; float son = (' + sum((f) => (f.sweat ? 1 : 0)) + ') * front;', // 당황 땀방울 (하늘색 물방울)
       '    float sd = (1.0 - smoothstep(0.04, 0.052, sl)) * son; float sr = (1.0 - smoothstep(0.062, 0.074, sl)) * son;',
       '    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.88, 1.0), sd); dark = max(dark, sr * (1.0 - sd)); }');
     L.push('  vec2 bq = vec2(abs(ep.x) - ' + f3(SEP * 1.85) + ', (ep.y - ' + f3(EY - S * 1.05) + ') * 1.5);',
       '  float blush = (1.0 - smoothstep(' + f3(S * 0.45) + ', ' + f3(S * 0.8) + ', length(bq))) * front;',
       '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.5, 0.62), blush * 0.6);',
-      '  vEyeW = white; vEyeK = dark; vEyeHL = hl * (1.0 - dark * 0.0); }');
+      '  vEyeW = white; vEyeK = dark; vEyeHL = hl * (1.0 - dark * 0.0);' + (o.lite ? ' vEyeL = lite * (1.0 - max(white, dark));' : '') + ' }');
     return L.join('\n');
   }
   // 안개 몸 재질: 불투명한 보라빛 회색(#9C98B8, 그늘 #6E6A8E) — 비눗방울처럼 비치지 않게
@@ -74,12 +78,12 @@
       color: o.color, rim: o.rim != null ? o.rim : 0.3, spec: o.spec != null ? o.spec : 0, inst: o.inst, key: o.key, flashCol: o.flashCol || 'vec3(0.9, 0.84, 1.12)', gain: o.gain, sat: o.sat,
       vHead: 'varying vec3 vObj; varying vec4 vLook; varying vec2 vVar;' + (o.inst ? ' attribute vec4 aLook; attribute vec2 aVar;' : ''), vMain: 'vObj = position; vLook = ' + (o.inst ? 'aLook' : 'vec4(0.0)') + '; vVar = ' + (o.inst ? 'aVar' : 'vec2(0.0)') + ';',
       fHead: 'varying vec3 vObj; varying vec4 vLook; varying vec2 vVar;' + (o.fUni || ''),
-      fColor: 'float vEyeHL = 0.0; float vEyeK = 0.0; float vEyeW = 0.0;\n' +
+      fColor: 'float vEyeHL = 0.0; float vEyeK = 0.0; float vEyeW = 0.0;' + (o.lite ? ' float vEyeL = 0.0;' : '') + '\n' +
         'diffuseColor.rgb *= mix(0.86, 1.06, smoothstep(' + o.gy0 + ', ' + o.gy1 + ', vObj.y));\n' + (o.inst ? TINT : '') +
         (o.ripple ? '{ float rp = sin(length(vObj.xy - vec2(' + o.cx + ',' + o.cy + ')) * 17.0 - uTime * 6.5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.93, 1.0), smoothstep(0.6, 0.95, rp) * 0.42 * vLook.w); }\n' : '') +
         faceChunk(o),
       fFinal: (o.ripple ? ' outgoingLight += vec3(0.08, 0.32, 0.95) * pow(fr, 2.0) * 0.55 * vLook.w;\n' : '') +
-        ' outgoingLight = mix(outgoingLight, vec3(1.12, 1.12, 1.16), vEyeW);\n outgoingLight = mix(outgoingLight, vec3(0.05, 0.04, 0.09), vEyeK);\n outgoingLight = mix(outgoingLight, vec3(1.9), vEyeHL);\n',
+        ' outgoingLight = mix(outgoingLight, vec3(1.12, 1.12, 1.16), vEyeW);\n outgoingLight = mix(outgoingLight, vec3(0.05, 0.04, 0.09), vEyeK);\n outgoingLight = mix(outgoingLight, vec3(1.9), vEyeHL);\n' + (o.lite ? ' outgoingLight = mix(outgoingLight, ' + o.lite + ', vEyeL);\n' : ''),
     });
     if (o.uni) { const base = m.onBeforeCompile; m.onBeforeCompile = function (sh) { base(sh); Object.assign(sh.uniforms, o.uni); }; }
     m.vertexColors = true; // 11-24 던전별 모양(js/looks.js): 부품 색은 정점 색(몸 색 × 정점 색) — 모든 안개 지오메트리에 color 속성이 있음
@@ -174,18 +178,26 @@
       faces: [{ brow: true, mouth: 'pout' }, { brow: 'worry', mouth: 'o', sweat: true }, { brow: 'worry', lid: 0.26, mouth: 'wavy', sweat: true }] });
     // 11-24 귀여운 보스(쎄니 「삐진 먹구름」·베리 「잠꾸러기 큰 나무」, 계획 v8 11쪽): 같은 포도송이 모양·같은 규칙 틀, 재질(표정 3벌)만 바꿔 끼움 — 새 3D 없음
     //  먹구름: 삐짐(눈썹↘·삐죽) → 놀람(물감 맞음) → 웃음(친구) / 큰 나무: 쿨쿨(눈 감김) → 하품(반쯤 뜸) → 웃음. 무서운 얼굴 X
-    const bossMatCloud = fogMat({ color: 0xd8dcee, key: 'bosscloud', rim: 0.55, spec: 0.6, flashCol: 'vec3(1.0, 0.9, 1.05)', gy0: '0.0', gy1: '4.6', cx: '0.0', cy: '2.3', cz: '-0.3', sep: 0.3, ey: 0.1, size: 0.205,
-      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ brow: true, mouth: 'pout' }, { mouth: 'o' }, { mouth: 'smile' }] });
-    const bossMatTree = fogMat({ color: 0x8fb86a, key: 'bosstree', rim: 0.4, spec: 0, flashCol: 'vec3(1.0, 0.86, 0.92)', gy0: '0.0', gy1: '3.9', cx: '0.0', cy: '2.9', cz: '0.1', sep: 0.27, ey: 0.1, size: 0.205, // 11-24 얼굴 중심 = 나무 수관 가운데(looks.js bossC)
-      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ lid: 0.78, mouth: 'flat' }, { lid: 0.3, mouth: 'o' }, { mouth: 'smile' }] });
+    // 12-22 보스 몸 3D(assets.js mirrorBoss·hallBoss·orchardBoss)이면 얼굴을 몸 앞면 빈 자리에 맞춤(허조교 DR3 과 같은 방법). 없으면 옛 값 그대로
+    const CL3f = () => (M && M.hallBoss ? { gy1: '5.6', cx: '0.0', cy: '2.55', cz: '0.1', sep: 0.3, ey: 0.05, size: 0.2, spec: 0.25 } : { gy1: '4.6', cx: '0.0', cy: '2.3', cz: '-0.3', sep: 0.3, ey: 0.1, size: 0.205, spec: 0.6 });
+    const TR3f = () => (M && M.orchardBoss ? { gy1: '5.3', cx: '0.0', cy: '2.4', cz: '0.0', sep: 0.3, ey: 0.05, size: 0.2 } : { gy1: '3.9', cx: '0.0', cy: '2.9', cz: '0.1', sep: 0.27, ey: 0.1, size: 0.205 });
+    const DK3f = () => (M && M.mirrorBoss ? { cx: '0.0', cy: '2.75', cz: '-0.6', sep: 0.33, ey: 0.06, size: 0.19, spec: 0.06, mk: 1.7, lite: 'vec3(0.62, 0.95, 1.0)' } : { cx: '0.0', cy: '1.35', cz: '-0.9', sep: 0.46, ey: 0.0, size: 0.3, spec: 0.3 }); // 12-22 3D 몸: 남색 판에서 입·눈썹이 보이게 밝은 하늘색 선·입 1.7배, 평평한 앞면의 뿌연 반사 줄임
+    const mkCloud = (three) => { const CL3 = CL3f(); return fogMat({ color: 0xd8dcee, key: 'bosscloud' + (three ? '3' : ''), rim: 0.55, spec: CL3.spec, flashCol: 'vec3(1.0, 0.9, 1.05)', gy0: '0.0', gy1: CL3.gy1, cx: CL3.cx, cy: CL3.cy, cz: CL3.cz, sep: CL3.sep, ey: CL3.ey, size: CL3.size,
+      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ brow: true, mouth: 'pout' }, { mouth: 'o' }, { mouth: 'smile' }] }); };
+    const bossMatCloud = mkCloud(!!(M && M.hallBoss));
+    const mkTree = (three) => { const TR3 = TR3f(); return fogMat({ color: 0x8fb86a, key: 'bosstree' + (three ? '3' : ''), rim: 0.4, spec: 0, flashCol: 'vec3(1.0, 0.86, 0.92)', gy0: '0.0', gy1: TR3.gy1, cx: TR3.cx, cy: TR3.cy, cz: TR3.cz, sep: TR3.sep, ey: TR3.ey, size: TR3.size, // 11-24 얼굴 중심 = 나무 수관 가운데(looks.js bossC)
+      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ lid: 0.78, mouth: 'flat' }, { lid: 0.3, mouth: 'o' }, { mouth: 'smile' }] }); };
+    const bossMatTree = mkTree(!!(M && M.orchardBoss));
     // 11-27 보스 재작업(대표: 보스가 던전마다 완전히 달라야): 얼굴도 보스마다 — 세포 뜀틀(졸린 큰 눈·동그란 입, 얼굴 중심 뒤로 빼 뜀틀 앞면에 크게) · 허조교 북(찡그린 눈·일자 입, 북 앞면) · 모쉬 스피커(우퍼 속 큰 눈 둘·물결 입 = 이퀄라이저)
     const bossMatGym = fogMat({ color: 0xe9d3a8, key: 'bossgym', rim: 0.3, spec: 0.1, flashCol: 'vec3(1.0, 0.9, 0.85)', gy0: '0.0', gy1: '4.4', cx: '0.0', cy: '2.4', cz: '-0.6', sep: 0.36, ey: 0.08, size: 0.3,
       sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ lid: 0.5, mouth: 'o' }, { lid: 0.2, brow: 'worry', mouth: 'o', sweat: true }, { lid: 0.6, brow: 'worry', mouth: 'wavy', sweat: true }] });
-    const DR3 = M && M.campBoss ? { gy1: '4.4', cx: '-0.1', cy: '2.4', cz: '-0.75', sep: 0.23, ey: 0.09, size: 0.17 } : { gy1: '3.2', cx: '0.0', cy: '1.6', cz: '-0.9', sep: 0.34, ey: 0.1, size: 0.34 }; // 12-22 3D 몸(서 있는 달걀 모양)이면 얼굴 중심을 몸 안 가운데로·눈 작게, 없으면 옛 북 수레 값 그대로
-    const bossMatDrill = fogMat({ color: 0x8a8f5a, key: 'bossdrill', rim: 0.35, spec: 0.1, flashCol: 'vec3(0.95, 0.95, 0.8)', gy0: '0.0', gy1: DR3.gy1, cx: DR3.cx, cy: DR3.cy, cz: DR3.cz, sep: DR3.sep, ey: DR3.ey, size: DR3.size,
-      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ lid: 0.55, brow: true, mouth: 'flat' }, { lid: 0.25, brow: 'worry', mouth: 'o', sweat: true }, { lid: 0.5, brow: 'worry', mouth: 'wavy', sweat: true }] });
-    const bossMatDark = fogMat({ color: 0x3c4066, key: 'bossdark', rim: 0.5, spec: 0.3, flashCol: 'vec3(0.7, 0.95, 1.05)', gy0: '0.0', gy1: '5.0', cx: '0.0', cy: '1.35', cz: '-0.9', sep: 0.46, ey: 0.0, size: 0.3,
-      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ brow: true, mouth: 'wavy' }, { brow: 'worry', mouth: 'o', sweat: true }, { brow: 'worry', lid: 0.3, mouth: 'wavy', sweat: true }] });
+    const DR3f = () => (M && M.campBoss ? { gy1: '4.4', cx: '-0.1', cy: '2.4', cz: '-0.75', sep: 0.23, ey: 0.09, size: 0.17 } : { gy1: '3.2', cx: '0.0', cy: '1.6', cz: '-0.9', sep: 0.34, ey: 0.1, size: 0.34 }); // 12-22 3D 몸(서 있는 달걀 모양)이면 얼굴 중심을 몸 안 가운데로·눈 작게, 없으면 옛 북 수레 값 그대로
+    const mkDrill = (three) => { const DR3 = DR3f(); return fogMat({ color: 0x8a8f5a, key: 'bossdrill' + (three ? '3' : ''), rim: 0.35, spec: 0.1, flashCol: 'vec3(0.95, 0.95, 0.8)', gy0: '0.0', gy1: DR3.gy1, cx: DR3.cx, cy: DR3.cy, cz: DR3.cz, sep: DR3.sep, ey: DR3.ey, size: DR3.size,
+      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ lid: 0.55, brow: true, mouth: 'flat' }, { lid: 0.25, brow: 'worry', mouth: 'o', sweat: true }, { lid: 0.5, brow: 'worry', mouth: 'wavy', sweat: true }] }); };
+    const bossMatDrill = mkDrill(!!(M && M.campBoss));
+    const mkDark = (three) => { const DK3 = DK3f(); return fogMat({ color: 0x3c4066, key: 'bossdark' + (three ? '3' : ''), rim: 0.5, spec: DK3.spec, flashCol: 'vec3(0.7, 0.95, 1.05)', gy0: '0.0', gy1: '5.0', cx: DK3.cx, cy: DK3.cy, cz: DK3.cz, sep: DK3.sep, ey: DK3.ey, size: DK3.size, mk: DK3.mk, lite: DK3.lite,
+      sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood }, faces: [{ brow: true, mouth: 'wavy' }, { brow: 'worry', mouth: 'o', sweat: true }, { brow: 'worry', lid: 0.3, mouth: 'wavy', sweat: true }] }); };
+    const bossMatDark = mkDark(!!(M && M.mirrorBoss));
     const boss = new T.Mesh(bgeo, bossMat);
     boss.castShadow = true;
     const bg2 = new T.Group(); bg2.add(boss); bg2.visible = false; scene.add(bg2);
@@ -224,6 +236,7 @@
     }));
     band.visible = false; band.renderOrder = 4; band.frustumCulled = false; band.position.y = 0.09; scene.add(band);
     const bossMats = { def: bossMat, cloud: bossMatCloud, tree: bossMatTree, gym: bossMatGym, drill: bossMatDrill, dark: bossMatDark };
+    F.bossMk = { cloud: () => mkCloud(!!(M && M.hallBoss)), tree: () => mkTree(!!(M && M.orchardBoss)), drill: () => mkDrill(!!(M && M.campBoss)), dark: () => mkDark(!!(M && M.mirrorBoss)) }; // 12-22 3D 몸에 맞춘 얼굴 재질 다시 만들기(F.lookRenew)
     // 11-28 주민 던전(js/looks_res.js): 보스 얼굴 재질은 모양 표의 bossFace = { var, mat: fogMat 값 } 로 — 새 변형 키일 때만 쓰임(지금 6던전 영향 0)
     if (TG.LOOKS && TG.LOOKS.ids) for (const id of TG.LOOKS.ids()) { const bf = TG.LOOKS[id].bossFace; if (bf && bf.var && !bossMats[bf.var]) bossMats[bf.var] = fogMat(Object.assign({ sel: 'uMood', fUni: ' uniform float uMood;', uni: { uMood: bossMood } }, bf.mat)); }
     // 11-28 POY 「볼륨 바늘 휙~」(sweep): 보스 둘레를 쓸고 가는 바늘 막대 2개(9단계는 반대편 하나 더) — 그 행동 때만 보임(그림만, 판정은 b.pat.ang)
@@ -249,13 +262,29 @@
     if (!TG.LOOKS || !F.bubbleMesh) return F.lookId;
     const L = TG.LOOKS.get(id); id = L === TG.LOOKS.pipe ? 'pipe' : id;
     const d = TG.DUNGEONS && TG.DUNGEONS[id], tint = d && d.rule && d.rule.boss && d.rule.boss.tint ? d.rule.boss.tint : 0x77729a;
-    const c = lookCache[id] || (lookCache[id] = { bubble: TG.LOOKS.build(id, 'bubble'), echo: TG.LOOKS.build(id, 'echo'), clump: TG.LOOKS.build(id, 'clump'), boss: TG.LOOKS.build(id, 'boss', tint), parts: TG.LOOKS.build(id, 'parts') });
+    const c = lookCache[id] || (lookCache[id] = { bubble: TG.LOOKS.build(id, 'bubble'), echo: TG.LOOKS.build(id, 'echo'), clump: TG.LOOKS.build(id, 'clump'), boss: TG.LOOKS.build(id, 'boss', tint), parts: TG.LOOKS.build(id, 'parts'), bossF: L.bossFriend ? TG.LOOKS.build(id, 'bossFriend', tint) : null }); // 12-22 bossF = 친구가 됐을 때 몸 모양(3D 나무 — 꽃 핀 수관)
     swapGeo(F.bubbleMesh, c.bubble, { aFlash: F.bubbleFlash, aLook: F.bubbleLook, aVar: F.bubbleVar });
     swapGeo(F.echoMesh, c.echo, { aFlash: F.echoFlash, aLook: F.echoLook, aVar: F.echoVar });
     swapGeo(F.clumpMesh, c.clump, { aFlash: F.clumpFlash, aLook: F.clumpLook, aVar: F.clumpVar });
     const o = F.bossObj; swapGeo(o.mesh, c.boss); swapGeo(o.parts, c.parts); o.partsSpin = L.spin !== false; o.pgr.position.set(0, 0, 0); o.pgr.rotation.set(0, 0, 0); o.pgr.scale.set(1, 1, 1); o.bossDraw = L.bossDraw || null; // 11-28 주민 던전 보스 몸짓 함수(그림만, looks_res.js) — 부품 자리·회전 초기화
     F.lookId = id; F.lookName = L.name;
     return id;
+  };
+  // 12-22 던전 3D 가 늦게 들어왔을 때(js/assets.js M.dun): 그 던전 모양(졸개·보스 몸·부품)을 새로 만들고, 보스 얼굴 재질도 3D 몸 자리에 맞춰 다시 만듦. 그림만
+  F.lookRenew = function (id) {
+    const gone = lookCache[id]; delete lookCache[id];
+    try {
+      const d = TG.DUNGEONS && TG.DUNGEONS[id], v = d && d.rule && d.rule.boss && d.rule.boss.var, o = F.bossObj, mk = v && F.bossMk && F.bossMk[v];
+      if (mk && o && o.mats[v]) { const old = o.mats[v], m = mk(); m.emissive.copy(old.emissive); m.emissiveIntensity = old.emissiveIntensity; o.mats[v] = m; if (o.mesh.material === old) o.mesh.material = m; if (o.mat === old) { m.color.copy(old.color); o.mat = m; } old.dispose(); }
+    } catch (e) { console.warn('보스 얼굴 재질 다시 만들기 실패', e); }
+    if (F.lookId === id) F.setLook(id);
+    try { // 옛 모양 도형은 풀어 줌(지금 쓰는 것·다른 던전 것은 빼고)
+      if (gone) { const live = new Set(), o = F.bossObj; for (const k in lookCache) for (const n in lookCache[k]) live.add(lookCache[k][n]);
+        [F.bubbleMesh, F.echoMesh, F.clumpMesh, o && o.mesh, o && o.parts].forEach((m) => { if (m) live.add(m.geometry); });
+        for (const n in gone) { const g = gone[n]; if (!g || !g.dispose || live.has(g)) continue;
+          for (const a in g.attributes) if (g.attributes[a].isInstancedBufferAttribute) g.deleteAttribute(a); // 인스턴스 값(번쩍·눈 방향)은 지금 쓰는 도형과 같이 쓰는 것 — 떼고 나서 풂
+          g.dispose(); } }
+    } catch (e) { console.warn(e); }
   };
   // F.setLevelLook(L): 난이도 단계 색(js/dungeons.js TG.LEVEL_LOOK 한 줄) — 안개·보스 재질 색에 곱하고(mon) 밤 단계는 살짝 빛남(glow). null = 1단계(낮)
   F.lv = { mon: new T.Color(1, 1, 1), glow: new T.Color(0, 0, 0), glowK: 0, n: 1 };
@@ -265,7 +294,9 @@
     for (const m of ms) { m.color.set(m.userData.base).multiply(F.lv.mon); m.emissive.copy(F.lv.glow); m.emissiveIntensity = F.lv.glowK; }
     if (F.bossObj) { const o = F.bossObj; for (const k in o.mats) { o.mats[k].emissive.copy(F.lv.glow); o.mats[k].emissiveIntensity = F.lv.glowK * 0.7; } if (F.boss) F.bossTint(F.boss.friend ? (F.boss.cfg && F.boss.cfg.friendTint) || 0xf2e8ff : F.boss.tint); else o.mat.color.set(0x77729a).multiply(F.lv.mon); }
   };
-  F.bossTint = function (hex) { try { F.bossObj.mat.color.set(hex == null ? 0x77729a : hex).multiply(F.lv.mon); } catch (e) { /* 재질 없음 */ } };
+  F.bossTint = function (hex) { try { const o = F.bossObj, c = lookCache[F.lookId];
+    if (c && c.bossF) { const fr = !!(F.boss && F.boss.friend); swapGeo(o.mesh, fr ? c.bossF : c.boss); if (fr) hex = F.boss.tint; } // 12-22 3D 나무: 친구 색을 재질에 곱하면 줄기·얼굴까지 물듦 → 꽃 핀 몸 모양으로 바꿔 끼움(그림만)
+    o.mat.color.set(hex == null ? 0x77729a : hex).multiply(F.lv.mon); } catch (e) { /* 재질 없음 */ } };
 
   // 안개 고치: 반투명 안개 껍질 속에 작은 주민 실루엣(흰 눈만 깜빡). 풀리면 제 색으로 폴짝
   const cocoons = [];
@@ -1087,9 +1118,10 @@
         if (sw) { const pre = sw.t < sw.pre, a = pre ? sw.a0 : L(sw.pang, sw.ang, al); o.needle.position.set(sw.cx, 0, sw.cz); o.needle.children[0].rotation.y = a; o.needle.children[1].rotation.y = a + Math.PI; o.needle.children[1].visible = !!sw.two; const s = pre ? 0.55 + 0.45 * Math.min(1, sw.t / sw.pre) : 1; o.needle.scale.set(1, pre ? 0.6 + 0.4 * (TG.dm.sin(t * 24) > 0 ? 1 : 0) : 1, s); } }
       o.group.updateMatrixWorld(true);
       const remain = b.state === 'dying' ? 0 : 3 - ph;
+      const hi3 = TG.M && ((b.variant === 'dark' && TG.M.mirrorBoss) || (b.variant === 'cloud' && TG.M.hallBoss) || (b.variant === 'tree' && TG.M.orchardBoss)), shR = hi3 ? 2.3 : 2.9, shY = hi3 ? (b.variant === 'tree' ? 7.3 : 6.5) : 4.25; // 12-22 새 3D 몸 세 보스: 방울이 눈을 가리지 않게 머리 위에서 돎(그림만)
       for (let i = 0; i < 3; i++) {
         const on = i < remain, a = -t * 0.45 + i * 2.094;
-        tmpP.set(TG.dm.cos(a) * 2.9, 4.25 + TG.dm.sin(t * 2.1 + i * 2) * 0.18, TG.dm.sin(a) * 2.9);
+        tmpP.set(TG.dm.cos(a) * shR, shY + TG.dm.sin(t * 2.1 + i * 2) * 0.18, TG.dm.sin(a) * shR);
         const k = Math.max(0.001, o.bubS[i]) * (1 + TG.dm.sin(t * 3.3 + i) * 0.04);
         tmpM.compose(tmpP, tmpQ.identity(), tmpS.set(k, k, k)); o.shells.setMatrixAt(i, tmpM);
         o.cap[i].copy(tmpP).applyMatrix4(o.group.matrixWorld);
