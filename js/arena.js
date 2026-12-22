@@ -95,9 +95,10 @@
         rr(o - 0.02); c.strokeStyle = 'rgba(255,236,160,0.75)'; c.lineWidth = 0.03 * u; c.stroke();
       });
       // 바닥 톱니 자리: 짙은 홈 + 황동 테 + 가운데 축 뚜껑 (톱니 메시는 이 위에서 돎)
+      const PIT = '#8c6549'; // 12-22 홈 색: 짙은 보라(#4b3a44)가 졸개보다 먼저 눈에 띄고 구덩이처럼 보여 → 바닥 타일과 가까운 갈색으로(대비 ↓)
       const pit = (gx, gz, R) => {
         const px = X(gx), pz = Z(gz);
-        c.fillStyle = '#4b3a44'; c.beginPath(); c.arc(px, pz, (R + 0.2) * u, 0, 6.3); c.fill();
+        c.fillStyle = PIT; c.beginPath(); c.arc(px, pz, (R + 0.2) * u, 0, 6.3); c.fill();
         c.strokeStyle = '#4a3320'; c.lineWidth = 0.22 * u; c.beginPath(); c.arc(px, pz, (R + 0.2) * u, 0, 6.3); c.stroke();
         c.strokeStyle = '#c9a23a'; c.lineWidth = 0.13 * u; c.beginPath(); c.arc(px, pz, (R + 0.2) * u, 0, 6.3); c.stroke();
         c.strokeStyle = 'rgba(255,236,160,0.7)'; c.lineWidth = 0.03 * u; c.beginPath(); c.arc(px, pz, (R + 0.23) * u, 3.4, 5.2); c.stroke();
@@ -109,7 +110,7 @@
       AR.floorGears.forEach(([gx, gz, th]) => { pit(gx, gz, FG.R); });
       AR.floorGears.forEach(([gx, gz, th]) => { pit(gx + TG.dm.cos(th) * FG.d, gz + TG.dm.sin(th) * FG.d, FG.r); });
       // 맞물리는 틈은 다시 짙게 (두 홈의 테가 겹친 곳)
-      AR.floorGears.forEach(([gx, gz, th]) => { const mx = gx + TG.dm.cos(th) * (FG.R - 0.05), mz = gz + TG.dm.sin(th) * (FG.R - 0.05); c.fillStyle = '#4b3a44'; c.beginPath(); c.arc(X(mx), Z(mz), 0.42 * u, 0, 6.3); c.fill(); });
+      AR.floorGears.forEach(([gx, gz, th]) => { const mx = gx + TG.dm.cos(th) * (FG.R - 0.05), mz = gz + TG.dm.sin(th) * (FG.R - 0.05); c.fillStyle = PIT; c.beginPath(); c.arc(X(mx), Z(mz), 0.42 * u, 0, 6.3); c.fill(); });
       // 안쪽 분출구 둘레: 옅은 물기 자국 (바닥에 붙어 있음)
       AR.vents2.forEach(([vx, vz]) => { const q = c.createRadialGradient(X(vx), Z(vz), 0.8 * u, X(vx), Z(vz), 1.7 * u); q.addColorStop(0, 'rgba(60,40,50,0.22)'); q.addColorStop(1, 'rgba(60,40,50,0)'); c.fillStyle = q; c.beginPath(); c.arc(X(vx), Z(vz), 1.7 * u, 0, 6.3); c.fill(); });
       // 가장자리 테두리 타일 (두 칸 폭의 긴 돌) + 안쪽 황동 줄
@@ -507,6 +508,8 @@
     const tol = R.addOutline(tower, 1.15);
     const tsrc = R.outlineMat(1.15, 0.0007, true); // 캐릭터와 같은 두께. 깊이 밀기는 작게 — 큰 모델은 선이 제 몸 뒤로 숨어 끊겼음
     tol.material = tsrc.clone(); tol.material.onBeforeCompile = tsrc.onBeforeCompile; tol.material.customProgramCacheKey = tsrc.customProgramCacheKey; // 탑만 따로 반투명하게 하려고 복제
+    // 12-22 탑 꼭대기 검은 네모 고침: 「판 안 물체 높이 한계(6)」가 탑 윗부분만 띠처럼 도려내 외곽선 껍데기 속(검정)이 보였음 → 탑·탑 외곽선 재질만 높이 자르기를 끔(주인공 둘레 뚫림·뒤로 가면 숨김은 그대로)
+    { const off = { value: new T.Vector4(-1, 0, 6, 0.5) }; [tower.material, tol.material].forEach((m) => { const f = m.onBeforeCompile; m.onBeforeCompile = function (sh, r) { f.call(this, sh, r); if (sh.uniforms.uCutB) sh.uniforms.uCutB = off; }; }); }
     AR.towerFade = 1;
     buildClock(tower, M.tower);
     // 맥박: 탑 받침 둘레에서 은은하게 번지는 고리
@@ -538,10 +541,11 @@
     AR.speakers = speakers;
     AR.towerSteamT = 2;
     // 광장 가운데 = 박동탑: 뒤로 가면 반투명(center), 박자에 들썩(beatObj)
-    AR.maps.pipe.center = { mats: [tower.material, tol.material, AR.handMat], objs: [tower, tol] };
+    AR.maps.pipe.center = { mats: [tower.material, tol.material, AR.handMat], objs: [tower, tol], hide: true }; // 12-22 hide: 던전에서 주인공이 뒤로 가면 반투명 대신 통째로 안 그림(가림 규칙) — 광장은 예전처럼 반투명
     AR.maps.pipe.beatObj = [tower, tol];
     // 11-24 던전별 맵(js/maps.js 가 AR.mapBuilders 에 넣음) — 전부 미리 만들어 숨겨 둠
     AR.kit = { add, addFar, mergeLists, inst, flatMat, prism, gearGeo, flatInst, geos: { box, cyl, cylBig, sph, ico, disc, knob }, PAL, W, D, fx: W / 2 + cw / 2, fz: D / 2 + cw / 2, cw, ch, lists, tmp: { tmpM, tmpQ, tmpE, tmpS, tmpP } };
+    if (AR.mapKit) { try { pipeFloors(gp, AR.maps.pipe); } catch (e) { console.error('층별 모습 만들기 실패', e); } } // 12-22 파이프 굴 층별 모습(그림만)
     (AR.mapBuilders || []).forEach((fn) => { try { fn(scene, AR); } catch (e) { console.error('맵 만들기 실패', e); } });
     AR.setMap('pipe');
     R.CUT_ON = false;
@@ -565,6 +569,58 @@
     if (m.floorMat) AR.floorMat = m.floorMat;
     return id;
   };
+
+  // 12-22 파이프 굴(광장 맵)의 층별 모습 — 그림만(충돌·규칙 0). 광장(n = 0)·1층은 끔
+  //   2층 「방송 준비」: 박동탑 받침 앞 삼각 깃발 줄 + 울타리(북·동·서) 깃발 + 돌길·테두리 돌에 그린 깃발 무늬
+  //   3층 「잔치」: + 깃대·울타리 풍선, 바닥에 떨어진 색종이(날리는 색종이는 AR.update)
+  //   보스전: + 보스 자리 둘레 황동 톱니 고리(바닥)
+  //   판 안에 세우는 것은 탑 받침(충돌 원 4.3) 안에서만, 울타리 것은 판을 가리면 재질이 알아서 안 그림(가림 규칙)
+  function pipeFloors(gp, rec) {
+    const K = AR.kit, MK = AR.mapKit, add = K.add, { box, cyl, knob, sph } = K.geos, tp = AR.towerPos, PI = Math.PI, cos = TG.dm.cos, sin = TG.dm.sin;
+    const COL = [0xd9543f, 0xf6ecd6, 0xe8b84a, 0x7fa862], BR = 0xba9a4c;
+    const pen = new T.ConeGeometry(1, 1, 4);
+    const seg = (p, q, th, col) => { const hl = TG.dm.hypot(q[0] - p[0], q[2] - p[2]); add(col, box, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, TG.dm.atan2(-(q[2] - p[2]), q[0] - p[0]), TG.dm.hypot(hl, q[1] - p[1]), th, th, 0, TG.dm.atan2(q[1] - p[1], hl)); };
+    // 줄 + 삼각 깃발: a → b (가운데가 sag 만큼 처짐)
+    const line = (a, b, n, sag, k0) => {
+      const P = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], ry = TG.dm.atan2(-(b[2] - a[2]), b[0] - a[0]);
+      for (let i = 0; i < n; i++) { seg(P(i / n), P((i + 1) / n), 0.035, BR); const m = P((i + 0.5) / n); add(COL[(i + k0) % 4], pen, m[0], m[1] - 0.27, m[2], ry, 0.23, 0.5, 0.05, PI, 0); }
+    };
+    // ── 2층~: 깃발 ──
+    const py = 0.44, PP = [25, 57.5, 90, 122.5, 155].map((d) => [tp.x + cos(d * PI / 180) * 4.45, tp.z + sin(d * PI / 180) * 4.45]); // 받침 앞쪽 가장자리 깃대 5개
+    PP.forEach(([x, z]) => { add(BR, cyl, x, py + 0.8, z, 0, 0.055, 1.6, 0.055); add(0xb0714e, cyl, x, py + 0.06, z, 0, 0.14, 0.12, 0.14); add(BR, knob, x, py + 1.66, z, 0, 0.11); });
+    for (let i = 0; i < 4; i++) line([PP[i][0], py + 1.55, PP[i][1]], [PP[i + 1][0], py + 1.55, PP[i + 1][1]], 6, 0.3, i);
+    const fy = K.ch + 1.4 - 0.3; // 울타리 윗줄에 매단 깃발(남쪽은 카메라 앞이라 안 둠)
+    for (let x = -K.fx + 0.75, i = 0; x < K.fx; x += 1.0, i++) add(COL[i % 4], pen, x, fy, -K.fz, 0, 0.26, 0.5, 0.05, PI, 0);
+    for (let z = -K.fz + 0.75, i = 0; z < K.fz - 3; z += 1.0, i++) [-K.fx, K.fx].forEach((x, s) => add(COL[(i + s) % 4], pen, x, fy, z, PI / 2, 0.26, 0.5, 0.05, PI, 0));
+    MK.flMesh(MK.flGroup(gp, rec, 'bunt'));
+    const pd = MK.deco(MK.flGroup(gp, rec, 'paint'), (c, X, Z, u) => { // 돌길 2겹·테두리 돌 위에 그린 삼각 깃발 무늬(빨강·노랑·풀색)
+      const CC = ['rgba(204,72,54,0.9)', 'rgba(236,190,80,0.92)', 'rgba(104,156,92,0.9)'];
+      const tri = (x0, z0, x1, z1, x2, z2, i) => { c.fillStyle = CC[i % 3]; c.beginPath(); c.moveTo(X(x0), Z(z0)); c.lineTo(X(x1), Z(z1)); c.lineTo(X(x2), Z(z2)); c.closePath(); c.fill(); c.strokeStyle = 'rgba(90,50,30,0.4)'; c.lineWidth = 0.035 * u; c.lineJoin = 'round'; c.stroke(); };
+      const ring = (r0, r1, n) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, h = (0.34 / n) * 6.2832; tri(tp.x + cos(a - h) * r0, tp.z + sin(a - h) * r0, tp.x + cos(a + h) * r0, tp.z + sin(a + h) * r0, tp.x + cos(a) * r1, tp.z + sin(a) * r1, i); } };
+      ring(5.32, 5.98, 30); ring(10.57, 11.23, 60);
+      const e = 2 * TS, hx = W / 2, hz = D / 2;
+      for (let x = -hx + e + 0.6, i = 0; x < hx - e; x += 1.2, i++) { tri(x - 0.38, -hz + e - 0.1, x + 0.38, -hz + e - 0.1, x, -hz + 0.45, i); tri(x - 0.38, hz - e + 0.1, x + 0.38, hz - e + 0.1, x, hz - 0.45, i + 1); }
+      for (let z = -hz + e + 0.6, i = 0; z < hz - e; z += 1.2, i++) { tri(-hx + e - 0.1, z - 0.38, -hx + e - 0.1, z + 0.38, -hx + 0.45, z, i + 2); tri(hx - e + 0.1, z - 0.38, hx - e + 0.1, z + 0.38, hx - 0.45, z, i); }
+    }, 38.4);
+    pd.position.y = 0.007; pd.renderOrder = 1.2; // 바닥 덧그림(1) 다음, 바닥 톱니(1.5) 앞
+    // ── 3층: 풍선 + 바닥 색종이 ──
+    const BAL = [0xe0604c, 0xf2c14e, 0x8fbf6a, 0xf6ecd6, 0xe98fa8];
+    const bunch = (x, y, z, g, k) => [[-0.27, 0.62, 0.05], [0.25, 0.8, -0.05], [0.02, 1.12, 0.12]].forEach(([ox, oy, oz], i) => { add(BAL[(k + i) % 5], g, x + ox, y + oy, z + oz, 0, 0.3, 0.37, 0.3); seg([x, y, z], [x + ox, y + oy - 0.36, z + oz], 0.022, 0x8a6a4c); });
+    [0, 1, 3, 4].forEach((i) => bunch(PP[i][0], py + 1.7, PP[i][1], sph, i));
+    { const n = Math.round((2 * K.fx) / 3), s = (2 * K.fx) / n; for (let i = 1; i < n; i += 2) bunch(-K.fx + s * i, K.ch + 1.9, -K.fz, knob, i); }
+    { const n = Math.round((2 * K.fz) / 3), s = (2 * K.fz) / n; for (let j = 2; j < n; j += 2) { bunch(-K.fx, K.ch + 1.9, -K.fz + s * j, knob, j); bunch(K.fx, K.ch + 1.9, -K.fz + s * j, knob, j + 2); } }
+    const rnd = MK.seeded(2212), quad = new T.PlaneGeometry(1, 1); quad.rotateX(-PI / 2);
+    for (let i = 0; i < 150; i++) { const x = (rnd() - 0.5) * 37, z = (rnd() - 0.5) * 25, r = rnd() * 6.28; if (TG.dm.hypot(x - tp.x, z - tp.z) < 5.2) continue; add(BAL[i % 5], quad, x, 0.022, z, r, 0.2, 1, 0.11); }
+    const pm = MK.flMesh(MK.flGroup(gp, rec, 'party')); if (pm) pm.receiveShadow = true;
+    // ── 보스전: 보스 자리(0, 1) 둘레 톱니 고리 ──
+    const GOLD = { hex: 0xc9a653, k: 1.0 }; // 바닥 톱니와 같은 황동 — 빛나는 효과(큰 소리 고리)처럼 보이지 않게
+    add(GOLD, new T.RingGeometry(4.32, 4.62, 72), 0, 0.03, 1, 0, 1, 1, 1, -PI / 2, 0);
+    add({ hex: 0xb0643a, k: 1.0 }, new T.RingGeometry(3.86, 3.95, 72), 0, 0.03, 1, 0, 1, 1, 1, -PI / 2, 0);
+    for (let i = 0; i < 24; i++) { const a = (i / 24) * 6.2832; add(GOLD, quad, cos(a) * 4.76, 0.03, 1 + sin(a) * 4.76, -a, 0.34, 1, 0.42); }
+    const rm = MK.flMesh(MK.flGroup(gp, rec, 'ring')); if (rm) rm.receiveShadow = true;
+    rec.flShow = [null, [], ['bunt', 'paint'], ['bunt', 'paint', 'party'], ['bunt', 'paint', 'ring']];
+    rec.onFloor = (n) => { rec.confetti = n === 3; };
+  }
 
   // 박동탑 시계 바늘 (탑 메시의 자식 → 박자에 같이 들썩)
   function buildClock(tower, src) {
@@ -630,17 +686,21 @@
     const P = TG.PL, tp = AR.towerPos, C = AR.map && AR.map.center;
     if (C && P && P.root) {
       const dz = tp.z - P.rz, dx = Math.abs(P.rx - tp.x);
-      const behind = P.root.visible && dz > 1.2 && dz < 12 && dx < 5.2 + dz * 0.12;
-      C.fade = TG.damp(C.fade != null ? C.fade : 1, behind ? 0.3 : 1, 7, dt || 0.016);
+      const wide = C.beh ? 0.6 : 0; // 경계에서 왔다 갔다 할 때 깜빡이지 않게 나올 때 기준을 넓힘
+      const behind = P.root.visible && dz > 1.2 - wide && dz < 12 + wide && dx < 5.2 + wide + dz * 0.12; C.beh = behind;
+      const hide = !!C.hide && !!TG.G && TG.G.phase !== 'title'; // 12-22 박동탑: 던전에서는 빠르게 사라졌다 돌아옴(받침은 남음)
+      C.fade = TG.damp(C.fade != null ? C.fade : 1, behind ? (hide ? 0 : 0.3) : 1, hide ? 14 : 7, dt || 0.016);
       const f = C.fade, on = f < 0.985;
       for (const m of C.mats) { if (m.transparent !== on) { m.transparent = on; m.needsUpdate = true; } m.opacity = on ? f : 1; }
       for (const o of C.objs) o.renderOrder = on ? 30 : 0; // 반투명일 땐 맨 나중에 (뒤쪽 링·이펙트가 먼저 그려지게)
+      if (C.hide) { const v = f > 0.45; for (const o of C.objs) o.visible = v; }
       if (AR.mapId === 'pipe') AR.towerFade = f;
     }
     cutUpdate(P);
     if (AR.mapId === 'pipe') { // 광장만: 탑 꼭대기 김·증기 분출구 「칙」
       AR.towerSteamT -= dt;
       if (AR.towerSteamT <= 0) { AR.towerSteamT = TG.rr(3, 5); TG.FX.steam(AR.towerPos.x + 0.6, AR.towerPos.z - 0.4, 8.9, 1.1); }
+      { const pr = AR.maps.pipe; if (pr.confetti) { pr.cfT = (pr.cfT || 0) + dt; if (pr.cfT > 0.16) { pr.cfT = 0; TG.FX.emit(TG.FX.CELL.sparkle, TG.fra(-18, 18), 6 + TG.fra(0, 2), TG.fra(-12, 12), { vy: -1.2, vx: TG.fra(-0.6, 0.6), life: 2.2, size: 0.36, size1: 0.3, color: [[2.4, 0.8, 0.7], [1.0, 2.0, 0.9], [2.4, 2.2, 0.9]][(TG.fr() * 3) | 0], vrot: 3, alpha: 0.9 }); } } } // 12-22 3층 날리는 색종이(꾸밈 난수 fr 만)
       AR.ventT.forEach((v, i) => {
         AR.ventT[i] -= dt;
         if (AR.ventT[i] <= 0) {

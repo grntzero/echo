@@ -99,38 +99,49 @@
     const K = AR.kit, R = TG.R, { box, cyl, cylBig, sph, ico } = K.geos, add = K.add, addFar = K.addFar, S = AR.SPOTS;
     const { g, rec } = start(scene, 'sefo_dome');
     const RED = 0xd9543f, RED2 = 0xb9463a, CREAM = 0xe9d3a8, CREAM2 = 0xf6ecd6, BRASS = 0xba9a4c, BLUE = 0x5aa7d9, WOOD = 0xc9a46a, TAN = 0xd9c08f, WALL = 0xf1e4cc;
-    // 바닥: 체조 매트(크림 고무, 2칸 이음새, 미끄럼 방지 점)
+    // 바닥: 체육관 마루(밝은 단풍나무 널, 엇갈린 이음새) — 12-22 크림 매트에서 한 단계 진하게(바닥·벽·단상·뜀틀 윗면이 모두 크림이라 하얗게 날렸음)
     const tex = R.canvasTex(512, 512, (c) => {
       const rnd = seeded(21);
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-        const x = i * 128, y = j * 128, v = rnd();
-        c.fillStyle = '#c9b48c'; c.fillRect(x, y, 128, 128); // 이음새
-        c.fillStyle = ['#ecdcbc', '#e7d5b3', '#f0e2c6'][(v * 3) | 0]; c.fillRect(x + 3, y + 3, 122, 122);
-        c.fillStyle = 'rgba(255,255,245,0.35)'; c.fillRect(x + 3, y + 3, 122, 4);
-        c.fillStyle = 'rgba(120,80,40,0.10)';
-        for (let k = 0; k < 40; k++) { c.beginPath(); c.arc(x + 10 + rnd() * 108, y + 10 + rnd() * 108, 2.2, 0, 6.3); c.fill(); }
+      c.fillStyle = '#b48a55'; c.fillRect(0, 0, 512, 512); // 이음새
+      for (let j = 0; j < 16; j++) {
+        const y = j * 32, off = (j % 4) * 64 + ((j * 37) % 48);
+        for (let i = -1; i < 3; i++) {
+          const x = i * 256 + off, v = rnd();
+          c.fillStyle = ['#dbb27a', '#d5aa70', '#e0ba84', '#d8ae75'][(v * 4) | 0]; c.fillRect(x + 1, y + 1, 254, 30);
+          c.fillStyle = 'rgba(255,240,205,0.28)'; c.fillRect(x + 1, y + 1, 254, 3);
+          c.fillStyle = 'rgba(120,75,35,0.10)'; for (let k = 0; k < 3; k++) c.fillRect(x + 6 + rnd() * 150, y + 7 + rnd() * 18, 40 + rnd() * 60, 1.5); // 나뭇결
+        }
       }
     }, { repeat: true });
-    rec.floorMat = floor(g, tex, K.W / 8, K.D / 8, 'vec3(0.78, 0.66, 0.46)');
-    // 코트 선(빨강): 테두리·가운데 원(보스 자리)·가운데 선·구석 원호 + 파랑 매트 두 장
+    rec.floorMat = floor(g, tex, K.W / 8, K.D / 8, 'vec3(0.68, 0.43, 0.20)');
+    // 코트 선(빨강 + 크림 테)·둘레 하늘색 매트 띠·파랑 매트 두 장·북쪽 빨간 무대 매트 — 12-22 마루 위에서 또렷하게(파랑 매트 0.55 → 0.95, 테·이음새)
     deco(g, (c, X, Z, u, w, h) => {
       groundShadows(c, X, Z, u, w, h, 0.3, '70,40,30'); // 11-27 접지 그늘·벽 아래 띠
-      c.fillStyle = 'rgba(217,84,63,0.32)'; c.fillRect(X(-18.2), Z(-12.2), 36.4 * u, 2.4 * u); // 11-27 구역 3색: 북쪽 빨간 무대 매트
-      c.strokeStyle = 'rgba(90,167,217,0.3)'; c.lineWidth = 1.5 * u; c.strokeRect(X(-17.5), Z(-9.1), 35 * u, 20.6 * u); // 둘레 파란 매트 띠(가운데 크림 코트는 바닥 그대로)
-      c.fillStyle = 'rgba(90,167,217,0.55)'; [[-15.5, 0], [15.5, 0]].forEach(([x, z]) => { c.fillRect(X(x - 2.2), Z(z - 3.6), 4.4 * u, 7.2 * u); });
-      c.strokeStyle = 'rgba(217,84,63,0.9)'; c.lineWidth = 0.22 * u; c.lineCap = 'round';
-      c.strokeRect(X(-18.2), Z(-12.2), 36.4 * u, 24.4 * u);
-      c.beginPath(); c.arc(X(0), Z(1), 5.2 * u, 0, 6.3); c.stroke();
-      c.beginPath(); c.arc(X(0), Z(1), 0.5 * u, 0, 6.3); c.fillStyle = 'rgba(217,84,63,0.8)'; c.fill();
-      c.beginPath(); c.moveTo(X(-18.2), Z(1)); c.lineTo(X(-5.2), Z(1)); c.moveTo(X(5.2), Z(1)); c.lineTo(X(18.2), Z(1)); c.stroke();
-      [[-18.2, -12.2, 0], [18.2, -12.2, PI / 2], [18.2, 12.2, PI], [-18.2, 12.2, -PI / 2]].forEach(([x, z, a]) => { c.beginPath(); c.arc(X(x), Z(z), 3.0 * u, a, a + PI / 2); c.stroke(); });
-      c.strokeStyle = 'rgba(217,84,63,0.45)'; c.lineWidth = 0.1 * u; c.beginPath(); c.arc(X(0), Z(-5.2), 5.6 * u, 0, 6.3); c.stroke();
+      c.fillStyle = 'rgba(205,72,56,0.6)'; c.fillRect(X(-18.2), Z(-12.2), 36.4 * u, 2.4 * u); // 북쪽 빨간 무대 매트
+      c.strokeStyle = 'rgba(104,178,226,0.6)'; c.lineWidth = 1.5 * u; c.strokeRect(X(-17.5), Z(-9.1), 35 * u, 20.6 * u); // 둘레 하늘색 매트 띠
+      [[-15.5, 0], [15.5, 0]].forEach(([x, z]) => { // 파랑 매트(짙은 테·이음새·윗빛)
+        c.fillStyle = 'rgba(52,120,186,0.92)'; c.fillRect(X(x - 2.3), Z(z - 3.7), 4.6 * u, 7.4 * u);
+        c.fillStyle = 'rgba(86,164,222,0.96)'; c.fillRect(X(x - 2.15), Z(z - 3.55), 4.3 * u, 7.1 * u);
+        c.strokeStyle = 'rgba(40,98,160,0.5)'; c.lineWidth = 0.06 * u; c.beginPath(); [-1.78, 0, 1.78].forEach((d) => { c.moveTo(X(x - 2.15), Z(z + d)); c.lineTo(X(x + 2.15), Z(z + d)); }); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(X(x - 2.15), Z(z - 3.55), 4.3 * u, 0.22 * u);
+      });
+      c.lineCap = 'round';
+      [['rgba(250,240,216,0.6)', 0.42], ['rgba(205,66,50,0.95)', 0.22]].forEach(([col, lw]) => { // 코트 선: 크림 테 위에 빨강
+        c.strokeStyle = col; c.lineWidth = lw * u;
+        c.strokeRect(X(-18.2), Z(-12.2), 36.4 * u, 24.4 * u);
+        c.beginPath(); c.arc(X(0), Z(1), 5.2 * u, 0, 6.3); c.stroke();
+        c.beginPath(); c.moveTo(X(-18.2), Z(1)); c.lineTo(X(-5.2), Z(1)); c.moveTo(X(5.2), Z(1)); c.lineTo(X(18.2), Z(1)); c.stroke();
+        [[-18.2, -12.2, 0], [18.2, -12.2, PI / 2], [18.2, 12.2, PI], [-18.2, 12.2, -PI / 2]].forEach(([x, z, a]) => { c.beginPath(); c.arc(X(x), Z(z), 3.0 * u, a, a + PI / 2); c.stroke(); });
+      });
+      c.beginPath(); c.arc(X(0), Z(1), 0.5 * u, 0, 6.3); c.fillStyle = 'rgba(205,66,50,0.85)'; c.fill();
+      c.strokeStyle = 'rgba(205,66,50,0.5)'; c.lineWidth = 0.1 * u; c.beginPath(); c.arc(X(0), Z(-5.2), 5.6 * u, 0, 6.3); c.stroke();
     });
     ground(g, 0xd6c6a2);
     // 둥근 벽(크림, 위 빨간 띠) + 구석 기둥 + 관중석(계단) + 돔 뼈대
     walls((side, cx, cz, len, ry, h) => {
       add(WALL, box, cx, h / 2, cz, ry, len, h, 0.7); add(RED, box, cx, h + 0.12, cz, ry, len + 0.2, 0.24, 0.8);
       add(CREAM, box, cx, 0.5, cz, ry, len, 0.16, 0.76);
+      add(BLUE, box, cx, h * 0.5 + 0.05, cz, ry, len, 0.16, 0.74); // 12-22 벽 가운데 하늘색 띠(민짜 크림 벽 덜 비어 보이게)
     }, 2.6, 1.4);
     [[-K.fx, -K.fz], [K.fx, -K.fz], [-K.fx, K.fz], [K.fx, K.fz]].forEach(([x, z], i) => { add(RED2, cylBig, x, (i < 2 ? 1.7 : 1.0), z, 0, 1.1, i < 2 ? 3.4 : 2.0, 1.1); add(BRASS, sph, x, (i < 2 ? 3.5 : 2.1), z, 0, 0.6, 0.4, 0.6); });
     for (let r = 0; r < 3; r++) { // 관중석: 북·동·서 3단(빨강·크림 번갈아), 남 1단 낮게
@@ -146,11 +157,27 @@
     addFar(RED, new T.TorusGeometry(34, 0.5, 5, 40), 0, 11.5, -12, 0, 1, 1, 1, PI / 2, 0);
     addFar(BRASS, sph, 0, 24.5, -12, 0, 1.6, 1.0, 1.6);
     { const wz = -K.fz + 0.5; add(CREAM2, box, 0, 2.3, wz, 0, 11, 1.0, 0.12); add(RED, box, 0, 2.72, wz - 0.02, 0, 11.2, 0.18, 0.14); add(RED, box, 0, 1.88, wz - 0.02, 0, 11.2, 0.18, 0.14); [-4.2, -2.1, 0, 2.1, 4.2].forEach((x, i) => add(i % 2 ? BLUE : BRASS, ico, x, 2.3, wz + 0.1, 0, 0.3)); add(BRASS, cyl, -5.7, 2.3, wz + 0.05, 0, 0.08, 1.6, 0.08); add(BRASS, cyl, 5.7, 2.3, wz + 0.05, 0, 0.08, 1.6, 0.08); } // 11-27 북쪽 벽 「체조 시간」 현수막(글자 없이 색 띠·별)
+    { // 12-22 벽·관중석 꾸밈(그림만 — 벽 선 밖이라 충돌 0, 판을 가리면 재질이 알아서 안 그림): 늑목(벽 사다리)·하늘색 창 / 관중석 방석 줄무늬·응원 솜방울
+      const RUNG = 0xe2c796, GLASS = { hex: 0x9fd4f2, k: 1.12 }, SEAT = [BLUE, CREAM2, 0xe8c060, RED2], knob = new T.IcosahedronGeometry(1, 0); // 솜방울은 멀리 있어 20면체로 가볍게
+      // 벽 안쪽 면 기준 자리: side n/w/e, t = 벽 따라 자리, du = 벽 따라 옮김, dd = 방 쪽으로 나온 깊이
+      const WL = (side, t) => (du, y, dd, col, geo, sx, sy, sz) => (side === 'n' ? addFar(col, geo, t + du, y, -K.fz + 0.35 + dd, 0, sx, sy, sz) : addFar(col, geo, (side === 'w' ? -1 : 1) * (K.fx - 0.35 - dd), y, t + du, PI / 2, sx, sy, sz)); // 그림자 없는 묶음(가볍게)
+      const ladder = (side, t) => { const P = WL(side, t); [-0.85, 0.85].forEach((d) => P(d, 1.28, 0.07, WOOD, box, 0.1, 2.1, 0.12)); for (let k = 0; k < 7; k++) P(0, 0.42 + k * 0.29, 0.1, RUNG, box, 1.7, 0.07, 0.07); P(0, 2.36, 0.07, WOOD, box, 1.9, 0.1, 0.14); };
+      const win = (side, t) => { const P = WL(side, t); P(0, 1.78, 0.02, CREAM2, box, 1.74, 1.02, 0.08); P(0, 1.78, 0.05, GLASS, box, 1.54, 0.82, 0.06); P(0, 1.78, 0.08, CREAM2, box, 0.07, 0.82, 0.04); P(0, 1.78, 0.08, CREAM2, box, 1.54, 0.06, 0.04); };
+      [-18.6, -10.1, -8.0, 8.0, 10.1, 18.6].forEach((x) => ladder('n', x)); [-16.2, -12.4, 12.4, 16.2].forEach((x) => win('n', x));
+      ['w', 'e'].forEach((sd) => { [-10.6, -8.5, 1.0, 3.1].forEach((z) => ladder(sd, z)); [-3.4, 9.2].forEach((z) => win(sd, z)); });
+      for (let r = 0; r < 3; r++) { // 관중석 단마다 방석(4색 번갈아) + 한 칸 건너 응원 솜방울
+        const h = 0.9 * (r + 1), d = 1.7, off = K.fz + 0.9 + d * r + d / 2, offx = K.fx + 0.9 + d * r + d / 2;
+        for (let x = -(K.W / 2 + 1.2 + d * r), i = 0; x <= K.W / 2 + 1.2 + d * r; x += 2.3, i++) { addFar(SEAT[(i + r) % 4], box, x, h + 0.06, -off - 0.2, 0, 1.8, 0.12, 0.8); if ((i + r) % 3 === 0) addFar(SEAT[(i + r * 2 + 1) % 4], knob, x, h + 0.42, -off - 0.2, 0, 0.34, 0.3, 0.34); if (r === 0) addFar(SEAT[(i + 1) % 4], box, x, 0.86, off + 0.2, 0, 1.8, 0.12, 0.8); } // 남쪽 낮은 1단에도 방석
+        for (let z = -(K.D / 2 + d * r), i = 0; z <= K.D / 2 - 2; z += 2.3, i++) [-1, 1].forEach((s) => { addFar(SEAT[(i + r + (s > 0 ? 2 : 0)) % 4], box, s * (offx + 0.2), h + 0.06, z, 0, 0.8, 0.12, 1.8); if ((i + r) % 3 === 1) addFar(SEAT[(i + r * 2 + (s > 0 ? 3 : 1)) % 4], knob, s * (offx + 0.2), h + 0.42, z, 0, 0.34, 0.3, 0.34); });
+      }
+    }
     // 12-07 3D(TG.M.dome — 뜀틀·체조 공·평균대·가운데 단상): 같은 자리(AR.SPOTS)·같은 크기에 인스턴스로. 없으면 아래 옛 도형
     const D3 = TG.M && TG.M.dome;
     if (D3) {
       K.inst(D3.vault, S.crates.map(([x, z, ry]) => [x, z, ry]), { parent: g, map: 'sefo_dome' });
-      K.inst(D3.ball, S.speakers.map(([x, z, ry]) => [x, z, ry]), { parent: g, map: 'sefo_dome' });
+      // 12-22 체조 공 절반(짝수 자리 3개)은 파랑으로 — 빨간 졸개와 헷갈리지 않게. 같은 인스턴스 묶음(드로콜 +0): 자리로 골라 빨간 칠만 파랑으로 바꿈(흰 줄·황동 받침 그대로). 재질 값은 assets.js 돔 소품과 같게
+      const ballMat = R.toon({ map: D3.ball.mat.map, cut: true, gain: 1.02, gamma: 0.96, sat: 0.9, rim: 0.34, spec: 0.2, fColor: '{ vec2 q = vCutW.xz; if (' + S.speakers.filter((p, i) => i % 2 === 0).map(([x, z]) => 'distance(q, vec2(' + x.toFixed(2) + ', ' + z.toFixed(2) + ')) < 1.6').join(' || ') + ') { float k = smoothstep(0.12, 0.3, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(diffuseColor.b * 1.5 + 0.03, diffuseColor.r * 0.55, diffuseColor.r), k); } }\n' });
+      K.inst({ geo: D3.ball.geo, mat: ballMat }, S.speakers.map(([x, z, ry]) => [x, z, ry]), { parent: g, map: 'sefo_dome' });
       K.inst(D3.beam, S.bars.map((b) => { const m = barMid(b); return [m.x, m.z, m.ry]; }), { parent: g, map: 'sefo_dome' });
     }
     // 뜀틀(상자 자리)
@@ -191,7 +218,31 @@
       lamps(); flMesh(flGroup(g, rec, 'lamps'));
       lamps(); for (let i = 0; i < 12; i++) { const x = -16.5 + i * 3.0; add([RED, BLUE, CREAM2, BRASS][i % 4], new T.ConeGeometry(0.4, 1.2, 4), x, 3.3, -K.fz + 0.1, 0, 1, 1, 0.5, PI, 0); add(BRASS, cyl, x, 3.3, -K.fz + 0.1, 0, 0.04, 1.5, 0.04); } for (let i = 0; i < 8; i++) { const z = -10.5 + i * 3.0; [-K.fx, K.fx].forEach((x) => { add([BLUE, RED, BRASS, CREAM2][i % 4], new T.ConeGeometry(0.4, 1.2, 4), x, 3.3, z, 0, 1, 1, 0.5, PI, 0); add(BRASS, cyl, x, 3.3, z, 0, 0.04, 1.5, 0.04); }); } flMesh(flGroup(g, rec, 'flags'));
       add(BRASS, cyl, 0, 11.5, 1, 0, 0.12, 6, 0.12); add(RED2, new T.CylinderGeometry(1.3, 0.7, 1.4, 12), 0, 8.4, 1, 0, 1); add({ hex: 0xfff0c0, k: 2.0 }, new T.CylinderGeometry(1.1, 1.1, 0.14, 12), 0, 7.65, 1, 0, 1); flMesh(flGroup(g, rec, 'spot'));
-      rec.flShow = [null, [], ['lamps'], ['flags'], ['spot']];
+      { // 12-22 층별 변화를 화면에 보이는 자리로(천장 등·스포트라이트는 카메라 밖이었음): 2층~ 바닥 삼각 깃발 그림 → 3층 + 벽 아래 풍선·바닥 색종이 → 보스전 + 보스 자리 둘레 하늘색 고리·별
+        const cos = TG.dm.cos, sin = TG.dm.sin;
+        const pd = deco(flGroup(g, rec, 'paint'), (c, X, Z, u) => {
+          const CC = ['rgba(250,243,224,0.96)', 'rgba(210,74,56,0.94)', 'rgba(64,140,204,0.94)'];
+          const tri = (x0, z0, x1, z1, x2, z2, i) => { c.fillStyle = CC[i % 3]; c.beginPath(); c.moveTo(X(x0), Z(z0)); c.lineTo(X(x1), Z(z1)); c.lineTo(X(x2), Z(z2)); c.closePath(); c.fill(); c.strokeStyle = 'rgba(110,60,30,0.4)'; c.lineWidth = 0.035 * u; c.lineJoin = 'round'; c.stroke(); };
+          for (let i = 0; i < 30; i++) { const a = (i / 30) * 6.2832, hh = (0.34 / 30) * 6.2832; tri(cos(a - hh) * 5.42, 1 + sin(a - hh) * 5.42, cos(a + hh) * 5.42, 1 + sin(a + hh) * 5.42, cos(a) * 6.12, 1 + sin(a) * 6.12, i); } // 가운데 원 둘레
+          for (let x = -14.4, i = 0; x <= 14.5; x += 1.2, i++) tri(x - 0.4, 11.98, x + 0.4, 11.98, x, 11.25, i); // 남쪽 선 안쪽
+          for (let z = -8.4, i = 0; z <= 8.5; z += 1.2, i++) { if (Math.abs(z - 1) < 0.5) continue; tri(-17.98, z - 0.4, -17.98, z + 0.4, -18.7, z, i + 1); tri(17.98, z - 0.4, 17.98, z + 0.4, 18.7, z, i + 2); } // 동·서 선 바깥
+          const star = (x, z, r) => { c.beginPath(); for (let k = 0; k < 10; k++) { const a = -PI / 2 + (k / 10) * 6.2832, rr = k % 2 ? r * 0.45 : r; c.lineTo(X(x + cos(a) * rr), Z(z + sin(a) * rr)); } c.closePath(); c.fillStyle = 'rgba(250,243,224,0.92)'; c.fill(); };
+          [[-15.5, -2.2], [-15.5, 0], [-15.5, 2.2], [15.5, -2.2], [15.5, 0], [15.5, 2.2]].forEach(([x, z]) => star(x, z, 0.62)); // 파랑 매트 위 별
+        }, 32);
+        pd.position.y = 0.007; pd.renderOrder = 1.2;
+        const BAL = [0xe0604c, 0x5aa7d9, 0xf2c14e, 0xf6ecd6], bsp = new T.SphereGeometry(1, 7, 5);
+        const seg = (p, q, th, col) => { const hl = TG.dm.hypot(q[0] - p[0], q[2] - p[2]); add(col, box, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2, TG.dm.atan2(-(q[2] - p[2]), q[0] - p[0]), TG.dm.hypot(hl, q[1] - p[1]), th, th, 0, TG.dm.atan2(q[1] - p[1], hl)); };
+        const bunch = (x, z, k, ax) => { add(RED2, box, x, 0.1, z, 0, 0.26, 0.2, 0.26); [[-0.3, 1.3], [0.28, 1.56], [0.02, 1.95]].forEach(([o, y], i) => { const bx = x + (ax ? 0 : o), bz = z + (ax ? o : 0); add(BAL[(k + i) % 4], bsp, bx, y, bz, 0, 0.3, 0.37, 0.3); seg([x, 0.2, z], [bx, y - 0.36, bz], 0.022, 0x8a6a4c); }); };
+        [-17.2, -14.3, -11.3, -6.6, 6.6, 11.3, 14.3, 17.2].forEach((x, i) => bunch(x, -K.fz + 0.66, i, 0));
+        [-11.9, -5.2, -0.4, 4.9, 10.6].forEach((z, i) => { bunch(-K.fx + 0.66, z, i + 1, 1); bunch(K.fx - 0.66, z, i + 3, 1); });
+        const rnd = seeded(2213), quad = new T.PlaneGeometry(1, 1); quad.rotateX(-PI / 2);
+        for (let i = 0; i < 140; i++) { const x = (rnd() - 0.5) * 37, z = (rnd() - 0.5) * 25, r = rnd() * 6.28; if (TG.dm.hypot(x - S.tower.x, z - S.tower.z) < 4.6) continue; add(BAL[i % 4], quad, x, 0.022, z, r, 0.2, 1, 0.11); }
+        const pm = flMesh(flGroup(g, rec, 'party')); if (pm) pm.receiveShadow = true;
+        add({ hex: 0x8fd0ff, k: 1.3 }, new T.RingGeometry(5.52, 5.74, 72), 0, 0.03, 1, 0, 1, 1, 1, -PI / 2, 0);
+        const sg = starGeo(0.46, 0.2, 0.02); for (let i = 0; i < 12; i++) { const a = ((i + 0.5) / 12) * 6.2832; add({ hex: 0xfff3c8, k: 1.5 }, sg, cos(a) * 6.3, 0.035, 1 + sin(a) * 6.3, a, 1, 1, 1, -PI / 2, 0); }
+        const rm = flMesh(flGroup(g, rec, 'ring')); if (rm) rm.receiveShadow = true;
+      }
+      rec.flShow = [null, [], ['lamps', 'paint'], ['flags', 'paint', 'party'], ['spot', 'paint', 'ring']];
       rec.flLook = [null, { hemi: 1.0, sun: 1.05, sunCol: 0xfff1dc }, { hemi: 1.0, sun: 0.9, sunCol: 0xfff6e8 }, { hemi: 1.02, sun: 1.0, sunCol: 0xfff1dc }, { hemi: 0.9, sun: 1.3, sunCol: 0xfff0c0 }];
       rec.onFloor = (n) => { rec.confetti = n === 3; };
       rec.ambient = (dt) => { if (!rec.confetti) return; rec.t = (rec.t || 0) + dt; if (rec.t > 0.12) { rec.t = 0; TG.FX.emit(TG.FX.CELL.sparkle, TG.fra(-18, 18), 6 + TG.fra(0, 2), TG.fra(-12, 12), { vy: -1.2, vx: TG.fra(-0.6, 0.6), life: 2.2, size: 0.36, size1: 0.3, color: [[2.4, 0.8, 0.7], [0.8, 1.6, 2.4], [2.4, 2.2, 0.9]][(TG.fr() * 3) | 0], vrot: 3, alpha: 0.9 }); } }; // 3층 색종이 조각(꾸밈 난수 fr 만)
