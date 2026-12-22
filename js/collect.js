@@ -58,6 +58,38 @@
   K.TOTAL = K.ARTISTS.length * K.PER; // 1,040
   K.ownerOf = (dun) => { const a = K.ARTISTS.find((x) => x.dun === dun); return a ? a.id : null; };
 
+  // ── 유니크 카드 그림 고르기(사람마다 한 줄) ──
+  //   쓰는 법: 아래 표에서 그 사람 줄의 값만 바꿈.  예) gunner: 'name',
+  //     'photo' = 실제 사진 카드(기본)
+  //     'char'  = 게임 캐릭터 그림 카드(게임 안 3D 그림. 그림이 없는 사람은 저절로 'name')
+  //     'name'  = 활동명만 있는 카드(사진·캐릭터 없이 틀 + 이름 글자)
+  //   · 'photo' 가 아닌 사람의 사진 파일(assets/cards/pc_<id>.webp)은 화면에 안 쓰고 받지도 않음. 파일은 지우지 않음.
+  //   · 값이 비었거나 잘못 적히면 사진을 쓰지 않는 쪽('name')으로 감.
+  //   · 카드 능력·받을 확률·저장은 이 표와 무관(그림만 바뀜).
+  K.UQ_ART = {
+    sefo: 'photo',      // 세포
+    gunner: 'photo',    // 허조교
+    moshee: 'photo',    // 모쉬
+    sseni: 'char',      // 쎄니
+    berri: 'char',      // 베리
+    poy: 'photo',       // 포이
+    loki: 'photo',      // 로키
+    killaton: 'photo',  // 킬라톤
+    annaconda: 'photo', // 애나콘다
+    haena: 'photo',     // 해나
+    deta: 'photo',      // 데타
+    rogun: 'photo',     // 로건
+    woad: 'photo',      // 오드
+  };
+  K.UQ_NAME_LOGO = true; // 'name' 카드에 활동명 로고(assets/cards/lg_<id>.webp)도 같이 넣나. false = 글자만(로고 파일도 안 받음)
+  // 시험용 주소 값 ?cardart=gunner:name,sseni:char (all:name 도 됨) — 이 기기(127.0.0.1·localhost)에서 열었을 때만, 사진을 빼는 쪽('char'·'name')으로만 바뀜. 공개 주소에서는 무시
+  const UQ_TEST = {};
+  try {
+    const q = new URLSearchParams(location.search).get('cardart');
+    if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) q.split(',').forEach((t) => { const i = t.indexOf(':'), k = t.slice(0, i), v = t.slice(i + 1); if (v !== 'char' && v !== 'name') return; if (k === 'all') K.ARTISTS.forEach((x) => (UQ_TEST[x.id] = v)); else if (K.byId[k]) UQ_TEST[k] = v; });
+  } catch (e) { /* 무시 */ }
+  K.uqArt = (id) => { const a = K.byId[id]; if (!a) return 'name'; const m = UQ_TEST[id] || K.UQ_ART[id]; if (m === 'photo' && K.PHOTO[id]) return 'photo'; if ((m === 'photo' || m === 'char') && K.hasArt(a)) return 'char'; return 'name'; };
+
   // ── 칸 ↔ 의상·배경·효과 ──  idx 0~79: 의상 = idx÷20, 배경 = (idx÷5)%4, 효과 = idx%5
   K.parts = (idx) => ({ out: (idx / 20) | 0, place: ((idx / 5) | 0) % 4, eff: idx % 5 });
   K.cid = (artist, idx) => artist + ':' + idx;
@@ -201,7 +233,7 @@
   const OUT_GLOW = ['#fff3b0', '#bfe9ff', '#ffd0e8', '#fff9c4']; // 의상별 캐릭터 뒤 빛(무대 노랑 · 연습 하늘 · 축제 분홍 · 반짝 크림)
   // 파일 이름: 캐릭터 그림 = 플레이 5명(play:true) + 그림 파일이 있는 주민(K.ART_RES, 12-08 주민 8명도 게임 3D 모델 렌더 ch_<id>_<의상>_<표정>.webp). 둘 다 아니면 null → 실루엣 「곧 만나요」
   K.ART_RES = { poy: 1, loki: 1, killaton: 1, annaconda: 1, haena: 1, deta: 1, rogun: 1, woad: 1 }; // 12-08 주민카드(던전퀄리티_20261207/기록_주민카드.md) — 그림 파일이 없는 주민은 여기서 빼면 실루엣으로 돌아감
-  K.PHOTO = { sefo: 1, gunner: 1, moshee: 1, sseni: 1, berri: 1, poy: 1, loki: 1, killaton: 1, annaconda: 1, haena: 1, deta: 1, rogun: 1, woad: 1 }; // 12-08 대표 「쎄니베리도 프로필사진으로해줘!」 13명 전부
+  K.PHOTO = { sefo: 1, gunner: 1, moshee: 1, sseni: 1, berri: 1, poy: 1, loki: 1, killaton: 1, annaconda: 1, haena: 1, deta: 1, rogun: 1, woad: 1 }; // 사진 파일이 있는 사람(쓸지 말지는 위 K.UQ_ART) — 12-08 대표 「쎄니베리도 프로필사진으로해줘!」 13명 전부
   K.PHOTO_CHAR = false;
   K.PH_FIT = { sefo: [0.003, 0.211, 0.492, 0.5657], gunner: [0.003, 0.233, 0.58, 0.4186, 1.12], moshee: [0.003, 0.277, 0.558, 0.4614, 1.2], sseni: [0.005, 0.21, 0.524, 0.4446, 1, 4], berri: [0.008, 0.211, 0.442, 0.4500, 1, 4], poy: [0.005, 0.202, 0.464, 0.4614, 0.95], loki: [0.005, 0.219, 0.506, 0.4493], killaton: [0.005, 0.241, 0.497, 0.5300], annaconda: [0.005, 0.21, 0.472, 0.4071, 0.93], haena: [0.06, 0.294, 0.6, 0.6179, 0.93, 2], deta: [0.005, 0.195, 0.512, 0.5879, 0.95], rogun: [0.005, 0.195, 0.484, 0.4564, 1.04], woad: [0.005, 0.202, 0.489, 0.4236] }; // 12-08 대표 「뒤죽박죽 · 기준을 짜야」: 기준 = 머리 길이(정수리~턱). 눈금 그림으로 사진마다 [정수리 y, 턱 y(사진 높이 비율), 가로 가운데(머리 0.6 + 몸 0.4), 가로/세로, 머리 보정(모쉬 상자 1.2·대표 눈으로 허조교 1.12·애나·해나 0.93·로건 1.04), 아래로(쎄니·베리 +4)]. 자동 얼굴 상자는 선글라스·각도에 흔들려 버림
   K.LG_H = { woad: 34, loki: 15, berri: 25, deta: 32, annaconda: 25, moshee: 22 }; // 네모에 가까운 로고는 키를 더 줘 글자 크기 비슷하게
@@ -214,19 +246,37 @@
     return { bg: K.ASSET + 'bg_' + K.PLACES[p.place].id + '.webp', bgS: K.ASSET + 'bg_' + K.PLACES[p.place].id + '_s.webp', ch: K.hasArt(a) ? K.ASSET + ch + '.webp' : null, chS: K.hasArt(a) ? K.ASSET + ch + '_s.webp' : null, fx: K.ASSET + 'fx_' + K.EFFECTS[p.eff].id + '.webp', expr: K.EXPRS[K.exprOf(p)] }; };
   // 주민 공통 실루엣(얼굴 없음): 둥근 머리 + 몸 + 음표, 아티스트 색 반투명
   const silArt = (a, dark) => { const c = dark ? '#2a2238' : shade(a.col, -0.15); return '<g opacity="' + (dark ? '0.8' : '0.85') + '"><ellipse cx="50" cy="112" rx="22" ry="4" fill="#1b1424" opacity="0.25"/><rect x="34" y="72" width="32" height="38" rx="12" fill="' + c + '"/><rect x="25" y="78" width="9" height="20" rx="4.5" fill="' + c + '"/><rect x="66" y="78" width="9" height="20" rx="4.5" fill="' + c + '"/><circle cx="50" cy="58" r="15" fill="' + c + '"/>' + (dark ? '' : '<path d="M56 86 v12 a3.5 3.5 0 1 1 -2.2 -3.2 V84 l9 -2 v10 a3.5 3.5 0 1 1 -2.2 -3.2 V85 z" fill="#fff" opacity="0.9"/>') + '</g>'; };
+  // 이름만 카드 안쪽(유니크 'name'): 유니크 배경 + 효과 + 어두운 이름판(로고 + 활동명 글자). 사람 사진·캐릭터 그림 없음
+  const nameArt = (a, uid, F) => {
+    const lg = K.UQ_NAME_LOGO, n = Math.max(2, a.name.length), fs = Math.min(lg ? 15 : 24, (lg ? 58 : 66) / n), box = 'x="7" y="7" width="86" height="110"';
+    let h = '<image href="' + K.ASSET + 'ub_' + a.id + '.webp" ' + box + ' preserveAspectRatio="xMidYMid slice"/><image href="' + F.fx + '" ' + box + ' preserveAspectRatio="xMidYMid slice" opacity="0.5"/><rect ' + box + ' fill="#17131f" opacity="0.18"/>';
+    h += '<filter id="' + uid + 'ls" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="0.6" stdDeviation="0.9" flood-color="#000" flood-opacity="0.85"/></filter>';
+    if (lg) {
+      h += '<rect x="12" y="27" width="76" height="66" rx="8" fill="#17131f" opacity="0.62"/><rect x="12" y="27" width="76" height="66" rx="8" fill="none" stroke="#fff" stroke-width="0.9" opacity="0.7"/><rect x="14" y="29" width="72" height="62" rx="6.5" fill="none" stroke="' + a.col + '" stroke-width="0.7" opacity="0.9"/>';
+      h += '<image href="' + K.ASSET + 'lg_' + a.id + '.webp" x="18" y="31" width="64" height="32" preserveAspectRatio="xMidYMid meet" filter="url(#' + uid + 'ls)"/>';
+      h += '<path d="M24 68.5 H44 M56 68.5 H76" stroke="#fff" stroke-width="0.8" opacity="0.7"/><path d="M50 64.6 L51.2 67.4 L54.2 67.6 L51.9 69.5 L52.6 72.4 L50 70.8 L47.4 72.4 L48.1 69.5 L45.8 67.6 L48.8 67.4 Z" fill="' + a.col + '" stroke="#fff" stroke-width="0.5"/>';
+      h += '<text x="50" y="' + (81 + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs.toFixed(1) + '" font-weight="900" fill="#fff" stroke="#1b1424" stroke-width="1.6" paint-order="stroke" letter-spacing="1">' + a.name + '</text>';
+    } else {
+      h += '<rect x="10" y="40" width="80" height="44" rx="8" fill="#17131f" opacity="0.62"/><rect x="10" y="40" width="80" height="44" rx="8" fill="none" stroke="#fff" stroke-width="0.9" opacity="0.7"/><rect x="12" y="42" width="76" height="40" rx="6.5" fill="none" stroke="' + a.col + '" stroke-width="0.7" opacity="0.9"/>';
+      h += '<text x="50" y="' + (59 + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs.toFixed(1) + '" font-weight="900" fill="#fff" stroke="#1b1424" stroke-width="2" paint-order="stroke" letter-spacing="1.5">' + a.name + '</text>';
+      h += '<path d="M24 76 H44 M56 76 H76" stroke="#fff" stroke-width="0.8" opacity="0.7"/><path d="M50 72.1 L51.2 74.9 L54.2 75.1 L51.9 77 L52.6 79.9 L50 78.3 L47.4 79.9 L48.1 77 L45.8 75.1 L48.8 74.9 Z" fill="' + a.col + '" stroke="#fff" stroke-width="0.5"/>';
+    }
+    return h + '<rect x="7" y="92" width="86" height="25" fill="url(#' + uid + 'v)" opacity="0.6"/><rect ' + box + ' fill="url(#' + uid + 'h)"/>';
+  };
   let artN = 0; const artCache = {};
   // K.art(id, g, size) → SVG 글. g = 등급(1~4, 5 = 유니크). 모르는 칸(실루엣)은 K.art(id, 0)
   K.art = function (id, g, size) {
     const key = id + '/' + g + '/' + (size || 0); if (artCache[key]) return artCache[key];
     const s = K.split(id), a = K.byId[s.artist] || K.ARTISTS[0], unique = s.idx === 'U', p = unique ? { out: 3, place: 0, eff: K.effOf(id) } : K.parts(s.idx);
     const G = unique ? K.UNIQUE : K.GRADES[g || 1], uid = 'ka' + (artN++), locked = g === 0, F = K.artFiles(id);
+    const UM = unique && !locked ? K.uqArt(a.id) : null, UP = UM === 'photo', NM = UM === 'name'; // 유니크 그림: 사진 / 캐릭터 / 이름만(K.UQ_ART)
     let h = '<svg class="kArt' + (locked ? ' lock' : '') + '" viewBox="0 0 100 140" role="img" aria-label="' + (locked ? '아직 없는 카드' : K.name(id)) + '"' + (size ? ' width="' + size + '" height="' + Math.round(size * 1.4) + '"' : '') + '>';
     h += '<defs><linearGradient id="' + uid + 'f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + shade(G.col, 0.55) + '"/><stop offset="0.45" stop-color="' + G.col + '"/><stop offset="1" stop-color="' + shade(G.col, -0.35) + '"/></linearGradient>'
       + (unique ? '<linearGradient id="' + uid + 'u" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="0.5" stop-color="#7a5cff"/><stop offset="1" stop-color="#2fe0f0"/></linearGradient>' : '')
       + '<radialGradient id="' + uid + 'g" cx="0.5" cy="0.62" r="0.5"><stop offset="0" stop-color="' + OUT_GLOW[p.out] + '" stop-opacity="0.85"/><stop offset="1" stop-color="' + OUT_GLOW[p.out] + '" stop-opacity="0"/></radialGradient>'
-      + ((unique && !locked && K.PHOTO[a.id]) ? '<filter id="' + uid + 'k" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="g"/><feFlood flood-color="#fff" flood-opacity="0.75"/><feComposite in2="g" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' : '')
-      + ((unique && !locked && K.PHOTO[a.id]) ? '<linearGradient id="' + uid + 'h" x1="0" y1="0" x2="1" y2="1"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>' : '')
-      + ((unique && !locked && K.PHOTO[a.id]) ? '<linearGradient id="' + uid + 'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17131f" stop-opacity="0"/><stop offset="1" stop-color="#17131f" stop-opacity="0.9"/></linearGradient>' : '')
+      + (UP ? '<filter id="' + uid + 'k" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="g"/><feFlood flood-color="#fff" flood-opacity="0.75"/><feComposite in2="g" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' : '')
+      + ((UP || NM) ? '<linearGradient id="' + uid + 'h" x1="0" y1="0" x2="1" y2="1"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>' : '')
+      + ((UP || NM) ? '<linearGradient id="' + uid + 'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17131f" stop-opacity="0"/><stop offset="1" stop-color="#17131f" stop-opacity="0.9"/></linearGradient>' : '')
       + '<clipPath id="' + uid + 'c"><rect x="7" y="7" width="86" height="110" rx="6"/></clipPath>'
       + (locked ? '<filter id="' + uid + 's" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.13  0 0 0 0 0.22  0 0 0 0.85 0"/></filter>' : '')
       + (unique ? '<filter id="' + uid + 'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>' : '') + '</defs>';
@@ -235,22 +285,23 @@
     h += '<rect x="5" y="5" width="90" height="114" rx="7.5" fill="none" stroke="' + (unique ? '#fff' : shade(G.col, 0.7)) + '" stroke-width="1.2" opacity="0.9"/>';
     // 안: 배경 그림 → 의상 빛 → 그림자 → 캐릭터(렌더 webp / 주민 실루엣) → 효과 오버레이
     h += '<g clip-path="url(#' + uid + 'c)">';
-    const PH = unique && !locked && K.PHOTO[a.id] ? K.ASSET + 'pc_' + a.id + '.webp' : null; // 12-08 유니크: 실제 프레스킷 누끼 사진(원본 그대로, 자르기·배치만). 쎄니·베리도 사진(대표 지시·보호자 동의 12-08)
+    const PH = UP ? K.ASSET + 'pc_' + a.id + '.webp' : null; // 12-08 유니크: 실제 프레스킷 누끼 사진(원본 그대로, 자르기·배치만). 누구 것을 쓸지는 위 표
     if (PH) h += '<image href="' + K.ASSET + 'ub_' + a.id + '.webp" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice"/>' + '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.5"/>' + (() => { const b = phBox(a.id), at = 'x="' + b.x.toFixed(2) + '" y="' + b.y.toFixed(2) + '" width="' + b.w.toFixed(2) + '" height="' + b.h.toFixed(2) + '"'; return '<linearGradient id="' + uid + 'pf"><stop offset="0" stop-color="#000"/><stop offset="0.1" stop-color="#fff"/><stop offset="0.9" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="' + uid + 'pm"><rect ' + at + ' fill="url(#' + uid + 'pf)"/></mask><g mask="url(#' + uid + 'pm)"><image href="' + PH + '" ' + at + ' preserveAspectRatio="none" filter="url(#' + uid + 'k)"/></g>'; })() + '<rect x="7" y="92" width="86" height="25" fill="url(#' + uid + 'v)"/><rect x="7" y="7" width="86" height="110" fill="url(#' + uid + 'h)"/>'; // 12-08 유니크 새 판(대표 「배경이랑 막 겹쳐버리네 · 제대로 만들어보자」): 배경 → 효과 → 사람(이 맥에서 오린 사진, 외부 전송 0) → 반짝
+    else if (NM) h += nameArt(a, uid, F); // 이름만 카드: 배경 → 효과 → 이름판(로고·활동명) → 반짝. 사진·캐릭터 없음
     else h += '<image href="' + F.bg + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice"' + (locked ? ' opacity="0.4"' : '') + '/>';
-    if (!locked && !PH) h += '<ellipse cx="50" cy="78" rx="40" ry="42" fill="url(#' + uid + 'g)"/>';
-    if (!locked && !PH) h += '<ellipse cx="50" cy="113" rx="24" ry="4.5" fill="#1b1424" opacity="0.28"/>';
-    if (unique && !locked && F.ch && !PH) h += '<image href="' + F.ch + '" x="-14" y="-6" width="128" height="120" preserveAspectRatio="xMidYMin slice" opacity="0.38" filter="url(#' + uid + 'b)"/>'; // 11-25 유니크 카드 A안 「실제 사진 뒤 크게」 **자리**: 사진은 대표가 고르는 것(프레스킷 원본, 본인 동의) → 그때까지 같은 3D 렌더를 크게·흐리게 뒤에
+    if (!locked && !PH && !NM) h += '<ellipse cx="50" cy="78" rx="40" ry="42" fill="url(#' + uid + 'g)"/>';
+    if (!locked && !PH && !NM) h += '<ellipse cx="50" cy="113" rx="24" ry="4.5" fill="#1b1424" opacity="0.28"/>';
+    if (unique && !locked && F.ch && !PH && !NM) h += '<image href="' + F.ch + '" x="-14" y="-6" width="128" height="120" preserveAspectRatio="xMidYMin slice" opacity="0.38" filter="url(#' + uid + 'b)"/>'; // 11-25 유니크 카드 A안 「실제 사진 뒤 크게」 **자리**: 사진은 대표가 고르는 것(프레스킷 원본, 본인 동의) → 그때까지 같은 3D 렌더를 크게·흐리게 뒤에
     if (F.ch && PH && K.PHOTO_CHAR) h += '<image href="' + F.ch + '" x="40" y="42" width="58" height="74" preserveAspectRatio="xMidYMax meet"/>'; // 사진 카드: 캐릭터는 앞 오른쪽 작게
-    else if (F.ch && !PH) h += '<image href="' + F.ch + '" x="7" y="12" width="86" height="104" preserveAspectRatio="xMidYMax meet"' + (locked ? ' filter="url(#' + uid + 's)"' : '') + '/>';
-    else if (!PH) h += silArt(a, locked);
-    if (!locked && !PH) h += '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.68"/>'; // 12-08 0.95 → 0.68: 새 배경에서 캐릭터가 덜 가리게(효과는 오른쪽 위 아이콘으로도 보임)
+    else if (F.ch && !PH && !NM) h += '<image href="' + F.ch + '" x="7" y="12" width="86" height="104" preserveAspectRatio="xMidYMax meet"' + (locked ? ' filter="url(#' + uid + 's)"' : '') + '/>';
+    else if (!PH && !NM) h += silArt(a, locked);
+    if (!locked && !PH && !NM) h += '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.68"/>'; // 12-08 0.95 → 0.68: 새 배경에서 캐릭터가 덜 가리게(효과는 오른쪽 위 아이콘으로도 보임)
     h += '</g>';
     if (locked) h += '<rect x="7" y="7" width="86" height="110" rx="6" fill="#2a2238" opacity="0.35"/><text x="50" y="72" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" stroke="#1b1424" stroke-width="1.5" paint-order="stroke">?</text>';
     // 등급 3·4단·유니크: 네 귀퉁이 보석
     if (!locked && (unique || g >= 3)) { const gem = unique ? '#fff' : shade(G.col, 0.75); [[7.5, 7.5], [92.5, 7.5], [7.5, 116.5], [92.5, 116.5]].forEach((c) => { h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="2.6" fill="' + gem + '" stroke="#1b1424" stroke-width="1"/>'; }); }
     if (PH) h += '<filter id="' + uid + 'ls" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="0.6" stdDeviation="0.9" flood-color="#000" flood-opacity="0.85"/></filter><image href="' + K.ASSET + 'lg_' + a.id + '.webp" x="16" y="' + (115 - (K.LG_H[a.id] || 19)) + '" width="68" height="' + (K.LG_H[a.id] || 19) + '" preserveAspectRatio="xMidYMid meet" filter="url(#' + uid + 'ls)"/>'; // 12-08 대표 「동그라미 하지 말고 특별하니깐 로고」: 유니크 사진 카드는 효과 동그라미 대신 프레스킷 흰 로고(아래 어두운 띠 위)
-    else h += '<g transform="' + 'translate(66 10) scale(0.6)' + '">' + K.effIcon(p.eff).replace('<svg class="kEff" viewBox="0 0 44 44"', '<svg viewBox="0 0 44 44" width="44" height="44"') + '</g>';
+    else if (!NM) h += '<g transform="' + 'translate(66 10) scale(0.6)' + '">' + K.effIcon(p.eff).replace('<svg class="kEff" viewBox="0 0 44 44"', '<svg viewBox="0 0 44 44" width="44" height="44"') + '</g>';
     h += '<rect x="7" y="117" width="86" height="17" rx="4" fill="#fff6e0" stroke="#1b1424" stroke-width="1.5"/>';
     const uqN = unique && !locked && TG.U && TG.U.DEFS[a.id] ? TG.U.DEFS[a.id].name : null; // 11-25 유니크 연출 이름(js/unique.js) — 카드 글에 공격·필살 단어 없음
     h += '<text x="50" y="129.5" text-anchor="middle" font-size="' + (uqN ? 8.2 : 9.5) + '" font-weight="900" fill="#1b1424"' + (uqN && (a.name.length + uqN.length) > 8 ? ' textLength="78" lengthAdjust="spacingAndGlyphs"' : '') + '>' + (locked ? '?' : unique ? a.name + ' 유니크' + (uqN ? ' · ' + uqN : '') : F.ch ? a.name + ' · ' + K.OUTFITS[p.out] : a.name + ' · 곧 만나요') + '</text>';
