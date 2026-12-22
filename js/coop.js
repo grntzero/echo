@@ -377,9 +377,9 @@
   let crateBase = null;
   // 맵마다 색 한 벌(본 게임 층 바닥처럼: 연한 큰 타일 + 줄 색 하나). 소품도 같은 색을 따름
   const THEME = {
-    plaza: { f1: '#ecdcb6', f2: '#dfca9c', line: '#e8553f', stripe: 0xe5352b, cap: 0xff8a5b, bush: [0x58c874, 0x45b663, 0x72d88a] },
-    maze: { f1: '#c6e2bb', f2: '#b0d4a6', line: '#3fae6a', stripe: 0x3fae6a, cap: 0x7fd3a0, bush: [0x4fc47a, 0x3db06a, 0x69d48e] },
-    depot: { f1: '#c6d6f2', f2: '#afc4ea', line: '#3d7bff', stripe: 0x3d7bff, cap: 0x8fb4ff, bush: [0x58c874, 0x45b663, 0x72d88a] },
+    plaza: { f1: '#fdf4e0', f2: '#ef9a82', gear: '#d9a034', line: '#e8553f', stripe: 0xe5352b, cap: 0xff8a5b, bush: [0x58c874, 0x45b663, 0x72d88a] },
+    maze: { f1: '#f4f6dc', f2: '#8fd4a0', gear: '#d9a034', line: '#2f9a55', stripe: 0x3fae6a, cap: 0x7fd3a0, bush: [0x4fc47a, 0x3db06a, 0x69d48e] },
+    depot: { f1: '#f2f4fb', f2: '#94b6f3', gear: '#d9a034', line: '#3d7bff', stripe: 0x3d7bff, cap: 0x8fb4ff, bush: [0x58c874, 0x45b663, 0x72d88a] },
   };
   const TH = () => THEME[S.mapId] || THEME.plaza;
   function buildCrates() { // 부서지는 벽 = 줄무늬 매트 더미(본 게임 체조 매트 느낌)
@@ -407,12 +407,24 @@
     const tex = R().canvasTex(2048, Math.round(GH * PX), (g, w, h) => {
       const X = (x) => (x + GW / 2) * PX, Z = (z) => (z + GH / 2) * PX;
       g.fillStyle = '#c98a62'; g.fillRect(0, 0, w, h);
-      const ci = TX.cobble && TX.cobble.image; if (ci) { for (let x = 0; x < w; x += 140) for (let y = 0; y < h; y += 140) g.drawImage(ci, x, y, 140, 140); g.fillStyle = 'rgba(240,230,216,0.74)'; g.fillRect(0, 0, w, h); }
+      const ci = TX.cobble && TX.cobble.image; if (ci) { for (let x = 0; x < w; x += 140) for (let y = 0; y < h; y += 140) g.drawImage(ci, x, y, 140, 140); g.fillStyle = 'rgba(240,226,204,0.46)'; g.fillRect(0, 0, w, h); }
       const ax0 = X(-M.HX), ax1 = X(M.HX), az0 = Z(-M.HZ), az1 = Z(M.HZ);
-      const th = TH(), ts = 4 * PX; // 큰 타일(4칸) 두 톤 + 옅은 줄눈
+      const th = TH(), ts = 1.5 * PX; // 12-22 본 게임 광장처럼: 체크 바닥(1.5칸) + 돌길 고리 + 톱니 무늬
       g.save(); g.beginPath(); g.rect(ax0, az0, ax1 - ax0, az1 - az0); g.clip(); g.fillStyle = th.f1; g.fillRect(ax0, az0, ax1 - ax0, az1 - az0);
-      g.fillStyle = th.f2; for (let i = 0, x = ax0; x < ax1; x += ts, i++) for (let j = 0, y = az0 - ts / 4; y < az1; y += ts, j++) if ((i + j) % 2) g.fillRect(x, y, ts, ts);
-      g.strokeStyle = 'rgba(120,100,90,0.16)'; g.lineWidth = 2; for (let x = ax0; x < ax1; x += ts) { g.beginPath(); g.moveTo(x, az0); g.lineTo(x, az1); g.stroke(); } for (let y = az0 - ts / 4; y < az1; y += ts) { g.beginPath(); g.moveTo(ax0, y); g.lineTo(ax1, y); g.stroke(); }
+      g.fillStyle = th.f2; for (let i = 0, x = ax0; x < ax1; x += ts, i++) for (let j = 0, y = az0; y < az1; y += ts, j++) if ((i + j) % 2) g.fillRect(x, y, ts, ts);
+      g.strokeStyle = 'rgba(110,80,60,0.22)'; g.lineWidth = 1.5; for (let x = ax0; x < ax1; x += ts) { g.beginPath(); g.moveTo(x, az0); g.lineTo(x, az1); g.stroke(); } for (let y = az0; y < az1; y += ts) { g.beginPath(); g.moveTo(ax0, y); g.lineTo(ax1, y); g.stroke(); }
+      { // 가운데 돌길 고리(연한 돌 + 짙은 테)
+        g.lineWidth = 2.2 * PX; g.strokeStyle = '#efe4cf'; g.beginPath(); g.arc(X(0), Z(0), 8.4 * PX, 0, 6.29); g.stroke();
+        g.lineWidth = 2; g.strokeStyle = 'rgba(120,90,60,0.55)'; for (const rr of [7.3, 9.5]) { g.beginPath(); g.arc(X(0), Z(0), rr * PX, 0, 6.29); g.stroke(); }
+        g.strokeStyle = 'rgba(120,90,60,0.28)'; for (let i = 0; i < 28; i++) { const a = (i / 28) * 6.2832; g.beginPath(); g.moveTo(X(0) + Math.cos(a) * 7.3 * PX, Z(0) + Math.sin(a) * 7.3 * PX); g.lineTo(X(0) + Math.cos(a) * 9.5 * PX, Z(0) + Math.sin(a) * 9.5 * PX); g.stroke(); } }
+      const gearAt = (gx, gz, R0, n, rot) => { // 바닥 톱니 무늬(황동 + 짙은 테 + 구멍)
+        const cx = X(gx), cy = Z(gz), R1 = R0 * PX, tip = R1 * 1.16; g.save(); g.translate(cx, cy); g.rotate(rot);
+        g.beginPath(); for (let i = 0; i < n; i++) { const a0 = (i / n) * 6.2832, w = 6.2832 / n; g.lineTo(Math.cos(a0) * R1, Math.sin(a0) * R1); g.lineTo(Math.cos(a0 + w * 0.12) * tip, Math.sin(a0 + w * 0.12) * tip); g.lineTo(Math.cos(a0 + w * 0.42) * tip, Math.sin(a0 + w * 0.42) * tip); g.lineTo(Math.cos(a0 + w * 0.54) * R1, Math.sin(a0 + w * 0.54) * R1); } g.closePath();
+        g.fillStyle = th.gear; g.fill(); g.lineWidth = 3; g.strokeStyle = '#5a3a10'; g.stroke();
+        g.fillStyle = '#b9811f'; g.beginPath(); g.arc(0, 0, R1 * 0.78, 0, 6.29); g.fill(); g.fillStyle = th.gear; g.beginPath(); g.arc(0, 0, R1 * 0.7, 0, 6.29); g.fill();
+        g.fillStyle = '#4b3a2c'; for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832; g.beginPath(); g.arc(Math.cos(a) * R1 * 0.45, Math.sin(a) * R1 * 0.45, R1 * 0.13, 0, 6.29); g.fill(); }
+        g.fillStyle = '#e8762c'; g.beginPath(); g.arc(0, 0, R1 * 0.17, 0, 6.29); g.fill(); g.lineWidth = 3; g.strokeStyle = '#5a3a10'; g.stroke(); g.restore(); };
+      g.globalAlpha = 0.8; for (const [gx, gz, R0, n, rot] of [[-15.5, -8.6, 2.6, 12, 0.2], [-12.4, -6.4, 1.3, 8, 0.5], [15.2, 8.4, 2.9, 14, 0.1], [11.6, 6.7, 1.4, 8, 0.9], [-14.8, 9.2, 1.9, 10, 0.3], [14.6, -9.3, 1.9, 10, 0.7]]) gearAt(gx, gz, R0, n, rot); g.globalAlpha = 1;
       g.strokeStyle = th.line; g.globalAlpha = 0.75; g.lineWidth = 6; g.beginPath(); g.arc(X(0), Z(0), 5.2 * PX, 0, 6.29); g.stroke(); g.beginPath(); g.moveTo(X(0), az0); g.lineTo(X(0), az1); g.stroke(); g.strokeRect(ax0 + 1.2 * PX, az0 + 1.2 * PX, ax1 - ax0 - 2.4 * PX, az1 - az0 - 2.4 * PX); g.globalAlpha = 1; g.restore();
       g.fillStyle = 'rgba(70,200,255,0.16)'; g.fillRect(ax0, az0, 6 * PX, az1 - az0); g.fillStyle = 'rgba(255,90,110,0.15)'; g.fillRect(ax1 - 6 * PX, az0, 6 * PX, az1 - az0);
       g.fillStyle = 'rgba(120,190,140,0.4)';
@@ -433,7 +445,11 @@
     buildCrates();
     // 황동 블록(안 부서짐)
     const brass = [], caps = []; for (let r = 0; r < M.H; r++) for (let c = 0; c < M.W; c++) if (G[r * M.W + c] === 3) { const [x, z] = cellC(c, r), g = new T.BoxGeometry(0.96, 1.5, 0.96); g.translate(x, 0.75, z); brass.push(g); const cap = new T.BoxGeometry(1.06, 0.18, 1.06); cap.translate(x, 1.5, z); caps.push(cap); const ft = new T.BoxGeometry(1.04, 0.14, 1.04); ft.translate(x, 0.07, z); caps.push(ft); }
-    if (brass.length) { const m = own(new T.Mesh(merge(brass), toon(0xfbf7ef, { gain: 1.05 }))); brass.forEach((g) => g.dispose()); m.castShadow = true; arena.add(m); R().addOutline(m, 1.03); const cm = own(new T.Mesh(merge(caps), toon(TH().cap))); caps.forEach((g) => g.dispose()); arena.add(cm); }
+    const CR = TM.crate && TM.crate.geo ? TM.crate : null; // 12-22 본 게임 나무 상자 모델(높이 1.5)로 — 기둥 자리·크기는 그대로(그림만)
+    if (brass.length && CR) { CR.geo.computeBoundingBox(); const bb = CR.geo.boundingBox, kx = 0.98 / (bb.max.x - bb.min.x), kz = 0.98 / (bb.max.z - bb.min.z), ky = 1.56 / (bb.max.y - bb.min.y), L = [];
+      for (let r = 0; r < M.H; r++) for (let c = 0; c < M.W; c++) if (G[r * M.W + c] === 3) { const [x, z] = cellC(c, r), g = CR.geo.clone(); g.deleteAttribute('outlineNormal'); g.scale(kx, ky, kz); if ((c + r) % 2) g.rotateY(Math.PI / 2); g.translate(x, 0, z); L.push(g); } // 크기 맞춘 뒤 돌림(칸 1 × 1 그대로)
+      const mg = merge(L); R().addOutlineNormals(mg); const m = own(new T.Mesh(mg, CR.mat)); L.forEach((g) => g.dispose()); m.castShadow = true; m.receiveShadow = true; arena.add(m); R().addOutline(m, 1.03); brass.forEach((g) => g.dispose()); caps.forEach((g) => g.dispose()); }
+    else if (brass.length) { const m = own(new T.Mesh(merge(brass), toon(0xfbf7ef, { gain: 1.05 }))); brass.forEach((g) => g.dispose()); m.castShadow = true; arena.add(m); R().addOutline(m, 1.03); const cm = own(new T.Mesh(merge(caps), toon(TH().cap))); caps.forEach((g) => g.dispose()); arena.add(cm); }
     // 꽃덤불
     const blobs = [], col = new T.Color(), ico = new T.IcosahedronGeometry(1, 1);
     const addBlob = (x, y, z, s, hex) => { const g = ico.clone(); g.scale(s, s * 0.85, s); g.translate(x, y, z); col.set(hex); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute('color', new T.BufferAttribute(a, 3)); g.deleteAttribute('uv'); blobs.push(g); };
@@ -626,7 +642,8 @@
   function aimMake() {
     const g = new T.PlaneGeometry(1, 1); g.translate(0.5, 0, 0); g.rotateX(-Math.PI / 2);
     const mat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false });
-    const lines = []; for (let i = 0; i < 5; i++) { const m = new T.Mesh(g, mat); m.position.y = 0.06; m.renderOrder = 3; m.visible = false; scene.add(m); lines.push(m); }
+    const eg = new T.PlaneGeometry(1, 0.07); eg.translate(0.5, 0, 0); eg.rotateX(-Math.PI / 2); const emat = new T.MeshBasicMaterial({ color: 0x4a3560, transparent: true, opacity: 0.55, depthWrite: false });
+    const lines = []; for (let i = 0; i < 5; i++) { const m = new T.Mesh(g, mat); m.position.y = 0.06; m.renderOrder = 3; m.visible = false; scene.add(m); lines.push(m); for (const sz of [-0.5, 0.5]) { const ed = new T.Mesh(eg, emat); ed.position.z = sz; ed.renderOrder = 4; m.add(ed); } } // 12-22 겨눔 띠 양옆 진한 줄(밝은 체크 바닥에서도 또렷)
     const circ = new T.Mesh(new T.RingGeometry(0.93, 1, 48), new T.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.7, depthWrite: false })); circ.rotation.x = -Math.PI / 2; circ.position.y = 0.06; circ.visible = false; scene.add(circ);
     const fill = new T.Mesh(new T.CircleGeometry(1, 40), new T.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.16, depthWrite: false })); fill.rotation.x = -Math.PI / 2; fill.position.y = 0.055; fill.visible = false; scene.add(fill);
     aimV = { lines, circ, fill, mat };
@@ -721,8 +738,8 @@
         if (by === 0) { const hs = HS(S.heroes[0].id); smp('sfx_bonk', hs.hit * 1.15 + (TG.fr() - 0.5) * 0.2, 0.4); feel.freeze = Math.max(feel.freeze, 0.02); }
         break; }
       case 'mpop': { const by = hi(e.by), big = e.kind === 'clump'; if (by >= 0) stat[by].mobs = (stat[by].mobs || 0) + 1;
-        if (CX()) CX().pop(e.x, big ? 1.4 : 1.1, e.z, big ? 1.3 : 0.8); else burst(e.x, 1.2, e.z, [0xffffff, 0xffe066, 0x9fe6ff], big ? 12 : 7, 6, 0.18, 'star');
-        ring(e.x, e.z, 0xffffff, 0.3, big ? 2.4 : 1.6, 0.3, 0.2, 0.7);
+        if (CX()) CX().pop(e.x, big ? 1.4 : 1.1, e.z, big ? 1.7 : 1.15); burst(e.x, 1.2, e.z, [0xffffff, 0xffe066, 0x9fe6ff, 0xff9ac8], big ? 12 : 6, 6, 0.2, 'star'); // 12-22 터짐을 더 크게(별도 같이)
+        ring(e.x, e.z, 0xffffff, 0.3, big ? 3.0 : 2.1, 0.32, 0.2, 0.75);
         if (by === 0) { smp('sfx_pick', (big ? 0.85 : 1.2) + (TG.fr() - 0.5) * 0.2, big ? 0.6 : 0.4); thud(big ? 0.9 : 0.4); shake(big ? 0.16 : 0.07); if (big) popText(e.x, 3, e.z, '뭉치 퐁!', '#ffe066', 22); if (!vib.hitAt || performance.now() - vib.hitAt > 150) { vib.hitAt = performance.now(); vib('hit', [12]); } }
         else smp('sfx_pick', 1.4, 0.1, 0.3, 1);
         break; }
@@ -786,8 +803,8 @@
       case 'canPick': { const i = hi(e.eid); ring(e.x, e.z, 0x7dffb0, 0.5, 3, 0.4, 0.4, 0.95); burst(e.x, 1.2, e.z, [0x7dffb0, 0xffe066, 0xffffff], 10, 5, 0.16); popText(e.x, 4.2, e.z, '⚡ 빨라졌다!', '#9dffb8', 20); if (i === 0) { banner('에너지 캔! 6초 동안 빠르게 ⚡', '#9dffb8'); flashDom('good', 250); beep(659, 0.1, 'square', 0.05, 1318); setTimeout(() => beep(988, 0.15, 'square', 0.05, 1976), 100); } break; }
       case 'land': flash(e.x, 1.2, e.z, 0xffffff, 5, 0.2); pillar(e.x, e.z, 0xff9a3d, 1.2, 6, 0.4); shake(0.45); burst(e.x, 0.6, e.z, [0xff9a3d, 0xc98a62], 10, 6, 0.16); ring(e.x, e.z, 0xff7a2e, 0.6, e.r, 0.45, 0.2, 0.9); disc(e.x, e.z, 0xffd966, e.r, 0.4, 0.4); beep(160, 0.2, 'square', 0.05, 90); break;
       case 'bwarn': { // 보스전: 바닥 예고(테두리 + 안에서 차오르는 색). 다 차면 터짐
-        const w = { t: 0, dur: e.dur, g: new T.Group() }; const mk = (geo, op) => { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0xff7a2e, transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; return m; };
-        if (e.t === 'l') { const L = e.len, Wd = e.w; const o = mk(new T.PlaneGeometry(Wd, L), 0.22), f = mk(new T.PlaneGeometry(Wd, L), 0.3); f.geometry.translate(0, L / 2, 0); o.geometry.translate(0, L / 2, 0); const piv = new T.Group(); piv.add(o); piv.add(f); piv.rotation.y = Math.atan2(e.dx, e.dz) + Math.PI; w.g.add(piv); w.fill = f; w.g.position.set(e.x, 0.06, e.z); f.scale.set(1, 0.02, 1); w.fill = { scale: { setScalar: (k) => f.scale.set(1, k, 1) }, material: f.material }; w.own = [o, f]; }
+        const w = { t: 0, dur: e.dur, g: new T.Group() }; const mk = (geo, op, col) => { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: col || 0xff7a2e, transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; return m; };
+        if (e.t === 'l') { const L = e.len, Wd = e.w; const o = mk(new T.PlaneGeometry(Wd, L), 0.22), f = mk(new T.PlaneGeometry(Wd, L), 0.3); f.geometry.translate(0, L / 2, 0); o.geometry.translate(0, L / 2, 0); const piv = new T.Group(); piv.add(o); piv.add(f); const ed = []; for (const [a, b, cx, cy, op, col] of [[0.16, L, -Wd / 2 + 0.08, L / 2, 0.95, 0xe8500f], [0.16, L, Wd / 2 - 0.08, L / 2, 0.95, 0xe8500f], [Wd, 0.16, 0, 0.08, 0.95, 0xe8500f], [Wd, 0.16, 0, L - 0.08, 0.95, 0xe8500f], [0.07, L, -Wd / 2 - 0.035, L / 2, 0.85, 0xffffff], [0.07, L, Wd / 2 + 0.035, L / 2, 0.85, 0xffffff]]) { const gg = new T.PlaneGeometry(a, b); gg.translate(cx, cy, 0); const m = mk(gg, op, col); m.position.y = 0.01; piv.add(m); ed.push(m); } /* 12-22 띠 예고에 진한 테두리 + 흰 겉줄 */ piv.rotation.y = Math.atan2(e.dx, e.dz) + Math.PI; w.g.add(piv); w.fill = f; w.g.position.set(e.x, 0.06, e.z); f.scale.set(1, 0.02, 1); w.fill = { scale: { setScalar: (k) => f.scale.set(1, k, 1) }, material: f.material }; w.own = [o, f].concat(ed); }
         else { const o = mk(new T.RingGeometry(e.r - 0.18, e.r, 48), 0.95), bg = mk(new T.CircleGeometry(e.r, 48), 0.16), f = mk(new T.CircleGeometry(e.r, 48), 0.3); w.g.add(bg); w.g.add(o); w.g.add(f); w.fill = f; w.g.position.set(e.x, 0.06, e.z); w.own = [o, bg, f]; }
         scene.add(w.g); warnV.push(w); if (!onEvent.warnSay) { onEvent.warnSay = true; banner('주황색 바닥은 피해요!', '#ffd0a0'); } beep(520, 0.12, 'triangle', 0.03, 380); break; }
       case 'bfire': { ring(e.x, e.z, 0xff7a2e, 0.4, e.r, 0.3, 0.3, 0.95); ring(e.x, e.z, 0xffffff, 0.3, e.r * 0.8, 0.22, 0.6, 0.8); burst(e.x, 0.8, e.z, [0x8a7bb8, 0xffffff, 0xff9a3d], e.t === 'o' ? 16 : 9, 6, 0.2); disc(e.x, e.z, 0x8a7bb8, e.r, 0.5, 0.3); shake(e.n ? 0.4 : 0.22); thud(e.n ? 1.3 : 0.8); beep(120, 0.2, 'sine', 0.06, 55); break; }
@@ -1077,7 +1094,7 @@
       { const ghost = h.team === 0 && h.inBush && h.alive && !h.air; if (v.ghost !== ghost && v.meshes) { v.ghost = ghost; v.meshes.forEach((o) => { o.material.transparent = ghost; o.material.opacity = ghost ? 0.45 : 1; o.material.needsUpdate = true; if (o.userData.outline) o.userData.outline.visible = !ghost; }); } }
       if (party) partyHero(i, h, v, dt, now);
       v.label.style.display = v.root.visible && !(party && i !== 0 && party.slot[i] && !party.slot[i].win) ? '' : 'none';
-      if (v.root.visible && v.label.style.display !== 'none') { place(v.label, v.root.position.x, (TG.HEROES[h.id].height || 2.8) * 1.15 + 0.5 + v.body.position.y + v.root.position.y, v.root.position.z); if (party && R().h <= 520 && parseFloat(v.label.style.top) < 64) v.label.style.top = '64px'; }
+      if (v.root.visible && v.label.style.display !== 'none') { place(v.label, v.root.position.x, (TG.HEROES[h.id].height || 2.8) * 1.15 + 0.5 + v.body.position.y + v.root.position.y, v.root.position.z); if (R().h <= 520 && parseFloat(v.label.style.top) < 64) v.label.style.top = '64px'; } // 12-22 폰: 혼자 할 때도 이름표가 위 HUD 를 안 덮게
     }
     if (bushMat) { const want = meBush ? 0.5 : 1; bushMat.opacity += (want - bushMat.opacity) * Math.min(1, dt * 8); bushMat.depthWrite = bushMat.opacity > 0.95; }
     if (mineRing) { mineRing.scale.setScalar(1 + (mineRing.scale.x - 1) * 0.9); mineRing.material.opacity = 0.45 + 0.25 * Math.sin(now * 4); }
@@ -1222,7 +1239,7 @@
     R().init($('c'));
     $('c').addEventListener('pointerdown', onCanvasDown);
     scene = R().scene; if (TG.CFX) TG.CFX.init(scene); cam = R().camera; cam.fov = 40; cam.far = 220; cam.updateProjectionMatrix();
-    scene.fog.near = 80; scene.fog.far = 240; R().hemi.intensity = 1.55;
+    scene.fog.near = 80; scene.fog.far = 240; R().hemi.intensity = 1.4;
     TG.M.load((p) => { $('ldp').textContent = Math.round(p * 100) + '%'; }).then(texLoad).then(() => {
       fogInit(); buildWorld(); aimMake();
       cam.position.set(-8, 27, 19); cam.lookAt(-8, 0, -1.2);
