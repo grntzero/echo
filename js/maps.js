@@ -52,7 +52,7 @@
     const m = st.near; if (!m) return;
     const ol = m.userData.outline, src = R.outlineMat(0.95, 0.0012, true);
     ol.material = src.clone(); ol.material.onBeforeCompile = src.onBeforeCompile; ol.material.customProgramCacheKey = src.customProgramCacheKey;
-    rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 };
+    rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1, hide: true };
     rec.beatObj = [m, ol];
   }
   function finish(rec) {
@@ -146,7 +146,7 @@
       add(CREAM, box, cx, 0.5, cz, ry, len, 0.16, 0.76);
       add(BLUE, box, cx, h * 0.5 + 0.05, cz, ry, len, 0.16, 0.74); // 12-22 벽 가운데 하늘색 띠(민짜 크림 벽 덜 비어 보이게)
     }, 2.6, 1.4);
-    [[-K.fx, -K.fz], [K.fx, -K.fz], [-K.fx, K.fz], [K.fx, K.fz]].forEach(([x, z], i) => { add(RED2, cylBig, x, (i < 2 ? 1.7 : 1.0), z, 0, 1.1, i < 2 ? 3.4 : 2.0, 1.1); add(BRASS, sph, x, (i < 2 ? 3.5 : 2.1), z, 0, 0.6, 0.4, 0.6); });
+    [[-K.fx, -K.fz], [K.fx, -K.fz], [-K.fx, K.fz], [K.fx, K.fz]].forEach(([x, z], i) => { add(RED2, cylBig, x, (i < 2 ? 1.7 : 1.0), z, 0, i < 2 ? 1.1 : 0.8, i < 2 ? 3.4 : 2.0, i < 2 ? 1.1 : 0.8); add(BRASS, sph, x, (i < 2 ? 3.5 : 2.1), z, 0, 0.6, 0.4, 0.6); });
     for (let r = 0; r < 3; r++) { // 관중석: 북·동·서 3단(빨강·크림 번갈아), 남 1단 낮게
       const h = 0.9 * (r + 1), d = 1.7, zz = K.fz + 0.9 + d * r + d / 2, col = r % 2 ? CREAM : RED;
       if (!D2.stand) { addFar(col, box, 0, h / 2, -zz, 0, K.W + 4 + d * r * 2, h, d); addFar(CREAM2, box, 0, h + 0.05, -zz + 0.3, 0, K.W + 4 + d * r * 2, 0.1, 0.5);
@@ -236,7 +236,7 @@
         const src = ol.material, off = { value: new T.Vector4(-1, 0, 6, 0.5) }; ol.material = src.clone(); ol.material.onBeforeCompile = src.onBeforeCompile; ol.material.customProgramCacheKey = src.customProgramCacheKey;
         [m.material, ol.material].forEach((q) => { const f = q.onBeforeCompile; q.onBeforeCompile = function (sh, r) { f.call(this, sh, r); if (sh.uniforms.uCutB) sh.uniforms.uCutB = off; }; });
       }
-      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 }; rec.beatObj = [m, ol];
+      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1, hide: true }; rec.beatObj = [m, ol];
     } else { const tp = S.tower;
       add(CREAM, cylBig, tp.x, 0.25, tp.z, 0, 4.2, 0.5, 4.2); add(RED, cylBig, tp.x, 0.75, tp.z, 0, 3.3, 0.5, 3.3); add(CREAM, cylBig, tp.x, 1.25, tp.z, 0, 2.4, 0.5, 2.4);
       add(BRASS, new T.TorusGeometry(4.2, 0.1, 5, 40), tp.x, 0.5, tp.z, 0, 1, 1, 1, PI / 2, 0);
@@ -342,7 +342,7 @@
     if (C3) { // 12-22 가운데 3D: 따로 메시 → 뒤로 가면 반투명(rec.center)·박자에 들썩(beatObj)
       const tp = S.tower, m = new T.Mesh(C3.tower.geo, C3.tower.mat.clone()); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
       const ol = R.addOutline(m, 0.95);
-      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 }; rec.beatObj = [m, ol];
+      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1, hide: true }; rec.beatObj = [m, ol];
     } else { const tp = S.tower;
       add(CON, cylBig, tp.x, 0.2, tp.z, 0, 4.2, 0.4, 4.2); add(YEL, new T.TorusGeometry(4.2, 0.08, 4, 40), tp.x, 0.4, tp.z, 0, 1, 1, 1, PI / 2, 0);
       const tire = (x, y, z) => { add(TIRE, new T.TorusGeometry(0.95, 0.36, 6, 16), x, y, z, 0, 1, 1, 1, 0, 0); add(HUB, cyl, x, y, z, 0, 0.46, 0.5, 0.46, PI / 2, 0); };
@@ -416,7 +416,7 @@
     if (M3 && M3.center) { // 12-22 가운데 3D: 따로 메시 → 뒤로 가면 반투명(rec.center)·박자에 들썩(beatObj)
       const tp = S.tower, m = new T.Mesh(M3.center.geo, M3.center.mat.clone()); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
       const ol = R.addOutline(m, 0.95);
-      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 }; rec.beatObj = [m, ol];
+      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1, hide: true }; rec.beatObj = [m, ol];
     } else { const tp = S.tower;
       add(DARK, new T.CylinderGeometry(4.2, 4.4, 0.4, 6), tp.x, 0.2, tp.z, 0, 1); add(CY, new T.TorusGeometry(3.2, 0.1, 4, 36), tp.x, 0.45, tp.z, 0, 1, 1, 1, PI / 2, 0);
       const crys = (x, z, r, h, col, tilt, ry) => add(col, new T.CylinderGeometry(0, r, h, 6), tp.x + x, 0.4 + h / 2 - 0.2, tp.z + z, ry || 0, 1, 1, 1, tilt || 0, 0);
@@ -497,7 +497,7 @@
       const sm = R.toon({ map: H3.stage.mat.map, cut: true, gain: 1.04, gamma: 0.96, sat: 0.92, rim: 0.34, spec: 0.3, fFinal: '{ float bk = (1.0 - smoothstep(0.84, 0.92, distance(vCutW, ' + bc + '))) * clamp(emissive.r * 250.0, 0.0, 1.0); if (bk > 0.0) { vec3 q = floor(vCutW * 4.0); float hh = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453); vec3 pc = hh < 0.3 ? vec3(1.0, 0.6, 0.84) : (hh < 0.6 ? vec3(0.5, 0.88, 1.0) : (hh < 0.85 ? vec3(1.0, 0.88, 0.45) : vec3(1.0))); outgoingLight = mix(outgoingLight, pc * 0.72 + outgoingLight * 0.2, bk); } }\n' });
       const m = new T.Mesh(H3.stage.geo, sm); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
       const ol = R.addOutline(m, 0.95);
-      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 }; rec.beatObj = [m, ol];
+      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1, hide: true }; rec.beatObj = [m, ol];
       rec.onFloor = (n) => { rec.ballOn = n === 3; sm.emissive.setRGB(n === 3 ? 0.004 : 0, 0, 0); }; // 보스전(4)엔 다시 꺼짐 — 보스(큰 미러볼)와 겹쳐 보이지 않게
     } else { const tp = S.tower;
       add(PUR2, cylBig, tp.x, 0.3, tp.z, 0, 4.2, 0.6, 4.2); add(LAV, new T.TorusGeometry(4.2, 0.12, 5, 40), tp.x, 0.6, tp.z, 0, 1, 1, 1, PI / 2, 0); add(PINK, cylBig, tp.x, 0.62, tp.z, 0, 3.0, 0.06, 3.0);
@@ -551,7 +551,7 @@
       [0.45, 0.95].forEach((y) => add(WOOD, box, cx, y, cz, ry, len + 0.6, 0.12, 0.08));
     }, 1.2, 1.2);
     { const rnd = seeded(61);
-      [[-26, -30, 16, 5, LEAF2], [4, -34, 20, 6.5, LEAF], [30, -28, 14, 4.5, LEAF3], [-38, -6, 12, 4, LEAF], [38, -4, 12, 4, LEAF2], [-34, 16, 10, 3, LEAF3], [34, 16, 10, 3, LEAF], [0, 30, 24, 3.5, LEAF2]].forEach(([x, z, r, h, col]) => addFar(col, K.geos.sph, x, -0.4, z, 0, r, h, r * 0.8));
+      [[-26, -30, 16, 5, LEAF2], [4, -34, 20, 6.5, LEAF], [30, -28, 14, 4.5, LEAF3], [-38, -6, 12, 4, LEAF], [38, -4, 12, 4, LEAF2], [-34, 16, 10, 3, LEAF3], [34, 16, 10, 3, LEAF], [0, 34.6, 24, 3.5, LEAF2]].forEach(([x, z, r, h, col]) => addFar(col, K.geos.sph, x, -0.4, z, 0, r, h, r * 0.8));
       let treeN = 0; // 11-27 나무 3종 섞기: 둥근(ico) · 길쭉(원뿔) · 꽃나무(분홍 수관)
       const tree = (x, z, s, far) => { const f = far ? addFar : add, kind = treeN++ % 3; f(TRUNK, cyl, x, 0.9 * s, z, 0, 0.2 * s, 1.8 * s, 0.2 * s);
         if (kind === 1) { f(LEAF2, new T.ConeGeometry(1.0, 2.6, 7), x, 2.6 * s, z, rnd() * 3, s); f(LEAF, new T.ConeGeometry(0.75, 1.8, 7), x, 3.4 * s, z, rnd() * 3, s); }
@@ -591,7 +591,7 @@
       const cg = O3.cart.geo.clone(); cg.scale(0.93, 0.93, 0.93); cg.translate(0, 0, -0.3); cg.computeBoundingBox(); cg.computeBoundingSphere(); // 12-22 다듬기: 언덕 앞 끝이 보스(0,1) 뒤쪽과 0.5쯤 겹쳤음 → 조금 줄이고 뒤로(충돌·보스 자리 그대로)
       const tp = S.tower, m = new T.Mesh(cg, O3.cart.mat.clone()); m.position.set(tp.x, 0, tp.z); m.castShadow = true; m.receiveShadow = true; g.add(m);
       const ol = R.addOutline(m, 0.95);
-      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1 }; rec.beatObj = [m, ol];
+      rec.center = { mats: [m.material, ol.material], objs: [m, ol], fade: 1, hide: true }; rec.beatObj = [m, ol];
     } else center(g, rec);
     { // 11-27 층별 모습: 1층 아침 → 2층 꽃잎 바람(꽃잎 입자 ↑) → 3층 열매 전부 익어 분홍(큰 나무·과일나무에 익은 열매) → 보스전 큰 나무 아래 그늘(어둑)
       const ripe = () => { S.lamps.forEach(([x, z], i) => { for (let k = 0; k < 6; k++) { const a = k * 1.05 + i + 0.5; add(k % 2 ? { hex: 0xff7fb6, k: 1.3 } : { hex: 0xff5f93, k: 1.3 }, K.geos.sph, x + TG.dm.cos(a) * 1.25, 2.7 + (k % 3) * 0.45, z + TG.dm.sin(a) * 1.15, 0, 0.24); } }); S.speakers.forEach(([x, z], i) => { for (let k = 0; k < 4; k++) { const a = k * 1.5 + i; add({ hex: 0xff7fb6, k: 1.3 }, K.geos.sph, x + TG.dm.cos(a) * 1.0, 1.9 + (k % 2) * 0.4, z + TG.dm.sin(a) * 0.95, 0, 0.2); } }); };
