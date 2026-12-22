@@ -66,6 +66,7 @@
   //   · 'photo' 가 아닌 사람의 사진 파일(assets/cards/pc_<id>.webp)은 화면에 안 쓰고 받지도 않음. 파일은 지우지 않음.
   //   · 값이 비었거나 잘못 적히면 사진을 쓰지 않는 쪽('name')으로 감.
   //   · 카드 능력·받을 확률·저장은 이 표와 무관(그림만 바뀜).
+  //   · 설치한 앱에서는 'photo' 줄도 'char' 로 나옴(앱 묶음에는 사진 파일을 넣지 않음).
   K.UQ_ART = {
     sefo: 'photo',      // 세포
     gunner: 'photo',    // 허조교
@@ -88,7 +89,7 @@
     const q = new URLSearchParams(location.search).get('cardart');
     if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) q.split(',').forEach((t) => { const i = t.indexOf(':'), k = t.slice(0, i), v = t.slice(i + 1); if (v !== 'char' && v !== 'name') return; if (k === 'all') K.ARTISTS.forEach((x) => (UQ_TEST[x.id] = v)); else if (K.byId[k]) UQ_TEST[k] = v; });
   } catch (e) { /* 무시 */ }
-  K.uqArt = (id) => { const a = K.byId[id]; if (!a) return 'name'; const m = UQ_TEST[id] || K.UQ_ART[id]; if (m === 'photo' && K.PHOTO[id]) return 'photo'; if ((m === 'photo' || m === 'char') && K.hasArt(a)) return 'char'; return 'name'; };
+  K.uqArt = (id) => { const a = K.byId[id]; if (!a) return 'name'; let m = UQ_TEST[id] || K.UQ_ART[id]; if (m === 'photo' && window.GZ_APP) m = 'char'; if (m === 'photo' && K.PHOTO[id]) return 'photo'; if ((m === 'photo' || m === 'char') && K.hasArt(a)) return 'char'; return 'name'; };
 
   // ── 칸 ↔ 의상·배경·효과 ──  idx 0~79: 의상 = idx÷20, 배경 = (idx÷5)%4, 효과 = idx%5
   K.parts = (idx) => ({ out: (idx / 20) | 0, place: ((idx / 5) | 0) % 4, eff: idx % 5 });
