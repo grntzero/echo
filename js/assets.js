@@ -72,6 +72,7 @@
     if (geo.index && !o.keep) geo = geo.toNonIndexed();
     for (const k of Object.keys(geo.attributes)) if (!['position', 'normal', 'uv'].includes(k)) geo.deleteAttribute(k);
     if (o.rotY) geo.rotateY(o.rotY);
+    if (o.rotX) geo.rotateX(o.rotX); // 12-22 뒤로 살짝 젖힘(위에서 보는 카메라에 얼굴 자리가 보이게)
     geo.computeBoundingBox();
     const bb = geo.boundingBox, size = bb.getSize(new T.Vector3()), c = bb.getCenter(new T.Vector3());
     geo.translate(-c.x, -bb.min.y, -c.z); const s = height / size.y; geo.scale(s, s, s); if (o.bottom) geo.translate(0, o.bottom, 0);
@@ -89,6 +90,20 @@
         col[i * 3] = r; col[i * 3 + 1] = gg; col[i * 3 + 2] = b;
       }
     }
+    if (o.smooth) { // 12-22 털 같은 잔무늬 그림은 얼룩져 보임 → 같은 자리 정점끼리 합치고 이웃과 섞어 고르게
+      const P = geo.getAttribute('position'), id = new Int32Array(n), key = new Map(); let m = 0;
+      for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) * 400) + '_' + Math.round(P.getY(i) * 400) + '_' + Math.round(P.getZ(i) * 400); let v = key.get(k); if (v === undefined) { v = m++; key.set(k, v); } id[i] = v; }
+      let c = new Float32Array(m * 3); const cnt = new Float32Array(m);
+      for (let i = 0; i < n; i++) { const v = id[i]; c[v * 3] += col[i * 3]; c[v * 3 + 1] += col[i * 3 + 1]; c[v * 3 + 2] += col[i * 3 + 2]; cnt[v]++; }
+      for (let v = 0; v < m; v++) { c[v * 3] /= cnt[v]; c[v * 3 + 1] /= cnt[v]; c[v * 3 + 2] /= cnt[v]; }
+      const ix = geo.index, tn = (ix ? ix.count : n) / 3, at = (t, j) => id[ix ? ix.getX(t * 3 + j) : t * 3 + j];
+      for (let it = 0; it < o.smooth; it++) {
+        const s2 = new Float32Array(m * 3), k2 = new Float32Array(m);
+        for (let t = 0; t < tn; t++) { const a = at(t, 0), b = at(t, 1), d = at(t, 2); for (const [u, w] of [[a, b], [b, d], [d, a], [b, a], [d, b], [a, d]]) { s2[u * 3] += c[w * 3]; s2[u * 3 + 1] += c[w * 3 + 1]; s2[u * 3 + 2] += c[w * 3 + 2]; k2[u]++; } }
+        const nx = new Float32Array(m * 3); for (let v = 0; v < m; v++) for (let j = 0; j < 3; j++) nx[v * 3 + j] = k2[v] ? 0.5 * c[v * 3 + j] + 0.5 * s2[v * 3 + j] / k2[v] : c[v * 3 + j]; c = nx;
+      }
+      for (let i = 0; i < n; i++) { const v = id[i]; col[i * 3] = c[v * 3]; col[i * 3 + 1] = c[v * 3 + 1]; col[i * 3 + 2] = c[v * 3 + 2]; }
+    }
     geo.setAttribute('color', new T.BufferAttribute(col, 3));
     geo.computeBoundingBox(); geo.computeBoundingSphere();
     geo.userData.vc = true;
@@ -97,7 +112,7 @@
 
   M.parse = parse;
   M.load = function (onProgress) {
-    const names = ['sefo', 'tick', 'tower', 'speaker', 'crate', 'shop', 'house', 'lamp', 'dome_vault', 'dome_ball', 'dome_beam', 'dome_podium', 'dome_boss', 'fog_dome_ball', 'fog_dome_hula', 'fog_dome_ribbon', 'fog_pipe_bubble', 'fog_pipe_clump', 'fog_pipe_echo', 'fog_pipe_boss'].filter((n) => window.TG_MODELS && window.TG_MODELS[n]);
+    const names = ['sefo', 'tick', 'tower', 'speaker', 'crate', 'shop', 'house', 'lamp', 'dome_vault', 'dome_ball', 'dome_beam', 'dome_podium', 'dome_boss', 'fog_dome_ball', 'fog_dome_hula', 'fog_dome_ribbon', 'fog_pipe_bubble', 'fog_pipe_clump', 'fog_pipe_echo', 'fog_pipe_boss', 'camp_sand', 'camp_tire', 'camp_hurdle', 'camp_tower', 'camp_boss', 'fog_camp_march', 'fog_camp_tire', 'fog_camp_radio', 'mirror_cube', 'mirror_pillar', 'mirror_wall', 'mirror_center', 'fog_mirror_cube', 'fog_mirror_dark', 'fog_mirror_shard', 'hall_block', 'hall_light', 'hall_rope', 'hall_stage', 'fog_hall_star', 'fog_hall_ball', 'fog_hall_comet', 'orchard_basket', 'orchard_tree', 'orchard_fence', 'orchard_cart', 'fog_orchard_seed', 'fog_orchard_berry', 'fog_orchard_sprout'].filter((n) => window.TG_MODELS && window.TG_MODELS[n]);
     // 지금 고른 주인공·보조의 모델(SEFO 아닌 것)은 처음에 같이 받아 둠 (?hero=·저장값). 못 받으면 SEFO 모습으로 대신(console.warn)
     const heroes = [TG.hero && TG.hero.model, TG.assist && TG.assist.model].filter((n, i, a) => n && n !== 'sefo' && HERO_PACK[n] && a.indexOf(n) === i);
     const total = names.length + heroes.length;
@@ -131,6 +146,24 @@
         const FG = (n, h, o) => (G[n] ? fogGeo(G[n], h, o) : null), F3 = (M.fog3 = {});
         F3.sefo_dome = { bubble: FG('fog_dome_ball', 1.42, { base: 0x9c98b8, bottom: -0.64, keep: true }), clump: FG('fog_dome_hula', 1.95, { base: 0x8c88ac, bottom: -0.05, keep: true }), echo: FG('fog_dome_ribbon', 1.75, { base: 0x6f94e4, bottom: -0.6, keep: true }) };
         F3.pipe = { bubble: FG('fog_pipe_bubble', 1.4, { base: 0x9c98b8, bottom: -0.62, keep: true }), clump: FG('fog_pipe_clump', 2.05, { base: 0x8c88ac, bottom: -0.05, keep: true }), echo: FG('fog_pipe_echo', 1.7, { base: 0x6f94e4, bottom: -0.64, keep: true }), boss: FG('fog_pipe_boss', 4.9, { base: 0x77729a, bottom: -0.1 }) };
+        // 12-22 허조교 「연병장 지하」 3D: 모래주머니·타이어 더미·허들·가운데 타이어 탑 + 보스 몸 + 졸개 3종. 없으면 옛 도형
+        if (G.camp_sand && G.camp_tire && G.camp_hurdle && G.camp_tower) {
+          const cm = { cut: true, gain: 1.04, gamma: 0.96, sat: 0.92, rim: 0.34, spec: 0.2 };
+          M.camp = { sand: prop(G.camp_sand, { height: 1.3, mat: cm }), tire: prop(G.camp_tire, { height: 1.65, mat: cm }), hurdle: prop(G.camp_hurdle, { width: 3.0, mat: cm }), tower: prop(G.camp_tower, { width: 7.6, mat: cm }) };
+        }
+        if (G.camp_boss) M.campBoss = fogGeo(G.camp_boss, 4.6, { base: 0x8a8f5a, smooth: 3, rotX: -0.5 }); // 몸 색 = 이 던전 보스 색(rule.boss.tint)에 맞춰 구움
+        // 12-22 모쉬 「거울 네온 미로」·쎄니 「별빛 댄스홀」 3D: 소품 + 졸개. 보스는 그대로. 없으면 옛 도형
+        { const pm = { cut: true, gain: 1.04, gamma: 0.96, sat: 0.92, rim: 0.34, spec: 0.3 }, pk = { cut: true, gain: 0.82, gamma: 1.08, sat: 1.25, rim: 0.3, spec: 0.3 }; // pk: 밝은 거울 면이 하얗게 뜨지 않게
+          if (G.mirror_cube && G.mirror_pillar && G.mirror_wall) M.mirror = { cube: prop(G.mirror_cube, { height: 1.6, mat: pk }), pillar: prop(G.mirror_pillar, { height: 3.0, mat: pk }), wall: prop(G.mirror_wall, { width: 3.0, mat: pm }), center: G.mirror_center ? prop(G.mirror_center, { width: 8.8, mat: pm }) : null };
+          if (G.hall_block && G.hall_light && G.hall_rope) M.hall = { block: prop(G.hall_block, { height: 1.25, mat: pm }), light: prop(G.hall_light, { height: 2.7, mat: pm }), rope: prop(G.hall_rope, { width: 3.0, mat: pm }), stage: G.hall_stage ? prop(G.hall_stage, { width: 7.4, mat: pm }) : null };
+        }
+        // 12-22 베리 「베리 과수원」 3D: 바구니·과일나무·울타리·가운데 과일 수레 + 졸개 3종. 보스는 그대로
+        if (G.orchard_basket && G.orchard_tree && G.orchard_fence) { const om = { cut: true, gain: 1.02, gamma: 0.96, sat: 0.95, rim: 0.34, spec: 0.2 };
+          M.orchard = { basket: prop(G.orchard_basket, { height: 1.5, mat: om }), tree: prop(G.orchard_tree, { height: 3.3, mat: om }), fence: prop(G.orchard_fence, { width: 3.0, mat: om }), cart: G.orchard_cart ? prop(G.orchard_cart, { width: 7.6, mat: om }) : null }; }
+        F3.berri_orchard = { bubble: FG('fog_orchard_seed', 1.7, { base: 0x9c98b8, bottom: -0.64, keep: true }), clump: FG('fog_orchard_berry', 2.2, { base: 0x8c88ac, bottom: -0.05, keep: true }), echo: FG('fog_orchard_sprout', 2.0, { base: 0x6f94e4, bottom: -0.64, keep: true }) };
+        F3.moshee_mirror = { bubble: FG('fog_mirror_cube', 1.4, { base: 0x9c98b8, bottom: -0.64, keep: true }), clump: FG('fog_mirror_dark', 2.3, { base: 0x8c88ac, bottom: -0.05, keep: true }), echo: FG('fog_mirror_shard', 1.7, { base: 0x6f94e4, bottom: -0.64, keep: true }) };
+        F3.sseni_hall = { bubble: FG('fog_hall_star', 1.6, { base: 0x9c98b8, bottom: -0.64, keep: true }), clump: FG('fog_hall_ball', 2.3, { base: 0x8c88ac, bottom: -0.05, keep: true }), echo: FG('fog_hall_comet', 1.8, { base: 0x6f94e4, bottom: -0.64, keep: true }) };
+        F3.gunner_camp = { bubble: FG('fog_camp_march', 1.62, { base: 0x9c98b8, bottom: -0.64, keep: true }), clump: FG('fog_camp_tire', 2.45, { base: 0x8c88ac, bottom: -0.4, keep: true }), echo: FG('fog_camp_radio', 1.95, { base: 0x6f94e4, bottom: -0.64, keep: true }) };
       });
   };
 })();
