@@ -1795,6 +1795,61 @@
     }
     return o;
   }
+
+  const BA = { list: [], t: -1, key: '', side: 0, s: 0, hold: 0, v: 0, on: '' };
+  function btnRects() {
+    const R = TG.R, key = R.w + 'x' + R.h + document.body.classList.contains('lefty');
+    if (BA.key === key && BA.t >= 0 && G.drawT - BA.t < 0.4 && G.drawT >= BA.t) return BA.list;
+    const was = BA.list.filter((b) => b.on).map((b) => b.id); BA.t = G.drawT; BA.key = key; BA.list.length = 0;
+    const cv = R.renderer.domElement.getBoundingClientRect(), mid = cv.width / 2;
+    for (const id of ['btnBig', 'btnSnd', 'btnStar', 'stickBase']) {
+      const el = document.getElementById(id); if (!el || !el.offsetParent) continue;
+      const b = el.getBoundingClientRect(); if (b.width < 4 || b.height < 4) continue;
+      const l = b.left - cv.left, rr = b.right - cv.left, bt = b.bottom - cv.top;
+      if (id === 'stickBase' && Math.abs((l + rr) / 2 - mid) < cv.width * 0.25) { el.classList.remove('see'); continue; }
+      BA.list.push({ id, el, see: el.classList.contains('see'), on: was.includes(id), l, r: rr, t: b.top - cv.top, b: bt > cv.height - 48 ? cv.height + 99 : bt });
+    }
+    return BA.list;
+  }
+  function btnDodge(p, tx, tz, ty, dist, pitch, boss) {
+    const R = TG.R, tn = Math.tan((R.camera.fov * Math.PI) / 360), sp = TG.dm.sin(pitch), cp = TG.dm.cos(pitch), W = R.w, H = R.h;
+    const at = (y, z) => { const ry = y - ty - sp * dist, rz = z - tz - cp * dist, dep = -ry * sp - rz * cp; return { k: H / 2 / (dep * tn), y: H / 2 - ((ry * cp - rz * sp) * H) / 2 / (dep * tn) }; };
+    const ft = at(0, p.rz), hd = at(2.3, p.rz), hw = 0.8 * ft.k + 6, x = W / 2 + (p.rx - tx) * ft.k, yb = ft.y + 0.32 * ft.k;
+    const L = btnRects().filter((b) => { const m = b.on ? 14 : 3; return yb > b.t - m && hd.y < b.b + m; });
+    const over = (b, s) => x + s + hw > b.l + 0.5 && x + s - hw < b.r - 0.5, hit = (s) => L.some((b) => over(b, s));
+    const fin = (side, s) => { if (side !== BA.side) BA.hold = 1.5; BA.side = side; BA.s = s; for (const b of BA.list) b.on = side !== 0 && L.includes(b) && over(b, 0); return -s / ft.k; };
+    const keep = BA.hold > 0;
+    if (!L.length || !hit(0)) return keep && BA.side ? -BA.s / ft.k : fin(0, 0);
+    let lo = -1e9, hi = 1e9;
+    if (boss) { const kb = at(0, boss.z).k, bx = W / 2 + (boss.x - tx) * kb, g = (BA.side ? -0.6 : 0.8) * kb, q = kb / ft.k; if (bx > g && bx < W - g) { lo = (g - bx) / q; hi = (W - g - bx) / q; } }
+    const C = { '-1': null, 1: null };
+    for (const b of L) for (const c of [b.l - hw - x, b.r + hw - x]) {
+      if (x + c < hw || x + c > W - hw || hit(c)) continue;
+      const k = c < 0 ? -1 : 1; if (C[k] === null || Math.abs(c) < Math.abs(C[k])) C[k] = c;
+    }
+    if (keep) { if (BA.side === 0) return fin(0, 0); const c = C[BA.side]; if (c !== null && c >= lo && c <= hi) return fin(BA.side, C[BA.side]); }
+    let side = 0, best = 1e9;
+    for (const k of [-1, 1]) { const c = C[k]; if (c === null) continue; const v = Math.abs(c) - (k === BA.side ? 40 : 0) + (c < lo || c > hi ? 1e4 : 0); if (v < best) { best = v; side = k; } }
+    if (best > 5e3) side = 0;
+    return fin(side, side ? C[side] : 0);
+  }
+  function dodgeStep(dt, want) {
+    BA.hold = Math.max(0, BA.hold - dt); BA.v += TG.clamp((want - BA.v) * Math.min(1, dt * 10), -8 * dt, 8 * dt);
+    return BA.v;
+  }
+  function btnFade(p) {
+    const on = G.phase === 'boss' || G.phase === 'floor' || G.phase === 'shelter';
+    if (!on) { if (BA.seen) { BA.seen = false; document.querySelectorAll('.see').forEach((e) => e.classList.remove('see')); BA.t = -1; } return; }
+    const R = TG.R, W = R.w, H = R.h, v = BA.vec || (BA.vec = new T.Vector3());
+    let any = false, x = 0, fy = 0, hy = 0, h2 = 0;
+    if (on) { v.set(p.rx, 0, p.rz).project(R.camera); x = ((v.x + 1) / 2) * W; fy = ((1 - v.y) / 2) * H; v.set(p.rx + 0.8, 0, p.rz).project(R.camera); h2 = Math.abs(((v.x + 1) / 2) * W - x); v.set(p.rx, 2.3, p.rz).project(R.camera); hy = ((1 - v.y) / 2) * H; }
+    for (const b of btnRects()) {
+      const cov = on ? (Math.max(0, Math.min(x + h2, b.r) - Math.max(x - h2, b.l)) * Math.max(0, Math.min(fy, b.b) - Math.max(hy, b.t))) / Math.max(1, 2 * h2 * (fy - hy)) : 0;
+      const see = cov > (b.see ? 0.08 : 0.2); any = any || see;
+      if (see !== b.see) { b.see = see; b.el.classList.toggle('see', see); }
+    }
+    BA.seen = any;
+  }
   function updateCamera(dt) {
     const p = P(), R = TG.R, c = R.camera;
     const aspect = R.w / R.h;
@@ -1830,10 +1885,11 @@
         tx = TG.clamp(tx, b.x - (X - 3.6), b.x + (X - 3.6)); tx = TG.clamp(tx, p.rx - (X - 2.6), p.rx + (X - 2.6));
         tz = p.rz - dist * 0.08 + cam.lz + (lk > 0 ? (b.z - p.rz) * LEAD.BOSS_MID * cm : 0);
         tz = Math.min(tz, b.z + 0.2 * dist - 3.9); tz = Math.max(tz, b.z - 0.237 * dist - 1.4);
-        tz = TG.clamp(tz, p.rz - 0.269 * dist, p.rz + 0.19 * dist - 2.8);
+        tz = TG.clamp(tz, p.rz - 0.295 * dist, p.rz + 0.19 * dist - 2.8);
         bossCam = true;
       } else if (G.phase === 'bossIntro' && b && TG.F.bossObj.group.visible) { const kb = G.camFocusK; tx = TG.clamp(TG.lerp(p.rx, b.x, kb), -11.5, 11.5); tz = TG.clamp(TG.lerp(p.rz, b.z, kb) - 1, -9, 6.8); }
       else if (G.phase === 'bossIntro') { tx = TG.lerp(p.rx, 0, 0.5); tz = TG.lerp(p.rz, 1, 0.5) - 1; }
+      if (G.phase === 'boss' || G.phase === 'floor' || G.phase === 'shelter') { if (BA.on !== G.phase) { BA.on = G.phase; BA.v = BA.s = BA.side = BA.hold = 0; } const b0 = btnDodge(p, tx, tz, ty, dist, pitch, bossCam ? b : null); tx += dodgeStep(dt, b0); }
       if (G.phase === 'bossEnd' && G.cu) { const h = TG.hero.height * 1.2; dist = 6.8; pitch = 0.2; yaw = G.cu.yaw; tx = p.rx; tz = p.rz; ty = h * 0.52; bossCam = false; }
       if (G.uq && G.uq.act && G.uq.act.t < G.uq.act.dur * 0.5 && !bossCam && !G.uq.act.wide) { dist = Math.min(dist, 12.5); ty = 1.4; }
     }
@@ -1852,6 +1908,7 @@
     c.lookAt(cam.look);
     c.translateX(sh.x); c.translateY(sh.y);
     c.rotateZ(sh.roll);
+    btnFade(p);
     R.followShadow(cam.x, cam.z - 2);
     if (G.phase === 'title' && !pzc) titleFitUpdate(dt);
   }

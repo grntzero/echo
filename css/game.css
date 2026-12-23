@@ -1229,3 +1229,7 @@ body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: calc(7 * (58px * var(--s) + 5px 
 @media (max-height: 480px) { body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: calc(7 * (50px * var(--s) + 4px * var(--s)) + 6px); } }
 #pzHeroGrid .pzHgG { max-width: max(calc(7 * (54px * var(--s) + 5px * var(--s)) + 6px), 348px); } body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: max(calc(7 * (58px * var(--s) + 5px * var(--s)) + 6px), 348px); } 
 @media (max-height: 480px) { #pzHeroGrid .pzHgG, body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: max(calc(7 * (50px * var(--s) + 4px * var(--s)) + 6px), 348px); } body.pzHeroOnly #pzHgPrev { min-width: 76px; min-height: 102px; } }
+
+#btnStar { transition: opacity 0.25s; }
+body #btnBig.see, body #btnSnd.see, body #btnStar.see { opacity: 0.5; }
+body #stickBase.see, body #stickBase.see + #stickKnob { opacity: 0.6; }

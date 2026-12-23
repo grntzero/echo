@@ -1040,7 +1040,7 @@
         v.g.position.x += (b.x - v.g.position.x) * Math.min(1, dt * 14); v.g.position.z += (b.z - v.g.position.z) * Math.min(1, dt * 14); v.body.rotation.y = v.yaw;
         const st = b.stunT > 0; v.body.rotation.z = st ? Math.sin(now * 9) * 0.16 : 0; v.body.position.y = st ? -0.5 : Math.sin(now * 2.2) * 0.12; v.body.scale.setScalar(1 + (v.wob > 0 ? v.wob * 0.25 : 0) + (b.warn.length ? 0.04 * Math.sin(now * 18) : 0)); v.wob = Math.max(0, v.wob - dt);
         v.shield.visible = b.shield; if (b.shield) v.shield.material.opacity = 0.26 + 0.1 * Math.sin(now * 5); v.weak.rotation.z = Math.sin(now * 2.5) * 0.25; v.weak.scale.setScalar(1 + 0.1 * Math.sin(now * 6)); v.weak2.scale.setScalar(1.25 * (1 + 0.12 * Math.sin(now * 6))); v.weak.visible = v.weak2.visible = !b.shield && b.hp > 0; if (v.weak.userData.floor) { v.weak.userData.floor.visible = v.weak.visible; v.weak.userData.floor.position.y = 0.07 - v.body.position.y; }
-        v.base.material.opacity = 0.5 + 0.3 * Math.sin(now * 4); v.gi.style.width = Math.max(0, (b.hp / b.max) * 100) + '%'; place(v.lab, v.g.position.x, 6.6, v.g.position.z);
+        v.base.material.opacity = 0.5 + 0.3 * Math.sin(now * 4); v.gi.style.width = Math.max(0, (b.hp / b.max) * 100) + '%'; place(v.lab, v.g.position.x, 6.6, v.g.position.z); { const m = R().h <= 520 ? 84 : 104; if (v.lab.style.display !== 'none') { if (parseFloat(v.lab.style.top) < m) v.lab.style.top = m + 'px'; v.lab.style.left = TG.clamp(parseFloat(v.lab.style.left), 72, R().w - 140) + 'px'; } }
         for (let i = 0; i < plateV.length; i++) { const p = S.plates[i], m = plateV[i]; if (!p) { m.visible = false; continue; } m.visible = true; m.material.color.setHex(p.on ? 0x7dffb0 : 0xffd23f); m.material.opacity = 0.6 + 0.3 * Math.sin(now * 6); m.scale.setScalar(p.on ? 1.15 : 1 + 0.08 * Math.sin(now * 5)); }
         for (let i = warnV.length - 1; i >= 0; i--) { const w = warnV[i]; w.t += dt; const k = Math.min(1, w.t / w.dur); w.fill.scale.setScalar(Math.max(0.02, k)); w.fill.material.opacity = 0.25 + 0.35 * k; if (w.t >= w.dur + 0.05) { warnDrop(w); warnV.splice(i, 1); } }
         for (let i = 0; i < S.heroes.length; i++) { const h = S.heroes[i]; let m = downV[i]; if (!h.alive && !S.over) { if (!m) { m = downV[i] = new T.Mesh(new T.RingGeometry(1.5, 2.3, 40), new T.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.7, depthWrite: false })); m.rotation.x = -Math.PI / 2; scene.add(m); } m.visible = true; m.position.set(h.x, 0.07, h.z); m.material.opacity = h.helped ? 0.95 : 0.45 + 0.3 * Math.sin(now * 5); m.scale.setScalar(h.helped ? 0.8 + 0.2 * Math.sin(now * 14) : 1);
@@ -1096,7 +1096,7 @@
       { const ghost = h.team === 0 && h.inBush && h.alive && !h.air; if (v.ghost !== ghost && v.meshes) { v.ghost = ghost; v.meshes.forEach((o) => { o.material.transparent = ghost; o.material.opacity = ghost ? 0.45 : 1; o.material.needsUpdate = true; if (o.userData.outline) o.userData.outline.visible = !ghost; }); } }
       if (party) partyHero(i, h, v, dt, now);
       v.label.style.display = v.root.visible && !(party && i !== 0 && party.slot[i] && !party.slot[i].win) ? '' : 'none';
-      if (v.root.visible && v.label.style.display !== 'none') { place(v.label, v.root.position.x, (TG.HEROES[h.id].height || 2.8) * 1.15 + 0.5 + v.body.position.y + v.root.position.y, v.root.position.z); if (R().h <= 520 && parseFloat(v.label.style.top) < 64) v.label.style.top = '64px'; }
+      if (v.root.visible && v.label.style.display !== 'none') { place(v.label, v.root.position.x, (TG.HEROES[h.id].height || 2.8) * 1.15 + 0.5 + v.body.position.y + v.root.position.y, v.root.position.z); if (R().h <= 520 && parseFloat(v.label.style.top) < 76) v.label.style.top = '76px'; }
     }
     if (bushMat) { const want = meBush ? 0.5 : 1; bushMat.opacity += (want - bushMat.opacity) * Math.min(1, dt * 8); bushMat.depthWrite = bushMat.opacity > 0.95; }
     if (mineRing) { mineRing.scale.setScalar(1 + (mineRing.scale.x - 1) * 0.9); mineRing.material.opacity = 0.45 + 0.25 * Math.sin(now * 4); }
@@ -1141,7 +1141,8 @@
     bannerT -= dt; if (bannerT <= 0) $('banner').style.opacity = 0;
 
     if (party) { partyCam(dt, now); return; }
-    const tx = me.alive ? me.x : camT.x, tz = me.alive ? me.z : camT.z;
+    let tx = me.alive ? me.x : camT.x, tz = me.alive ? me.z : camT.z;
+    if (me.alive && S.boss && S.boss.hp > 0) { tx += TG.clamp((S.boss.x - me.x) * 0.25, -2.5, 2.5); tz += TG.clamp((S.boss.z - me.z) * 0.5, -4.4, 1.2); }
     zoomK += (ZOOMS[zoomI] - zoomK) * Math.min(1, dt * 8); const zf = (zoomK - 1) / 0.34, cx = 15 - zf * 5, cz = 8 - zf * 3.5;
     camT.x += (TG.clamp(tx, -cx, cx) - camT.x) * Math.min(1, dt * 5); camT.z += (TG.clamp(tz, -cz, cz - 1) - camT.z) * Math.min(1, dt * 5);
     feel.shake = Math.max(0, feel.shake - dt * 1.6); const sk = feel.shake * feel.shake * 4, sx = (TG.fr() - 0.5) * sk, sz = (TG.fr() - 0.5) * sk;
