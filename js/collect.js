@@ -245,6 +245,7 @@
   K.ART_RES = { poy: 1, loki: 1, killaton: 1, annaconda: 1, haena: 1, deta: 1, rogun: 1, woad: 1 };
   K.PHOTO = { sefo: 1, gunner: 1, moshee: 1, sseni: 1, berri: 1, poy: 1, loki: 1, killaton: 1, annaconda: 1, haena: 1, deta: 1, rogun: 1, woad: 1 };
   K.PHOTO_CHAR = false;
+  K.UQ_CH = { sefo: 1, gunner: 1, moshee: 1, sseni: 1, berri: 1 };
   K.PH_FIT = { sefo: [0.003, 0.211, 0.492, 0.5657], gunner: [0.003, 0.233, 0.58, 0.4186, 1.12], moshee: [0.003, 0.277, 0.558, 0.4614, 1.2], sseni: [0.005, 0.21, 0.524, 0.4446, 1, 4], berri: [0.008, 0.211, 0.442, 0.4500, 1, 4], poy: [0.005, 0.202, 0.464, 0.4614, 0.95], loki: [0.005, 0.219, 0.506, 0.4493], killaton: [0.005, 0.241, 0.497, 0.5300], annaconda: [0.005, 0.21, 0.472, 0.4071, 0.93], haena: [0.06, 0.294, 0.6, 0.6179, 0.93, 2], deta: [0.005, 0.195, 0.512, 0.5879, 0.95], rogun: [0.005, 0.195, 0.484, 0.4564, 1.04], woad: [0.005, 0.202, 0.489, 0.4236] };
   K.LG_H = { woad: 34, loki: 15, berri: 25, deta: 32, annaconda: 25, moshee: 22 };
   K.PH_HEAD = 36; K.PH_TOP = 13;
@@ -279,14 +280,14 @@
     const key = id + '/' + g + '/' + (size || 0); if (artCache[key]) return artCache[key];
     const s = K.split(id), a = K.byId[s.artist] || K.ARTISTS[0], unique = s.idx === 'U', p = unique ? { out: 3, place: 0, eff: K.effOf(id) } : K.parts(s.idx);
     const G = unique ? K.UNIQUE : K.GRADES[g || 1], uid = 'ka' + (artN++), locked = g === 0, F = K.artFiles(id);
-    const UM = unique && !locked ? K.uqArt(a.id) : null, UP = UM === 'photo', NM = UM === 'name';
+    const UM = unique && !locked ? K.uqArt(a.id) : null, UP = UM === 'photo', NM = UM === 'name', UC = UM === 'char' && !!K.UQ_CH[a.id];
     let h = '<svg class="kArt' + (locked ? ' lock' : '') + '" viewBox="0 0 100 140" role="img" aria-label="' + (locked ? '아직 없는 카드' : K.name(id)) + '"' + (size ? ' width="' + size + '" height="' + Math.round(size * 1.4) + '"' : '') + '>';
     h += '<defs><linearGradient id="' + uid + 'f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + shade(G.col, 0.55) + '"/><stop offset="0.45" stop-color="' + G.col + '"/><stop offset="1" stop-color="' + shade(G.col, -0.35) + '"/></linearGradient>'
       + (unique ? '<linearGradient id="' + uid + 'u" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="0.5" stop-color="#7a5cff"/><stop offset="1" stop-color="#2fe0f0"/></linearGradient>' : '')
       + '<radialGradient id="' + uid + 'g" cx="0.5" cy="0.62" r="0.5"><stop offset="0" stop-color="' + OUT_GLOW[p.out] + '" stop-opacity="0.85"/><stop offset="1" stop-color="' + OUT_GLOW[p.out] + '" stop-opacity="0"/></radialGradient>'
-      + (UP ? '<filter id="' + uid + 'k" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="g"/><feFlood flood-color="#fff" flood-opacity="0.75"/><feComposite in2="g" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' : '')
-      + ((UP || NM) ? '<linearGradient id="' + uid + 'h" x1="0" y1="0" x2="1" y2="1"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>' : '')
-      + ((UP || NM) ? '<linearGradient id="' + uid + 'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17131f" stop-opacity="0"/><stop offset="1" stop-color="#17131f" stop-opacity="0.9"/></linearGradient>' : '')
+      + ((UP || UC) ? '<filter id="' + uid + 'k" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="g"/><feFlood flood-color="#fff" flood-opacity="0.75"/><feComposite in2="g" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' : '')
+      + ((UP || NM || UC) ? '<linearGradient id="' + uid + 'h" x1="0" y1="0" x2="1" y2="1"><stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.5" stop-color="#fff" stop-opacity="0"/></linearGradient>' : '')
+      + ((UP || NM || UC) ? '<linearGradient id="' + uid + 'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17131f" stop-opacity="0"/><stop offset="1" stop-color="#17131f" stop-opacity="0.9"/></linearGradient>' : '')
       + '<clipPath id="' + uid + 'c"><rect x="7" y="7" width="86" height="110" rx="6"/></clipPath>'
       + (locked ? '<filter id="' + uid + 's" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.13  0 0 0 0 0.22  0 0 0 0.85 0"/></filter>' : '')
       + (unique ? '<filter id="' + uid + 'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>' : '') + '</defs>';
@@ -297,20 +298,21 @@
     h += '<g clip-path="url(#' + uid + 'c)">';
     const PH = UP ? K.ASSET + 'pc_' + a.id + '.webp' : null;
     if (PH) h += '<image href="' + K.ASSET + 'ub_' + a.id + '.webp" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice"/>' + '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.5"/>' + (() => { const b = phBox(a.id), at = 'x="' + b.x.toFixed(2) + '" y="' + b.y.toFixed(2) + '" width="' + b.w.toFixed(2) + '" height="' + b.h.toFixed(2) + '"'; return '<linearGradient id="' + uid + 'pf"><stop offset="0" stop-color="#000"/><stop offset="0.1" stop-color="#fff"/><stop offset="0.9" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="' + uid + 'pm"><rect ' + at + ' fill="url(#' + uid + 'pf)"/></mask><g mask="url(#' + uid + 'pm)"><image href="' + PH + '" ' + at + ' preserveAspectRatio="none" filter="url(#' + uid + 'k)"/></g>'; })() + '<rect x="7" y="92" width="86" height="25" fill="url(#' + uid + 'v)"/><rect x="7" y="7" width="86" height="110" fill="url(#' + uid + 'h)"/>';
+    else if (UC) h += '<image href="' + K.ASSET + 'ub_' + a.id + '.webp" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice"/>' + (K.EFFECTS[p.eff].id === 'rainbow' ? '' : '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.45"/>') + '<image href="' + K.ASSET + 'uc_' + a.id + '.webp" x="13" y="9" width="74" height="93" preserveAspectRatio="xMidYMid meet" filter="url(#' + uid + 'k)"/><rect x="7" y="78" width="86" height="39" fill="url(#' + uid + 'v)"/><rect x="7" y="7" width="86" height="110" fill="url(#' + uid + 'h)"/>';
     else if (NM) h += nameArt(a, uid, F);
     else h += '<image href="' + F.bg + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice"' + (locked ? ' opacity="0.4"' : '') + '/>';
-    if (!locked && !PH && !NM) h += '<ellipse cx="50" cy="78" rx="40" ry="42" fill="url(#' + uid + 'g)"/>';
-    if (!locked && !PH && !NM) h += '<ellipse cx="50" cy="113" rx="24" ry="4.5" fill="#1b1424" opacity="0.28"/>';
-    if (unique && !locked && F.ch && !PH && !NM) h += '<image href="' + F.ch + '" x="-14" y="-6" width="128" height="120" preserveAspectRatio="xMidYMin slice" opacity="0.38" filter="url(#' + uid + 'b)"/>';
+    if (!locked && !PH && !NM && !UC) h += '<ellipse cx="50" cy="78" rx="40" ry="42" fill="url(#' + uid + 'g)"/>';
+    if (!locked && !PH && !NM && !UC) h += '<ellipse cx="50" cy="113" rx="24" ry="4.5" fill="#1b1424" opacity="0.28"/>';
+    if (unique && !locked && F.ch && !PH && !NM && !UC) h += '<image href="' + F.ch + '" x="-14" y="-6" width="128" height="120" preserveAspectRatio="xMidYMin slice" opacity="0.38" filter="url(#' + uid + 'b)"/>';
     if (F.ch && PH && K.PHOTO_CHAR) h += '<image href="' + F.ch + '" x="40" y="42" width="58" height="74" preserveAspectRatio="xMidYMax meet"/>';
-    else if (F.ch && !PH && !NM) h += '<image href="' + F.ch + '" x="7" y="12" width="86" height="104" preserveAspectRatio="xMidYMax meet"' + (locked ? ' filter="url(#' + uid + 's)"' : '') + '/>';
-    else if (!PH && !NM) h += silArt(a, locked);
-    if (!locked && !PH && !NM) h += '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.68"/>';
+    else if (F.ch && !PH && !NM && !UC) h += '<image href="' + F.ch + '" x="7" y="12" width="86" height="104" preserveAspectRatio="xMidYMax meet"' + (locked ? ' filter="url(#' + uid + 's)"' : '') + '/>';
+    else if (!PH && !NM && !UC) h += silArt(a, locked);
+    if (!locked && !PH && !NM && !UC) h += '<image href="' + F.fx + '" x="7" y="7" width="86" height="110" preserveAspectRatio="xMidYMid slice" opacity="0.68"/>';
     h += '</g>';
     if (locked) h += '<rect x="7" y="7" width="86" height="110" rx="6" fill="#2a2238" opacity="0.35"/><text x="50" y="72" text-anchor="middle" font-size="28" font-weight="900" fill="#fff" stroke="#1b1424" stroke-width="1.5" paint-order="stroke">?</text>';
 
     if (!locked && (unique || g >= 3)) { const gem = unique ? '#fff' : shade(G.col, 0.75); [[7.5, 7.5], [92.5, 7.5], [7.5, 116.5], [92.5, 116.5]].forEach((c) => { h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="2.6" fill="' + gem + '" stroke="#1b1424" stroke-width="1"/>'; }); }
-    if (PH) h += '<filter id="' + uid + 'ls" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="0.6" stdDeviation="0.9" flood-color="#000" flood-opacity="0.85"/></filter><image href="' + K.ASSET + 'lg_' + a.id + '.webp" x="16" y="' + (115 - (K.LG_H[a.id] || 19)) + '" width="68" height="' + (K.LG_H[a.id] || 19) + '" preserveAspectRatio="xMidYMid meet" filter="url(#' + uid + 'ls)"/>';
+    if (PH || UC) h += '<filter id="' + uid + 'ls" x="-20%" y="-40%" width="140%" height="180%"><feDropShadow dx="0" dy="0.6" stdDeviation="0.9" flood-color="#000" flood-opacity="0.85"/></filter><image href="' + K.ASSET + 'lg_' + a.id + '.webp" x="16" y="' + (115 - (K.LG_H[a.id] || 19)) + '" width="68" height="' + (K.LG_H[a.id] || 19) + '" preserveAspectRatio="xMidYMid meet" filter="url(#' + uid + 'ls)"/>';
     else if (!NM) h += '<g transform="' + 'translate(66 10) scale(0.6)' + '">' + K.effIcon(p.eff).replace('<svg class="kEff" viewBox="0 0 44 44"', '<svg viewBox="0 0 44 44" width="44" height="44"') + '</g>';
     h += '<rect x="7" y="117" width="86" height="17" rx="4" fill="#fff6e0" stroke="#1b1424" stroke-width="1.5"/>';
     const uqN = unique && !locked && TG.U && TG.U.DEFS[a.id] ? TG.U.DEFS[a.id].name : null;
