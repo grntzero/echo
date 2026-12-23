@@ -1,22 +1,22 @@
-/* 톱니골 던전 — 거품 UI (시스템 폰트만, 굵게 + 검은 외곽선) */
+
 :root { --s: 1; --ink: #1b1424; --yel: #ffd23f; --sky: #4fc3f7; --red: #e5352b; --brass: #c9a23a; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; height: 100dvh; overflow: hidden; background: #2a1f3d; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
 body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif; font-weight: 900; color: #fff; }
-/* 화면 아래 잘림(11-13): 100vh 는 폰 주소창이 숨은 큰 높이라 아래가 잘림 → 100dvh, JS(R.resize)가 visualViewport 로 잰 --vw·--vh 를 우선 */
+
 #c { position: fixed; left: 0; top: 0; width: 100vw; width: var(--vw, 100vw); height: 100vh; height: 100dvh; height: var(--vh, 100dvh); display: block; }
 #ui { position: fixed; left: 0; top: 0; width: 100vw; width: var(--vw, 100vw); height: 100vh; height: 100dvh; height: var(--vh, 100dvh); pointer-events: none; }
 .hide { display: none !important; }
 button { font: inherit; cursor: pointer; pointer-events: auto; }
 
-/* 검은 외곽선 글씨 */
+
 .ol { color: #fff; text-shadow:
   0 calc(3px * var(--s)) 0 var(--ink),
   2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink),
   2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink),
   1px 3px 0 var(--ink), -1px 3px 0 var(--ink); letter-spacing: 0.5px; }
 
-/* 거품 버튼 (아트디렉션 3절) */
+
 .bub { border: 3px solid var(--ink); border-radius: calc(18px * var(--s)); padding: calc(8px * var(--s)) calc(22px * var(--s));
   font-size: calc(20px * var(--s)); color: #fff; position: relative;
   box-shadow: 0 4px 0 var(--ink), inset 0 calc(4px * var(--s)) 0 rgba(255,255,255,0.55), inset 0 calc(-5px * var(--s)) 0 rgba(0,0,0,0.16);
@@ -27,7 +27,7 @@ button { font: inherit; cursor: pointer; pointer-events: auto; }
 .bub.red { background: linear-gradient(#ff7a6c, var(--red) 55%, #b8231b); }
 .bub.big { font-size: calc(30px * var(--s)); padding: calc(10px * var(--s)) calc(56px * var(--s)); border-radius: calc(24px * var(--s)); }
 
-/* ── HUD ── */
+
 #hud { position: absolute; inset: 0; padding: max(env(safe-area-inset-top), 6px) max(env(safe-area-inset-right), 10px) max(env(safe-area-inset-bottom), 6px) max(env(safe-area-inset-left), 10px); }
 #hpBox { position: absolute; left: max(env(safe-area-inset-left), calc(10px * var(--s))); top: calc(8px * var(--s)); display: flex; align-items: center; gap: calc(6px * var(--s)); }
 #face { width: calc(64px * var(--s)); height: calc(64px * var(--s)); border-radius: 50%; border: 3px solid var(--ink);
@@ -81,7 +81,7 @@ button { font: inherit; cursor: pointer; pointer-events: auto; }
 #bossGhost { background: #fff; transition: width 0.45s 0.2s; }
 #bossFill { background: linear-gradient(#b7b0e0, #8a82bf 55%, #625a96); box-shadow: inset 0 3px 0 rgba(255,255,255,0.4); transition: width 0.1s; }
 #bossTrack .btick { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--ink); }
-/* 11-24 귀여운 보스(쎄니·베리) 물감/꽃 게이지: 보라·분홍으로 차오름 */
+
 #bossBar.cute #bossFill { background: linear-gradient(#e4d2ff, #c39bff 55%, #a46bff); }
 #bossBar.cute.tree #bossFill { background: linear-gradient(#ffd6e8, #ff9ccb 55%, #ff7fb6); }
 #bossBar.cute #bossGhost { background: #fff3f8; }
@@ -107,7 +107,7 @@ button { font: inherit; cursor: pointer; pointer-events: auto; }
 #zoneVig.on { animation: zoneFlash 0.3s ease-out; }
 @keyframes zoneFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
 
-/* 이동 스틱 */
+
 #stick { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 #stickBase { position: absolute; width: calc(120px * var(--s)); height: calc(120px * var(--s)); transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(circle, rgba(79,195,247,0.30), rgba(30,90,160,0.45)); border: 3px solid rgba(27,20,36,0.8); box-shadow: inset 0 0 0 4px rgba(255,255,255,0.35), 0 3px 0 rgba(27,20,36,0.6); }
@@ -118,7 +118,7 @@ button { font: inherit; cursor: pointer; pointer-events: auto; }
 #keyHint { position: absolute; left: calc(14px * var(--s)); bottom: max(calc(12px * var(--s)), env(safe-area-inset-bottom, 0px)); font-size: calc(13px * var(--s)); background: rgba(27,20,36,0.55); border-radius: 12px; padding: 6px 12px; color: #fff; }
 #keyHint b { color: #ffd23f; }
 
-/* 오른쪽 아래 둥근 버튼 */
+
 .rbtn { position: absolute; pointer-events: auto; display: flex; align-items: center; justify-content: center; touch-action: none; }
 .rbtn .core { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center;
   box-shadow: 0 5px 0 var(--ink), inset 0 6px 0 rgba(255,255,255,0.45), inset 0 -7px 0 rgba(0,0,0,0.18); }
@@ -138,7 +138,7 @@ button { font: inherit; cursor: pointer; pointer-events: auto; }
 @keyframes arcBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
 @keyframes twinkle { 0%,100% { transform: scale(0.6) rotate(0); opacity: 0.6; } 50% { transform: scale(1.2) rotate(40deg); opacity: 1; } }
 body.lefty #btnBig { right: auto; left: calc(152px * var(--s)); }
-/* 11-25 유니크 ★ 버튼(큰 소리 버튼 위 작은 별): 무지개 틀, 쓰면 회색 「다음 판에!」, 연출 중 번쩍, 보너스 동안 둘레 링 */
+
 #btnStar { right: calc(176px * var(--s)); bottom: calc(232px * var(--s)); width: calc(56px * var(--s)); height: calc(56px * var(--s)); z-index: 2; }
 #starRing { position: absolute; inset: calc(-7px * var(--s)); width: calc(100% + 14px * var(--s)); height: calc(100% + 14px * var(--s)); }
 #btnStar .core { width: 100%; height: 100%; background: linear-gradient(135deg, #ffd23f, #7a5cff 55%, #2fe0f0); transition: transform 0.06s; }
@@ -157,15 +157,15 @@ body.cine #btnStar, body.closeup #btnStar, body.uqAct #btnSnd, body.uqAct #stick
 body.ended #btnStar { display: none !important; }
 #cvInfo .uqProb { color: #5b3fd6; font-weight: 900; } #cvInfo .uqDesc { white-space: normal; }
 .cvBtn.uqPick.on { background: linear-gradient(#fff3b0, #ffd23f 55%, #f0a000); color: var(--ink); } .cvBtn.uqPick.off small { opacity: 0.9; }
-.cvBtn.uqPick.off:not([disabled]) { background: linear-gradient(#f3e9ff, #d9c3ff 55%, #b48cff); color: var(--ink); cursor: pointer; } /* 11-26 세포 2번째 연출 「세포키즈 출동!」 — 누르면 바뀜(보라) */
+.cvBtn.uqPick.off:not([disabled]) { background: linear-gradient(#f3e9ff, #d9c3ff 55%, #b48cff); color: var(--ink); cursor: pointer; } 
 body.lefty #btnSnd { right: auto; left: max(calc(26px * var(--s)), env(safe-area-inset-left, 0px)); }
 body.lefty #keyHint { left: auto; right: 14px; }
 
-/* 떠오르는 숫자·글자 */
+
 #fxText { position: absolute; inset: 0; overflow: hidden; }
 .ftext { position: absolute; left: 0; top: 0; font-size: calc(24px * var(--s)); white-space: nowrap; will-change: transform; color: #fff;
   text-shadow: 0 3px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink); }
-/* 숫자: 크고 또렷하게 (굵은 외곽선 2겹, 단계별 색) */
+
 .ftext.dmg { font-size: calc(27px * var(--s)); letter-spacing: 1px;
   text-shadow: 0 calc(4px * var(--s)) 0 var(--ink), 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 3px 0 var(--ink), 0 -3px 0 var(--ink), 3px 3px 0 var(--ink), -3px 3px 0 var(--ink), 3px -3px 0 var(--ink), -3px -3px 0 var(--ink), 0 calc(6px * var(--s)) 0 rgba(27,20,36,0.45); }
 .ftext.d0 { color: #fff; }
@@ -185,7 +185,7 @@ body.lefty #keyHint { left: auto; right: 14px; }
 .ftext.zone { color: #c7c0e8; font-size: calc(18px * var(--s)); }
 .ftext.pop { font-size: calc(30px * var(--s)); color: #ffe7f7; }
 
-/* 배너·카운트다운 */
+
 #banner { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
 #banner .inner { font-size: calc(40px * var(--s)); white-space: nowrap; background: linear-gradient(90deg, rgba(229,53,43,0), rgba(229,53,43,0.92) 15%, rgba(229,53,43,0.92) 85%, rgba(229,53,43,0)); padding: calc(6px * var(--s)) calc(70px * var(--s)); }
 #banner.boss .inner { background: linear-gradient(90deg, rgba(94,90,122,0), rgba(94,90,122,0.95) 15%, rgba(94,90,122,0.95) 85%, rgba(94,90,122,0)); }
@@ -198,7 +198,7 @@ body.lefty #keyHint { left: auto; right: 14px; }
 #count.show { animation: countIn 0.5s cubic-bezier(.2,1.6,.4,1); }
 @keyframes countIn { 0% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } 60% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); } }
 
-/* 화면들 */
+
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: auto; }
 .screen.dim { background: rgba(27,20,40,0.55); }
 .panel { max-width: 92vw; background: linear-gradient(#fff6e0, #f3e3c3); border: 4px solid var(--ink); border-radius: calc(26px * var(--s)); box-shadow: 0 6px 0 var(--ink), inset 0 -8px 0 rgba(201,162,58,0.35); padding: calc(14px * var(--s)) calc(26px * var(--s)) calc(18px * var(--s)); color: var(--ink); min-width: calc(360px * var(--s)); max-height: 94vh; position: relative; animation: panelIn 0.35s cubic-bezier(.2,1.5,.4,1); }
@@ -213,7 +213,7 @@ body.lefty #keyHint { left: auto; right: 14px; }
 input[type=range] { width: calc(150px * var(--s)); accent-color: #e5352b; pointer-events: auto; }
 .btns { display: flex; gap: 14px; justify-content: center; margin-top: calc(12px * var(--s)); }
 
-/* 타이틀 */
+
 #title { background: linear-gradient(90deg, rgba(27,20,40,0.45), rgba(27,20,40,0) 55%); justify-content: flex-start; align-items: flex-start; padding: 5vh 0 0 7vw; }
 .logo { position: relative; text-align: center; transform: rotate(-3deg); }
 .logo .l1, .logo .l2 { display: flex; justify-content: center; gap: 2px; line-height: 0.95; }
@@ -224,7 +224,7 @@ input[type=range] { width: calc(150px * var(--s)); accent-color: #e5352b; pointe
 .logo span:nth-child(2) { animation-delay: 0.2s; } .logo span:nth-child(3) { animation-delay: 0.4s; }
 .logo .l2 span:nth-child(1) { animation-delay: 0.3s; } .logo .l2 span:nth-child(2) { animation-delay: 0.5s; }
 @keyframes wob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
-/* 2026-11-13 이름: 에코 제로 로고 그림(게임_비서캐릭터/로고/logos.html 의 E1) */
+
 .logoImg { display: block; width: calc(420px * var(--s)); max-width: 46vw; height: auto; margin: 0 auto; animation: wob 2.8s ease-in-out infinite; filter: drop-shadow(0 4px 0 rgba(0,0,0,.25)); }
 .srName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .logo .tag { font-size: calc(17px * var(--s)); margin-top: 8px; transform: rotate(3deg); }
@@ -243,7 +243,7 @@ input[type=range] { width: calc(150px * var(--s)); accent-color: #e5352b; pointe
 body.touch .pcOnly { display: none; }
 body:not(.touch) .touchOnly { display: none; }
 
-/* 결과 */
+
 .res { text-align: center; margin-left: 30vw; }
 body.ended #btnBig, body.ended #btnSnd, body.ended #stick, body.ended #keyHint, body.ended #combo, body.ended #overPips, body.ended #hint { display: none !important; }
 #stars { display: flex; justify-content: center; gap: calc(8px * var(--s)); margin: 0 0 calc(8px * var(--s)); }
@@ -259,27 +259,27 @@ body.ended #btnBig, body.ended #btnSnd, body.ended #stick, body.ended #keyHint, 
 .srow { display: flex; justify-content: space-between; gap: 12px; background: rgba(201,162,58,0.22); border: 2px solid rgba(27,20,36,0.25); border-radius: 12px; padding: calc(5px * var(--s)) calc(12px * var(--s)); font-size: calc(16px * var(--s)); }
 .srow b { color: #e5352b; }
 
-/* 세로 안내 */
+
 #rotate { background: #2a1f3d; z-index: 50; font-size: 22px; gap: 20px; }
 #rotate .phone { width: 54px; height: 92px; border: 5px solid #fff; border-radius: 12px; animation: rot 1.6s ease-in-out infinite; }
 @keyframes rot { 0%,30% { transform: rotate(0); } 60%,100% { transform: rotate(-90deg); } }
 
-/* 로딩 */
-#loading { background: radial-gradient(circle at 50% 40%, #4a3a66, #2a1f3d); gap: 14px; z-index: 45; } /* 12-22 광장 단추·창보다 위(받는 동안 아래 단추가 안 보이고 안 눌리게), 세로 안내보다는 아래 */
+
+#loading { background: radial-gradient(circle at 50% 40%, #4a3a66, #2a1f3d); gap: 14px; z-index: 45; } 
 .ltitle { font-size: 44px; color: #ffd23f; }
 .lbar { width: 260px; height: 22px; border: 3px solid var(--ink); border-radius: 12px; background: #3a2f48; overflow: hidden; box-shadow: 0 3px 0 var(--ink); }
 #lfill { height: 100%; width: 5%; background: linear-gradient(#ffe778, #ffc21f); transition: width 0.2s; }
 .ltxt { font-size: 16px; }
 
-/* 한 줄 안내 (첫 30초: 움직이기 → 줍기 → 큰 소리) */
+
 #hint { position: absolute; left: 50%; bottom: max(calc(18px * var(--s)), env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); font-size: calc(19px * var(--s)); white-space: nowrap; background: rgba(27,20,36,0.62); border-radius: calc(16px * var(--s)); padding: calc(5px * var(--s)) calc(16px * var(--s)); animation: popInBar 0.3s cubic-bezier(.2,1.6,.4,1); }
 
-/* 비서 쎌 (진행자, 11-13) — 빨간 젤리 세포. 왼쪽 얼굴 아래에 작게(가로 폰 390 높이에서 캐릭터 22% 이하), 조작 버튼·체력 칸과 안 겹치게 */
+
 .ssel { pointer-events: none; }
 .ssel .sselImg { display: block; width: auto; flex: none; filter: drop-shadow(0 3px 0 rgba(27,20,36,0.55)); transform-origin: 50% 100%; -webkit-user-drag: none; user-select: none; }
 .ssel .sselImg.noimg { visibility: hidden; width: 0 !important; }
 .ssel .sselImg.pop { animation: sselPop 0.55s cubic-bezier(.2,1.6,.4,1), sselBob 1.5s ease-in-out 0.55s infinite; }
-.ssel .sselImg.popB { animation: sselPopB 0.55s cubic-bezier(.2,1.6,.4,1), sselBobB 1.5s ease-in-out 0.55s infinite; } /* 12-07 끊김: pop ↔ popB 번갈아(이름이 바뀌면 강제 배치·빈 프레임 없이 처음부터 — js/hud.js replay) */
+.ssel .sselImg.popB { animation: sselPopB 0.55s cubic-bezier(.2,1.6,.4,1), sselBobB 1.5s ease-in-out 0.55s infinite; } 
 .ssel .gtxt { position: relative; display: flex; flex-direction: column; line-height: 1.18; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: calc(16px * var(--s)); box-shadow: 0 3px 0 var(--ink);
   padding: calc(4px * var(--s)) calc(12px * var(--s)) calc(5px * var(--s)); word-break: keep-all; animation: popInSsel 0.3s cubic-bezier(.2,1.6,.4,1); }
 .ssel .gtxt b { font-size: calc(12px * var(--s)); color: #e5352b; letter-spacing: 1px; }
@@ -290,18 +290,18 @@ body.ended #btnBig, body.ended #btnSnd, body.ended #stick, body.ended #keyHint, 
 @keyframes sselBobB { 0%,100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-5%) scale(0.98, 1.02); } }
 @keyframes sselWave { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 @keyframes popInSsel { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-@keyframes popInSsel2 { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } } /* 12-07 같은 것 두 벌(말풍선 다시 틀기 — .gtxt.gtxtB) */
+@keyframes popInSsel2 { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } } 
 .ssel .gtxt.gtxtB { animation-name: popInSsel2; }
-/* 게임 중: 얼굴·소리 칸 아래 왼쪽 */
+
 #grunt { position: absolute; z-index: 26; left: max(env(safe-area-inset-left, 0px), calc(8px * var(--s))); top: calc(102px * var(--s)); display: flex; align-items: center; gap: calc(4px * var(--s)); max-width: 46vw; }
 #grunt .sselImg { height: min(calc(82px * var(--s)), 21vh); }
 #grunt .gtxt { max-width: calc(262px * var(--s)); }
 #grunt .gtxt::before { content: ""; position: absolute; left: calc(-9px * var(--s)); top: 50%; width: calc(12px * var(--s)); height: calc(12px * var(--s)); background: #fff; border-left: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: translateY(-50%) rotate(45deg); }
 body.lefty #grunt { left: max(env(safe-area-inset-left, 0px), calc(8px * var(--s))); }
-/* 한 줄 안내 왼쪽에 쎌 얼굴 (그림 못 불러와도 빈 자리만) */
+
 #hint { padding-left: calc(44px * var(--s)) !important; }
 #hint::before { content: ""; position: absolute; left: calc(4px * var(--s)); bottom: calc(-2px * var(--s)); width: calc(38px * var(--s)); height: calc(40px * var(--s)); background: url(../assets/img/assistant/ssel/smile.webp) center bottom / contain no-repeat; }
-/* 타이틀: 오른쪽에서 손 흔들며 안내 */
+
 #sselTitle { position: absolute; right: max(env(safe-area-inset-right, 0px), 2.5vw); bottom: calc(var(--vh, 100dvh) * 0.02 + 34px * var(--s)); display: flex; flex-direction: column; align-items: flex-end; gap: calc(6px * var(--s)); }
 #sselTitle .sselImg { height: min(calc(86px * var(--s)), 21vh); }
 #sselTitle .sselImg.wave { animation: sselWave 1.1s ease-in-out infinite; }
@@ -309,15 +309,15 @@ body.lefty #grunt { left: max(env(safe-area-inset-left, 0px), calc(8px * var(--s
 #sselTitle .sselImg.wave.popB { animation: sselPopB 0.55s cubic-bezier(.2,1.6,.4,1), sselWave 1.1s ease-in-out 0.55s infinite; }
 #sselTitle .gtxt { order: -1; width: max-content; max-width: calc(210px * var(--s)); }
 #sselTitle .gtxt::after { content: ""; position: absolute; right: calc(34px * var(--s)); bottom: calc(-9px * var(--s)); width: calc(12px * var(--s)); height: calc(12px * var(--s)); background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
-/* 결과: 패널 오른쪽 아래에 붙어서 (왼쪽은 SEFO 자리) */
+
 #sselRes { position: absolute; left: calc(100% - 16px * var(--s)); bottom: calc(-6px * var(--s)); display: flex; flex-direction: column; align-items: flex-start; gap: calc(2px * var(--s)); }
 #sselRes .sselImg { height: min(calc(92px * var(--s)), 24vh); margin-left: calc(4px * var(--s)); }
 #sselRes .gtxt { width: max-content; max-width: calc(128px * var(--s)); text-align: left; }
 #sselRes .gtxt::after { content: ""; position: absolute; left: calc(30px * var(--s)); bottom: calc(-9px * var(--s)); width: calc(12px * var(--s)); height: calc(12px * var(--s)); background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
-/* 로딩 */
+
 #sselLoad { height: min(110px, 26vh); width: auto; animation: sselBob 1.2s ease-in-out infinite; transform-origin: 50% 100%; }
 
-/* 쉼터: 3택1 */
+
 #shelter { position: absolute; left: 50%; top: calc(54px * var(--s)); transform: translateX(-50%); display: flex; gap: calc(10px * var(--s)); pointer-events: none; animation: popInBar 0.35s cubic-bezier(.2,1.6,.4,1); }
 #shelter .sc { pointer-events: auto; display: flex; align-items: center; gap: calc(6px * var(--s)); background: linear-gradient(#fff6e0, #f3e3c3); color: var(--ink); border: 3px solid var(--ink); border-radius: calc(18px * var(--s)); padding: calc(4px * var(--s)) calc(14px * var(--s)) calc(4px * var(--s)) calc(6px * var(--s));
   box-shadow: 0 4px 0 var(--ink), inset 0 -5px 0 rgba(201,162,58,0.35); font-size: calc(17px * var(--s)); white-space: nowrap; transition: transform 0.06s; }
@@ -327,14 +327,14 @@ body.lefty #grunt { left: max(env(safe-area-inset-left, 0px), calc(8px * var(--s
 #shelter .sc .k { font-size: calc(11px * var(--s)); color: #8a6420; margin-left: 2px; }
 body.touch #shelter .sc .k, body.touch #cards .k { display: none; }
 
-/* 리믹스 카드 */
+
 #cards { gap: calc(8px * var(--s)); z-index: 20; }
 #cards .ctitle { font-size: calc(34px * var(--s)); color: #ffd23f; animation: bannerIn 0.4s cubic-bezier(.2,1.5,.4,1); transform: none; }
 #cards .csub { font-size: calc(15px * var(--s)); }
-#rerollBtn.reroll { margin-top: calc(4px * var(--s)); padding: calc(7px * var(--s)) calc(18px * var(--s)); font-size: calc(16px * var(--s)); } /* 11-18 다시 뽑기(한 판 2번) */
+#rerollBtn.reroll { margin-top: calc(4px * var(--s)); padding: calc(7px * var(--s)) calc(18px * var(--s)); font-size: calc(16px * var(--s)); } 
 #rerollBtn.off { opacity: 0.45; filter: grayscale(1); pointer-events: none; }
-/* 11-18 얼굴 칸 → 내 리믹스 카드 목록(게임 멈춤) */
-#face { cursor: pointer; pointer-events: auto; touch-action: manipulation; } /* 11-18 #ui 가 pointer-events:none 이라 눌러도 안 닿던 것 고침 */
+
+#face { cursor: pointer; pointer-events: auto; touch-action: manipulation; } 
 #skills { z-index: 30; }
 #skills .panel.skPanel { max-height: 88vh; max-height: 88dvh; overflow-y: auto; width: min(92vw, calc(560px * var(--s))); padding: calc(10px * var(--s)) calc(12px * var(--s)) calc(12px * var(--s)); }
 #skHero { font-size: calc(13px * var(--s)); color: #ffd23f; margin: 0 0 calc(6px * var(--s)); text-align: center; line-height: 1.35; }
@@ -359,33 +359,33 @@ body.touch #shelter .sc .k, body.touch #cards .k { display: none; }
 .card canvas { width: calc(104px * var(--s)); height: calc(104px * var(--s)); margin-top: calc(8px * var(--s)); }
 .card .ctag { font-size: calc(12px * var(--s)); height: calc(15px * var(--s)); color: #7a3c00; letter-spacing: 1px; }
 .card .cname { font-size: calc(21px * var(--s)); white-space: nowrap; }
-.card .cname.long { font-size: calc(17px * var(--s)); letter-spacing: -0.5px; } /* 11-18 긴 카드 이름(6글자 이상) */
+.card .cname.long { font-size: calc(17px * var(--s)); letter-spacing: -0.5px; } 
 .card .pips { display: flex; gap: 4px; margin-top: 2px; }
 .card .pips i { width: calc(13px * var(--s)); height: calc(13px * var(--s)); border-radius: 50%; border: 2px solid var(--ink); background: #cfc3b0; }
 .card .pips i.on { background: #ffc21f; }
 .card .pips i.new { background: #4cc93a; animation: twinkle 0.7s ease-in-out infinite; }
 .card .k { position: absolute; right: calc(8px * var(--s)); top: calc(16px * var(--s)); font-size: calc(12px * var(--s)); color: #8a6420; }
 @keyframes cardIn { 0% { transform: translateY(60px) scale(0.5) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
-/* 고치 풀림 막대 */
+
 .mhp.coc i { background: #ffd23f; }
 #banner.name .inner { font-size: calc(48px * var(--s)); letter-spacing: 4px; color: #e9e4ff; }
 
-/* 카드가 떠 있는 동안: 떠 있는 글자·안내·배너·말풍선은 숨기고(카드 뒤로 비치지 않게), 위쪽 HUD(얼굴·말풍선 칸·층 게이지·미니맵)는 어두운 막 위로 올려 탁해지지 않게 */
+
 body.cardsOpen #fxText, body.cardsOpen #hint, body.cardsOpen #banner, body.cardsOpen #speech, body.cardsOpen #grunt, body.cardsOpen #combo, body.cardsOpen #overPips,
 body.cardsOpen .mhp, body.cardsOpen #keyHint, body.cardsOpen #count, body.cardsOpen #shelter, body.cardsOpen #bossBar { visibility: hidden; }
 #hpBox, #prog, #topRight { z-index: 25; }
 body.cardsOpen #pauseBtn { pointer-events: none; }
 #cards.screen.dim { background: radial-gradient(ellipse at 50% 58%, rgba(27,20,40,0.62) 0%, rgba(27,20,40,0.56) 55%, rgba(27,20,40,0.42) 100%); }
 
-/* 패널(카드·결과·쉬어가기·멈춤)이 뜨면 미니맵·멈춤 버튼·진행 바를 숨김 (패널과 겹치지 않게). 결과·멈춤 때는 HUD 전체 */
+
 body.cardsOpen #topRight, body.cardsOpen #prog { visibility: hidden; }
 body.panelOpen #hud { visibility: hidden; }
 body.panelOpen #fxText { visibility: hidden; }
-/* 보스 등장 확대 동안 HUD 를 잠깐 숨김 (SEFO·보스가 버튼 밑에 깔리지 않게). 조작은 그대로 됨 */
+
 #hpBox, #prog, #topRight, #bossBar, #btnBig, #btnSnd, #stick, #hint, #keyHint, #combo { transition: opacity 0.25s; }
 body.cine #hpBox, body.cine #prog, body.cine #topRight, body.cine #bossBar, body.cine #btnBig, body.cine #btnSnd, body.cine #stick, body.cine #hint, body.cine #keyHint, body.cine #combo, body.cine #overPips { opacity: 0 !important; pointer-events: none; }
 
-/* 큰 소리 버튼 반응: 누른 즉시 번쩍·눌림, 못 쓸 때 흔들림 + 「아직!」, 가득 차면 더 크게 맥박·빛 */
+
 #btnBig.fire .core { animation: bigFire 0.4s ease-out; }
 @keyframes bigFire { 0% { transform: scale(0.82); filter: brightness(2.2); } 45% { transform: scale(1.12); filter: brightness(1.5); } 100% { transform: scale(1); filter: none; } }
 #btnBig.deny { animation: bigDeny 0.36s ease-in-out; }
@@ -398,9 +398,9 @@ body.cine #hpBox, body.cine #prog, body.cine #topRight, body.cine #bossBar, body
 #btnBig.ready::after { border-width: 5px; animation-duration: 0.7s; }
 #stars { margin-top: calc(10px * var(--s)); }
 
-/* 「소리」 버튼(11-12 대표 결정): 오른쪽 아래 엄지 자리에 크게 — 누르고 있는 동안 소리 파동, 누른 채 끌면 그쪽으로. 큰 소리 버튼은 그 왼쪽 위에 조금 작게 */
+
 #btnSnd { right: max(calc(26px * var(--s)), env(safe-area-inset-right, 0px)); bottom: max(calc(24px * var(--s)), env(safe-area-inset-bottom, 0px)); width: calc(124px * var(--s)); height: calc(124px * var(--s)); --kx: 0px; --ky: 0px; }
-#btnSnd::before { content: ""; position: absolute; inset: calc(-20px * var(--s)); border-radius: 50%; }                     /* 엄지가 조금 빗나가도 눌리게 */
+#btnSnd::before { content: ""; position: absolute; inset: calc(-20px * var(--s)); border-radius: 50%; }                     
 #btnSnd::after { content: ""; position: absolute; inset: calc(-7px * var(--s)); border-radius: 50%; border: calc(4px * var(--s)) solid rgba(27,20,36,0.55); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.3); pointer-events: none; }
 #btnSnd .core { background: radial-gradient(circle at 40% 30%, #ffb0a2, #e5352b 55%, #a81f17); transform: translate(var(--kx), var(--ky)); transition: transform 0.05s, filter 0.05s; }
 #btnSnd .lbl { font-size: calc(18px * var(--s)); bottom: calc(-6px * var(--s)); pointer-events: none; }
@@ -408,7 +408,7 @@ body.cine #hpBox, body.cine #prog, body.cine #topRight, body.cine #bossBar, body
 #btnSnd.held::after { border-color: rgba(255,214,70,0.9); }
 body:not(.touch) #btnSnd { opacity: 0.85; }
 
-/* 소리 방울 자동/수동 (11-13) — 타이틀(시작 버튼 오른쪽)·멈춤 창·결과 표시 */
+
 .atkSeg { display: inline-flex; align-items: center; gap: calc(4px * var(--s)); pointer-events: auto; }
 .atkSeg .atkB { font: inherit; color: var(--ink); border: 3px solid var(--ink); background: #e6dcef; border-radius: calc(14px * var(--s)); padding: calc(5px * var(--s)) calc(14px * var(--s)); box-shadow: 0 3px 0 var(--ink); cursor: pointer; font-size: calc(17px * var(--s)); line-height: 1.1; }
 .atkSeg .atkB.on { background: linear-gradient(#ffe778, var(--yel) 55%, #f0b400); }
@@ -417,9 +417,9 @@ body:not(.touch) #btnSnd { opacity: 0.85; }
 #atkPick .atkL { font-size: calc(15px * var(--s)); color: #fff; margin-right: calc(4px * var(--s)); }
 #atkPick .atkB { color: #fff; background: #6b5d80; font-size: calc(19px * var(--s)); }
 #atkPick .atkB.on { color: #fff; background: linear-gradient(#ff8a6a, #e5352b 60%, #b8241b); }
-/* 주인공·함께 고르기 (타이틀, 11-16 베리): 소리 방울 칸 위에 두 줄 */
-/* 11-16 대표: 주인공 다섯(세포·허조교·모쉬·쎄니 준비 중·베리) 한 줄. 칸을 오른쪽 위(⛶ 버튼 아래)로 올리고 버튼을 줄여, 키 큰 주인공(모쉬 큐브 머리)도 머리가 안 가리게.
-   그래도 머리가 닿으면 타이틀 카메라가 주인공만 살짝 작게(발 자리는 그대로) — js/game.js titleFit */
+
+
+
 #charPick { position: absolute; top: calc(max(env(safe-area-inset-top, 0px), 8px) + 50px); right: max(env(safe-area-inset-right, 0px), 2.5vw); display: flex; flex-direction: column; align-items: flex-start; gap: calc(5px * var(--s)); background: rgba(27,20,36,0.62); border-radius: calc(16px * var(--s)); padding: calc(6px * var(--s)) calc(7px * var(--s)) calc(7px * var(--s)) calc(9px * var(--s)); }
 #charPick .atkL { font-size: calc(13.5px * var(--s)); color: #fff; margin-right: calc(2px * var(--s)); min-width: calc(40px * var(--s)); }
 #charPick .atkB { color: #fff; background: #6b5d80; font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(8.5px * var(--s)); }
@@ -428,47 +428,47 @@ body:not(.touch) #btnSnd { opacity: 0.85; }
 #charPick .atkB.sseni.on { background: linear-gradient(#cdb0ff, #a46bff 60%, #7a46d6); }
 #charPick .atkB.gunner.on { background: linear-gradient(#dce383, #a7b04f 60%, #76802e); color: #1f2410; }
 #charPick .atkB.moshee.on { background: linear-gradient(#a6f3ff, #2fe0f0 60%, #119fb3); color: #0b2a30; }
-#charPick .atkB.poy.on { background: linear-gradient(#b8f5cf, #5fd38a 60%, #2f9a58); color: #10291a; } /* 12-01 3인주인공 */
+#charPick .atkB.poy.on { background: linear-gradient(#b8f5cf, #5fd38a 60%, #2f9a58); color: #10291a; } 
 #charPick .atkB.loki.on { background: linear-gradient(#fff0a8, #ffc21c 60%, #d99a00); color: #2a1f05; }
 #charPick .atkB.killaton.on { background: linear-gradient(#d6dcff, #8999e8 60%, #5a68c0); color: #151a33; }
-#charPick .atkB.rogun.on { background: linear-gradient(#d6e4ff, #3d7bff 60%, #1f4fc0); color: #fff; } /* 12-06 주민4플레이 */
+#charPick .atkB.rogun.on { background: linear-gradient(#d6e4ff, #3d7bff 60%, #1f4fc0); color: #fff; } 
 #charPick .atkB.annaconda.on { background: linear-gradient(#ffd6ea, #f2459b 60%, #b8216c); color: #fff; }
 #charPick .atkB.haena.on { background: linear-gradient(#ffe6c2, #ff9a3d 60%, #d06a10); color: #2a1505; }
 #charPick .atkB.deta.on { background: linear-gradient(#eaffc4, #b8f23a 60%, #7fb81a); color: #1a2a05; }
-#charPick .atkB.woad.on { background: linear-gradient(#ffd0b8, #ff6f61 60%, #d8453a); color: #fff; } /* 12-07 오드 */
-#charPick .atkB.busy { opacity: 0.55; } /* 주인공 모델 받는 중 (js/game.js setHeroNow) */
+#charPick .atkB.woad.on { background: linear-gradient(#ffd0b8, #ff6f61 60%, #d8453a); color: #fff; } 
+#charPick .atkB.busy { opacity: 0.55; } 
 #charPick .atkB.busy .ol::after { content: '…'; }
 body.heroWait #startBtn { opacity: 0.55; pointer-events: none; }
 #charPick .atkB.hide { display: none; }
-/* (11-16 밤) 쎄니 「준비 중」 자리 CSS(.soon·.soonTag·#soonTip)는 3D 가 들어와 지움 */
+
 .atkSeg.sm .atkB { font-size: calc(15px * var(--s)); padding: calc(3px * var(--s)) calc(12px * var(--s)); }
 body.atkAuto .manOnly { display: none !important; }
 body:not(.atkAuto) .autoOnly { display: none !important; }
 #rMode { display: inline-block; margin: 0 auto calc(4px * var(--s)); padding: calc(2px * var(--s)) calc(14px * var(--s)); border: 3px solid var(--ink); border-radius: calc(14px * var(--s)); background: #ffe9a8; font-size: calc(15px * var(--s)); color: var(--ink); }
 #rMode.hide { display: none; }
 
-/* 멈춤 창이 가로 폰(390 높이)에서 넘쳐 「계속하기」가 화면 아래로 나가던 것 고침(11-13, 화질 줄 추가 뒤): 줄 간격만 줄이고, 그래도 넘치면 창 안에서 스크롤 */
+
 #pause .panel { overflow-y: auto; padding-top: calc(10px * var(--s)); padding-bottom: calc(12px * var(--s)); }
 #pause .ptitle { margin: calc(6px * var(--s)) auto calc(2px * var(--s)); }
 #pause .row { padding: calc(3px * var(--s)) 0; }
 #pause .btns { margin-top: calc(8px * var(--s)); }
 #pause .fsTop { position: absolute; z-index: 2; top: calc(14px * var(--s)); right: calc(12px * var(--s)); pointer-events: auto; cursor: pointer; white-space: nowrap; font: 800 calc(12px * var(--s))/1.15 inherit; padding: calc(4px * var(--s)) calc(9px * var(--s)); color: var(--ink); background: #e6dcff; border: 3px solid var(--ink); border-radius: calc(14px * var(--s)); box-shadow: 0 3px 0 var(--ink); }
 #pause .fsTop.on { background: #ffd23a; }
-#pause .fsTop:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }   /* 11-14 멈춤 창 「⛶ 전체화면」: 창 오른쪽 위 — 설정 줄을 늘리지 않음(가로 폰에서 계속하기가 밀리지 않게) */
+#pause .fsTop:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }   
 
-/* 11-16 밸런스 개편: 남은 안개 방향 화살표(화면 가장자리, 노란 화살표가 통통) */
+
 #fogArrow { position: absolute; left: 0; top: 0; width: calc(56px * var(--s)); height: calc(56px * var(--s)); transform: translate(-50%, -50%); pointer-events: none; z-index: 3; filter: drop-shadow(0 3px 0 rgba(27,20,36,0.5)); }
 #fogArrow svg { width: 100%; height: 100%; animation: arrowBob 0.6s ease-in-out infinite; }
 #fogArrow.hide { display: none; }
 @keyframes arrowBob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.1); } }
-/* 결과 창: 「다시 한번」·「처음으로」 두 버튼(11-16 대표) */
+
 #result .btns { margin-top: calc(10px * var(--s)); }
-/* 버튼 글: 주인공마다 기술 이름(11-16 대표) — 조금 길어도 한 줄 */
+
 #btnBig .lbl { font-size: calc(14px * var(--s)); }
 #btnSnd .lbl { font-size: calc(16px * var(--s)); }
 #btnSnd .lbl .autoTag { display: inline-block; margin-left: calc(3px * var(--s)); padding: 0 calc(5px * var(--s)); border-radius: 99px; background: #ffd23f; color: #1b1424; font-size: calc(11px * var(--s)); text-shadow: none; vertical-align: middle; }
 
-/* 11-24 던전 고르기(광장)·단계 10칸·확대 연출 건너뛰기·단계 도장 */
+
 #dunRow .atkB#dunBtn { --dc: #e5352b; padding-left: calc(22px * var(--s)); position: relative; max-width: calc(230px * var(--s)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #dunRow .atkB#dunBtn::before { content: ""; position: absolute; left: calc(8px * var(--s)); top: 50%; width: calc(9px * var(--s)); height: calc(9px * var(--s)); border-radius: 50%; background: var(--dc); border: 2px solid var(--ink); transform: translateY(-50%); }
 #dunPick { z-index: 21; }
@@ -490,7 +490,7 @@ body:not(.atkAuto) .autoOnly { display: none !important; }
 .lvB.done { background: linear-gradient(#ffb3a6, #ff8a7a 60%, #e5352b); color: #fff; }
 .lvB.done b::after { content: " ✓"; font-size: calc(11px * var(--s)); }
 .lvB.next { background: linear-gradient(#ffe778, var(--yel) 55%, #f0b400); border-style: dashed; }
-.lvB.open { background: #fff; border-color: #6a5f7a; } /* 11-24 베타 깃발로 미리 열린 칸 */
+.lvB.open { background: #fff; border-color: #6a5f7a; } 
 .lvB.lock { background: #e6e0ea; color: #9a90a8; cursor: default; box-shadow: 0 2px 0 rgba(27,20,36,0.5); }
 .lvB.lock b::after { content: "🔒"; font-size: calc(9px * var(--s)); margin-left: 2px; }
 .lvB.on { outline: 3px solid #e5352b; outline-offset: 1px; }
@@ -500,7 +500,7 @@ body:not(.atkAuto) .autoOnly { display: none !important; }
 body.closeup #hpBox, body.closeup #prog, body.closeup #topRight, body.closeup #bossBar, body.closeup #btnBig, body.closeup #btnSnd, body.closeup #stick, body.closeup #hint, body.closeup #keyHint, body.closeup #combo, body.closeup #overPips, body.closeup .mhp, body.closeup #fogArrow { opacity: 0 !important; pointer-events: none; }
 #rStamp { font-size: calc(14px * var(--s)); color: #fff; background: linear-gradient(90deg, #ff8a6a, #e5352b 60%, #b8241b); border: 2px solid var(--ink); border-radius: 12px; padding: calc(3px * var(--s)) calc(10px * var(--s)); margin: 0 auto calc(4px * var(--s)); max-width: calc(360px * var(--s)); white-space: pre-line; word-break: keep-all; line-height: 1.2; }
 
-/* 11-24 톱니 지갑(js/wallet.js): 광장 「지갑」 줄 · 지갑 패널(레벨 숫자 크게·6등급 칸·합치기) · 결과 「받은 톱니」 */
+
 #walRow { display: inline-flex; margin-left: calc(4px * var(--s)); }
 #walRow .atkB { white-space: nowrap; background: linear-gradient(#ffe39a, #c9a23a 60%, #9a7a1e); color: #fff; font-size: calc(14px * var(--s)); padding: calc(4px * var(--s)) calc(8px * var(--s)); }
 #dunRow .atkB#dunBtn { max-width: calc(190px * var(--s)); }
@@ -527,14 +527,14 @@ body.closeup #hpBox, body.closeup #prog, body.closeup #topRight, body.closeup #b
 .walRow .wmerge.off .ol { color: #d6cfdd; }
 .walNote { margin-top: calc(6px * var(--s)); font-size: calc(11px * var(--s)); text-align: center; word-break: keep-all; opacity: 0.85; line-height: 1.25; }
 #walPick .btns { margin-top: calc(3px * var(--s)); }
-/* 11-25 톱니 레벨: 레벨 칸·4능력이 들어가 6등급 칸·여백을 조금 줄임(가로 폰 390 에서 「닫기」까지 보이게) */
+
 #walPick .walRow .gIco { width: calc(28px * var(--s)); height: calc(28px * var(--s)); }
 #walPick .walRow { padding-top: calc(2px * var(--s)); padding-bottom: calc(2px * var(--s)); }
 #walPick .walNote { margin-top: calc(3px * var(--s)); }
 #walPick #walTop { margin-bottom: calc(2px * var(--s)); }
 #walPick .walPanel { padding-top: calc(6px * var(--s)); padding-bottom: calc(8px * var(--s)); }
 .gIco.pop { animation: sselPop 0.55s cubic-bezier(.2,1.6,.4,1); }
-/* 11-25 톱니 레벨 1~99: 다음 레벨까지 · 레벨 올리기 · 4능력 칸 · 10 단위 도약 연출 */
+
 #walTop .walLv b.pop { display: inline-block; animation: sselPop 0.55s cubic-bezier(.2,1.6,.4,1); }
 #walLvBox { display: flex; align-items: center; justify-content: center; gap: calc(10px * var(--s)); margin: 0 0 calc(3px * var(--s)); flex-wrap: wrap; }
 .walNeed { display: flex; align-items: center; gap: calc(6px * var(--s)); background: #fff; border: 3px solid var(--ink); border-radius: calc(12px * var(--s)); padding: calc(3px * var(--s)) calc(10px * var(--s)); font-size: calc(14px * var(--s)); white-space: nowrap; }
@@ -564,7 +564,7 @@ body.closeup #hpBox, body.closeup #prog, body.closeup #topRight, body.closeup #b
 #sselJump .gtxt { max-width: calc(300px * var(--s)); padding: calc(5px * var(--s)) calc(12px * var(--s)); }
 #rGear .gtag.tagFirst { background: #ffe9a8; }
 #rGear .gtag.tagFall { background: #e4f2ff; }
-/* 결과 「받은 톱니」 */
+
 #rGear { display: flex; flex-direction: column; gap: calc(3px * var(--s)); margin: 0 auto calc(4px * var(--s)); width: calc(340px * var(--s)); max-width: 100%; font-size: calc(12px * var(--s)); }
 #rGear .gl { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: calc(3px * var(--s)) calc(8px * var(--s)); background: rgba(201,162,58,0.22); border: 2px solid rgba(27,20,36,0.25); border-radius: 12px; padding: calc(2px * var(--s)) calc(10px * var(--s)); line-height: 1.2; }
 #rGear .gk { opacity: 0.8; font-size: calc(12px * var(--s)); white-space: nowrap; }
@@ -584,17 +584,17 @@ body.hasGear #result #rStamp { margin-bottom: calc(3px * var(--s)); }
 .gtag.tagCard { background: #e6dcff; }
 .gtag.tagGold { background: linear-gradient(#ffe39a, #c9a23a); }
 
-/* 11-25 카드 1단계(js/collect.js): 광장 「카드」 단추 · 도감 패널(장착 3칸·탭 13·80칸·세트·확률) · 카드 상세 · 결과 「받은 카드」 */
+
 #colRow { display: inline-flex; margin-left: auto; padding-left: calc(6px * var(--s)); }
 #colRow .atkB { white-space: nowrap; background: linear-gradient(#d9ccff, #7a5cff 60%, #4a2fb8); color: #fff; font-size: calc(14px * var(--s)); padding: calc(4px * var(--s)) calc(8px * var(--s)); }
 #charPick .atkSeg { width: 100%; }
 #colPick, #cardView { z-index: 22; }
 #cardView { z-index: 23; }
 #colPick .colPanel { width: min(96vw, calc(700px * var(--s))); max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); display: flex; flex-direction: column; overflow: visible; padding: calc(14px * var(--s)) calc(14px * var(--s)) calc(8px * var(--s)); box-sizing: border-box; }
-/* 11-29 대표(폰에서 카드 화면이 한 화면에 다 안 보임): 패널은 늘 화면 안(주소창 줄어든 높이 dvh 기준), 목록만 패널 안에서 스크롤, 제목·닫기는 늘 보임 */
+
 #colPick .colScroll, #cardView .cvScroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 #colPick .colScroll { padding: 2px 2px 4px; }
-#colPick .colScroll *, #cardView .cvScroll * { touch-action: pan-y; } /* index.html 의 * { touch-action: none } 을 목록 안에서만 풀어 손가락으로 위아래 밀기(칸·탭 위에서 밀어도 스크롤) */
+#colPick .colScroll *, #cardView .cvScroll * { touch-action: pan-y; } 
 #colPick .ptitle, #colPick .btns { flex: none; }
 #colPick .ptitle { margin: calc(4px * var(--s)) auto calc(2px * var(--s)); font-size: calc(20px * var(--s)); }
 #colPick .ptitle small { font-size: calc(13px * var(--s)); margin-left: calc(6px * var(--s)); color: #ffd23f; }
@@ -608,7 +608,7 @@ body.hasGear #result #rStamp { margin-bottom: calc(3px * var(--s)); }
 .eqSum { display: flex; flex-wrap: wrap; gap: calc(3px * var(--s)) calc(8px * var(--s)); align-items: center; font-size: calc(12px * var(--s)); background: rgba(201,162,58,0.22); border-radius: 10px; padding: calc(3px * var(--s)) calc(8px * var(--s)); }
 .eqP { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; } .eqP .kEff { width: calc(16px * var(--s)); height: calc(16px * var(--s)); } .eqP.dim { opacity: 0.7; }
 .eqCap { margin-left: auto; white-space: nowrap; opacity: 0.85; }
-#colTabs { display: flex; flex-wrap: wrap; gap: calc(3px * var(--s)); margin-bottom: calc(3px * var(--s)); justify-content: center; } /* 13탭 두 줄(가로 스크롤은 touch-action:none 때문에 폰에서 안 됨) */
+#colTabs { display: flex; flex-wrap: wrap; gap: calc(3px * var(--s)); margin-bottom: calc(3px * var(--s)); justify-content: center; } 
 .colTab { --ac: #e5352b; flex: none; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: calc(10px * var(--s)); padding: calc(2px * var(--s)) calc(6px * var(--s)); box-shadow: 0 2px 0 var(--ink); display: flex; align-items: center; gap: calc(4px * var(--s)); line-height: 1.05; }
 .colTab i { width: calc(9px * var(--s)); height: calc(9px * var(--s)); border-radius: 50%; background: var(--ac); border: 2px solid var(--ink); flex: none; }
 .colTab b { font-size: calc(11.5px * var(--s)); white-space: nowrap; } .colTab small { font-size: calc(9.5px * var(--s)); opacity: 0.75; white-space: nowrap; }
@@ -622,7 +622,7 @@ body.hasGear #result #rStamp { margin-bottom: calc(3px * var(--s)); }
 .colOut { flex: none; width: calc(44px * var(--s)); font-size: calc(10.5px * var(--s)); text-align: right; white-space: nowrap; opacity: 0.85; }
 .colGrp { display: inline-flex; gap: calc(2px * var(--s)); padding: calc(2px * var(--s)); border-radius: calc(7px * var(--s)); background: rgba(27,20,36,0.08); }
 .colCell { position: relative; font: inherit; width: calc(25px * var(--s)); height: calc(30px * var(--s)); padding: 0; border: 2px solid var(--ink); border-radius: calc(6px * var(--s)); background: #fff center / cover no-repeat; box-shadow: 0 2px 0 var(--ink); display: inline-flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-/* 11-25 카드 그림: 칸 배경 = 장소 작은 그림(4종, 1KB), 캐릭터 = 작은 webp(lazy), 효과 아이콘은 오른쪽 위 귀퉁이, 등급 = 테두리 색 */
+
 .colCell.p0 { background-image: url(../assets/cards/bg_plaza_s.webp); } .colCell.p1 { background-image: url(../assets/cards/bg_grove_s.webp); } .colCell.p2 { background-image: url(../assets/cards/bg_neon_s.webp); } .colCell.p3 { background-image: url(../assets/cards/bg_hill_s.webp); }
 .colCell .ct { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; pointer-events: none; }
 .colCell .cs { --ac: #888; display: block; width: calc(11px * var(--s)); height: calc(16px * var(--s)); margin-bottom: 2px; border-radius: 50% 50% 35% 35%; background: var(--ac); opacity: 0.8; }
@@ -636,7 +636,7 @@ body.hasGear #result #rStamp { margin-bottom: calc(3px * var(--s)); }
 .colNote { margin-top: calc(5px * var(--s)); font-size: calc(10.5px * var(--s)); text-align: center; word-break: keep-all; opacity: 0.85; line-height: 1.25; }
 .colNote.flash { opacity: 1; color: #b8241b; }
 #colPick .btns { margin-top: calc(5px * var(--s)); }
-/* 카드 상세 */
+
 #cardView .cvPanel { display: flex; gap: calc(14px * var(--s)); align-items: stretch; width: min(94vw, calc(560px * var(--s))); max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); box-sizing: border-box; padding: calc(20px * var(--s)) calc(16px * var(--s)) calc(10px * var(--s)); }
 #cvArt { flex: none; display: flex; align-items: center; }
 #cvArt .kArt { width: calc(120px * var(--s)); height: calc(168px * var(--s)); filter: drop-shadow(0 4px 0 rgba(27,20,36,0.5)); }
@@ -659,7 +659,7 @@ body.hasGear #result #rStamp { margin-bottom: calc(3px * var(--s)); }
 .cvBtn.off { background: #e6e0ea; color: #9a90a8; box-shadow: 0 2px 0 rgba(27,20,36,0.5); cursor: default; }
 #cvMsg { font-size: calc(12px * var(--s)); color: #b8241b; min-height: calc(14px * var(--s)); word-break: keep-all; }
 #cardView .btns { margin-top: calc(2px * var(--s)); justify-content: flex-start; }
-/* 결과 「받은 카드」 */
+
 #rCard { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: calc(2px * var(--s)) calc(6px * var(--s)); margin: 0 auto calc(3px * var(--s)); width: calc(372px * var(--s)); max-width: 100%; font-size: calc(11px * var(--s)); background: rgba(122,92,255,0.18); border: 2px solid rgba(27,20,36,0.25); border-radius: 12px; padding: calc(2px * var(--s)) calc(10px * var(--s)); line-height: 1.15; }
 #rCard .gk { opacity: 0.8; white-space: nowrap; }
 .rcOne { display: inline-flex; align-items: center; gap: calc(4px * var(--s)); }
@@ -676,11 +676,11 @@ body.hasCard #result .panel { padding-top: calc(10px * var(--s)); padding-bottom
 body.hasCard #result #rStamp, body.hasCard #result #rGear { margin-bottom: calc(2px * var(--s)); }
 body.hasCard #rGear .gl, body.hasCard #rStamp { padding-top: 1px; padding-bottom: 1px; }
 body.hasCard #result .btns { margin-top: calc(6px * var(--s)); }
-body.hasCard #rMode { display: none !important; } /* 자동 꼬리표는 걸린 시간 줄 옆으로(아래 .srow 안) */
+body.hasCard #rMode { display: none !important; } 
 body.hasCard #result .ptitle { font-size: calc(20px * var(--s)); margin-top: calc(2px * var(--s)); margin-bottom: calc(3px * var(--s)); }
 .rcMode { font-style: normal; background: #ffd23f; border-radius: 99px; padding: 0 5px; border: 1.5px solid var(--ink); font-size: calc(10px * var(--s)); }
 
-/* 11-27 카드 2단계 순위판(js/net.js) */
+
 #rankPick { z-index: 22; }
 #rankPick .rankPanel { width: min(94vw, calc(620px * var(--s))); max-height: 92vh; max-height: 92dvh; overflow-y: auto; padding-top: calc(10px * var(--s)); padding-bottom: calc(12px * var(--s)); }
 #rankPick .ptitle { margin-top: calc(6px * var(--s)); margin-bottom: calc(4px * var(--s)); }
@@ -715,7 +715,7 @@ body.hasCard #result .ptitle { font-size: calc(20px * var(--s)); margin-top: cal
 .atkB.rankB { --dc: #7a5cff; }
 #rNet { font-size: calc(14px * var(--s)); color: #fff; margin-top: calc(4px * var(--s)); word-break: keep-all; }
 
-/* 11-28 주민 던전 주인 초상 + 말풍선(입구 반김·끝 환호) */
+
 #resPop { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: 31%; display: flex; align-items: center; gap: 8px; flex-direction: row-reverse; pointer-events: none; z-index: 30; max-width: min(78vw, 420px); }
 #resPop.hide { display: none; }
 #resPop .rpImg { flex: none; width: clamp(64px, 13vmin, 104px); height: clamp(64px, 13vmin, 104px); border-radius: 50%; overflow: hidden; border: 4px solid var(--ink, #1b1424); background: var(--rc, #fff); box-shadow: 0 4px 0 var(--ink, #1b1424); }
@@ -728,11 +728,11 @@ body.hasCard #result .ptitle { font-size: calc(20px * var(--s)); margin-top: cal
 @keyframes rpHop { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
 body.closeup #resPop { top: 14%; }
 
-/* 11-28 카드2단계화면: 3던전 이어 달리기(js/relay.js) · 이어 달리기 끝 화면 · 서버 보상 받는 애니 · 구글 로그인 자리 · 작은 화면 줄 넓이 */
-.rkDuns { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 작은 화면에서 셋째 던전 단추가 패널 밖으로 안 나가게(이름은 … 으로) */
+
+.rkDuns { grid-template-columns: repeat(3, minmax(0, 1fr)); } 
 .rkDuns .dunB { min-width: 0; }
 #rankPick .rankPanel { overflow-x: hidden; }
-#rankNote { padding-right: calc(92px * var(--s)); } /* 오른쪽 아래 쎌이 설명 줄을 가리지 않게 */
+#rankNote { padding-right: calc(92px * var(--s)); } 
 .rkTabRow { display: flex; align-items: center; gap: calc(8px * var(--s)); }
 .rkTabRow #rankTabs { flex: none; }
 #rankRelay { flex: 1 1 auto; min-width: 0; display: flex; justify-content: flex-end; }
@@ -744,16 +744,16 @@ body.closeup #resPop { top: 14%; }
 #rankGsi.hide { display: none; }
 #rankLoginNo { font-size: calc(13px * var(--s)); color: #7a5cff; word-break: keep-all; }
 .rkRow { grid-template-columns: calc(30px * var(--s)) minmax(0, 1fr) auto calc(38px * var(--s)); }
-/* 판 도중 진행 칩(미니맵 아래) */
+
 #relayChip { position: absolute; right: max(env(safe-area-inset-right), calc(10px * var(--s))); top: calc(108px * var(--s)); display: flex; flex-direction: column; align-items: flex-end; gap: 1px; background: rgba(27,20,36,0.72); color: #fff; border: 2px solid var(--ink); border-radius: calc(12px * var(--s)); padding: calc(3px * var(--s)) calc(9px * var(--s)); font-size: calc(12px * var(--s)); line-height: 1.15; pointer-events: none; max-width: calc(170px * var(--s)); }
 #relayChip b { color: #ffd23f; font-size: calc(13px * var(--s)); }
 #relayChip span { display: flex; gap: 4px; }
 #relayChip span i { width: calc(10px * var(--s)); height: calc(10px * var(--s)); border-radius: 50%; border: 2px solid #fff; background: transparent; }
 #relayChip span i.now { background: #ffd23f; } #relayChip span i.ok { background: #5fd068; } #relayChip span i.fall { background: #9a8fb0; }
 #relayChip small { opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-/* 결과 화면 진행 줄 */
+
 body.relayOn #result .btns { display: none; }
-#rRelay { margin: calc(2px * var(--s)) auto calc(4px * var(--s)); width: calc(372px * var(--s)); max-width: 100%; } /* 받은 카드 줄과 같은 폭 = 결과 패널 폭 그대로(오른쪽 쎌이 화면 안에) */
+#rRelay { margin: calc(2px * var(--s)) auto calc(4px * var(--s)); width: calc(372px * var(--s)); max-width: 100%; } 
 #rRelay .rlHead { display: flex; align-items: baseline; justify-content: center; gap: calc(8px * var(--s)); font-size: calc(13px * var(--s)); }
 #rRelay .rlHead b { color: #7a5cff; } #rRelay .rlHead span { font-weight: 900; } #rRelay .rlHead small { opacity: 0.7; }
 .rlLegs { display: flex; align-items: stretch; justify-content: center; gap: calc(2px * var(--s)); }
@@ -767,7 +767,7 @@ body.relayOn #result .btns { display: none; }
 .rlBtns { display: flex; justify-content: center; gap: calc(8px * var(--s)); margin-top: calc(6px * var(--s)); }
 .rlBtns .bub { font-size: calc(16px * var(--s)); padding: calc(6px * var(--s)) calc(14px * var(--s)); }
 .rlCd { font-style: normal; display: inline-block; min-width: 1.3em; margin-left: 4px; background: #fff; color: var(--ink); border-radius: 99px; text-shadow: none; font-size: 0.85em; }
-/* 이어 달리기 끝 화면 */
+
 #relayEnd { z-index: 23; }
 #relayEnd .rlPanel { margin-left: 30vw; width: min(60vw, calc(400px * var(--s))); min-width: 0; text-align: center; padding-top: calc(10px * var(--s)); padding-bottom: calc(12px * var(--s)); }
 #relayEnd .ptitle { margin: calc(6px * var(--s)) 0 calc(2px * var(--s)); }
@@ -796,7 +796,7 @@ body.relayOn #result .btns { display: none; }
 #rlConf { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 #rlConf i { position: absolute; top: -6vh; width: calc(10px * var(--s) * var(--k)); height: calc(16px * var(--s) * var(--k)); border-radius: 3px; border: 1.5px solid rgba(27,20,36,0.6); animation: rlFall 3.4s cubic-bezier(.3,.6,.5,1) var(--d) both; }
 @keyframes rlFall { 0% { transform: translateY(0) rotate(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(112vh) rotate(var(--r)); opacity: 0; } }
-/* 서버 보상 받는 애니(결과 화면) */
+
 .netIn { animation: netIn 0.5s cubic-bezier(.2,1.6,.4,1) var(--nd, 0s) both; }
 @keyframes netIn { 0% { transform: translateY(14px) scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .rcOne.netIn .rcFlip .kArt { animation-delay: var(--nd, 0s); }
@@ -806,7 +806,7 @@ body.relayOn #result .btns { display: none; }
 @keyframes netGlow { 0% { box-shadow: 0 6px 0 var(--ink), 0 0 0 0 rgba(255,214,70,0.9); } 100% { box-shadow: 0 6px 0 var(--ink), 0 0 0 calc(18px * var(--s)) rgba(255,214,70,0); } }
 .rnScore { color: #ffd23f; font-size: 1.2em; font-variant-numeric: tabular-nums; }
 .rnGear { display: inline-flex; gap: 4px; vertical-align: middle; background: rgba(255,255,255,0.9); color: var(--ink); text-shadow: none; border-radius: 99px; padding: 0 8px; border: 2px solid var(--ink); }
-/* 이어 달리기 결과 화면은 진행 줄이 한 줄 더 → 별·칸을 작게(카드 줄 있을 때와 같은 꼴) */
+
 body.relayOn #stars .st { width: calc(34px * var(--s)); height: calc(34px * var(--s)); }
 body.relayOn #stars { margin: 0 0 calc(2px * var(--s)); }
 body.relayOn #result .panel { padding-top: calc(10px * var(--s)); padding-bottom: calc(10px * var(--s)); }
@@ -814,8 +814,8 @@ body.relayOn #result .ptitle { font-size: calc(20px * var(--s)); margin-top: cal
 body.relayOn #result .stats { margin: calc(2px * var(--s)) 0 calc(4px * var(--s)); }
 body.relayOn #result .srow { padding: calc(2px * var(--s)) calc(12px * var(--s)); }
 body.relayOn #rMode { display: none !important; }
-#rankList { max-height: clamp(calc(64px * var(--s)), calc(92vh - 282px * var(--s)), calc(170px * var(--s))); max-height: clamp(calc(64px * var(--s)), calc(92dvh - 282px * var(--s)), calc(170px * var(--s))); } /* 낮은 화면(360px)에서 닫기 단추까지 한 화면에 — 줄은 목록 안에서 밀어 봄 */
-/* 낮은 화면(높이 400px 이하, 폰 가로): 순위판 설명 줄은 한 줄(…)로, 위아래 틈 줄여 닫기 단추까지 한 화면에 */
+#rankList { max-height: clamp(calc(64px * var(--s)), calc(92vh - 282px * var(--s)), calc(170px * var(--s))); max-height: clamp(calc(64px * var(--s)), calc(92dvh - 282px * var(--s)), calc(170px * var(--s))); } 
+
 @media (max-height: 400px) {
   #rankNote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #rankPick .ptitle { margin-top: calc(4px * var(--s)); margin-bottom: calc(2px * var(--s)); }
@@ -824,13 +824,13 @@ body.relayOn #rMode { display: none !important; }
   #rankPick .btns { margin-top: calc(3px * var(--s)); }
   #rankClose { padding-top: calc(5px * var(--s)); padding-bottom: calc(5px * var(--s)); }
 }
-/* 결과·끝 화면 패널 왼쪽 띄움(주인공 보이게 30vw) — 패널 오른쪽에 붙는 쎌 말풍선이 화면 밖으로 안 나가게 화면 폭에 맞춰 줄임(폰 가로 844·740·667px 에서 잘렸음, 11-28) */
+
 .res, #relayEnd .rlPanel { margin-left: clamp(0px, calc(100vw - 690px * var(--s)), 30vw); }
 @media (max-width: 800px) and (min-aspect-ratio: 1/1) {
   #sselRes .gtxt, #rlSsel .gtxt { max-width: calc(104px * var(--s)); }
   #sselRes .gtxt span, #rlSsel .gtxt span { font-size: calc(13px * var(--s)); }
 }
-/* 세로·좁은 화면(터치 폰 세로는 「가로로 돌려 주세요」 화면이 덮음 — 이건 PC 좁은 창·태블릿용): 결과·끝 화면 패널을 가운데로, 쎌은 패널 안 오른쪽 아래 */
+
 @media (max-aspect-ratio: 1/1) {
   .res, #relayEnd .rlPanel { margin-left: 0; }
   #relayEnd .rlPanel { width: 94vw; }
@@ -840,13 +840,13 @@ body.relayOn #rMode { display: none !important; }
   #rankNote { padding-right: 0; }
   #rankPick .rankPanel { padding-bottom: calc(80px * var(--s)); }
 }
-#rankPick .rankPanel:has(#rankLogin:not(.hide)) #rankList { max-height: clamp(calc(64px * var(--s)), calc(92dvh - 372px * var(--s)), calc(170px * var(--s))); } /* 로그인 칸이 보일 땐 목록을 줄여 닫기 단추까지 */
+#rankPick .rankPanel:has(#rankLogin:not(.hide)) #rankList { max-height: clamp(calc(64px * var(--s)), calc(92dvh - 372px * var(--s)), calc(170px * var(--s))); } 
 
-/* ── 11-29 카드 화면 폰 맞춤(대표가 폰에서 봄 — 폰 가로 최우선) ──
-   낮은 화면(가로 폰, 높이 ≤ 500px): 패널 = 화면 높이 거의 다(주소창 줄어든 높이 dvh) · 누를 것은 손가락 크기(칸 34px 이상·단추 36~44px) · 글씨 11px 이상
-   80칸은 의상 한 줄을 두 줄(장소 2개씩)로 접어 칸을 키우고, 넘치는 만큼은 목록 안에서 스크롤 */
+
+
+
 @media (max-height: 500px) and (orientation: landscape), (max-width: 560px) {
-  #colPick .colPanel { width: min(98vw, 780px); min-width: 0; max-width: 98vw; padding: 15px 8px 6px; border-radius: 16px; } /* 위 15px = 놋쇠 띠(::before) 아래로 제목 */
+  #colPick .colPanel { width: min(98vw, 780px); min-width: 0; max-width: 98vw; padding: 15px 8px 6px; border-radius: 16px; } 
   #colPick .ptitle { font-size: 17px; margin: 2px auto 2px; } #colPick .ptitle small { font-size: 12px; }
   #colEq { gap: 6px; margin-bottom: 4px; }
   .eqSlot { min-height: 40px; padding: 2px 6px; border-radius: 10px; } .eqSlot .kArt { width: 24px; height: 34px; } .eqSlot .eqPlus { font-size: 20px; width: 24px; } .eqSlot small { font-size: 11px; }
@@ -873,7 +873,7 @@ body.relayOn #rMode { display: none !important; }
   #cvBtns { gap: 6px; } .cvBtn { min-height: 38px; padding: 3px 11px; font-size: 13px; border-radius: 11px; } .cvBtn .gIco { width: 18px; height: 18px; } .cvBtn small { font-size: 11px; }
   #cvMsg { font-size: 12px; min-height: 14px; }
 }
-/* 세로 좁은 창(PC 창 375 등): 의상 이름은 줄 위로, 장소 2개씩 두 줄 · 칸 조금 작게 · 카드 상세는 그림 위·글 아래 */
+
 @media (max-width: 560px) {
   .colRowL { grid-template-columns: auto auto 1fr; }
   .colRowL > .colOut { grid-column: 1 / -1; grid-row: auto; width: auto; text-align: left; }
@@ -887,15 +887,15 @@ body.relayOn #rMode { display: none !important; }
   #cvBody { width: 100%; }
 }
 
-/* ── 11-30 광장 새 설계(js/plaza.js, body.pz2 일 때만 — 꺼지면 위 규칙 그대로) ──
-   둘러보기(펴짐): 왼쪽 위 작은 로고 · 오른쪽 위 ☰ · 아래 가운데 「친구를 눌러 봐!」 · 오른쪽 아래 「시작」 · 왼쪽 아래 쎌 + 1~2줄 말풍선. 안내 줄(#howto)·광장 줄(#hubTag) 숨김
-   확대(접힘, body.pzZoom): 로고·☰·안내·시작·쎌은 위·아래로 접혀 사라짐 → 캐릭터는 왼쪽 40%, 오른쪽에 확대 칸(#pzPanel). 기준 폰 가로 844×390 */
+
+
+
 body.pz2 #title { background: linear-gradient(90deg, rgba(27,20,40,0.22), rgba(27,20,40,0) 34%); padding: max(env(safe-area-inset-top, 0px), calc(var(--vh, 100dvh) * 0.025)) 0 0 max(env(safe-area-inset-left, 0px), 2.6vw); pointer-events: none; }
 body.pz2 #title > * { pointer-events: auto; }
 body.pz2 #title .logo { pointer-events: none; transition: transform 0.25s ease, opacity 0.25s ease; }
 body.pz2 .logoImg { width: calc(252px * var(--s)); max-width: 30vw; }
 body.pz2 #hubTag, body.pz2 #howto { display: none !important; }
-body.pz2.pz2 #gzFsBtn { display: none !important; } /* 전체화면은 ☰ 안으로 */
+body.pz2.pz2 #gzFsBtn { display: none !important; } 
 body.pz2 #startBtn { left: auto; right: max(env(safe-area-inset-right, 0px), 3vw); bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.05)); transform: none; padding: calc(8px * var(--s)) calc(40px * var(--s)); font-size: calc(27px * var(--s)); transition: transform 0.25s ease, opacity 0.25s ease; }
 body.pz2 #startBtn:active { transform: translateY(3px); }
 body.pz2 #sselTitle { right: auto; left: max(env(safe-area-inset-left, 0px), 2vw); bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.02)); flex-direction: row; align-items: flex-end; transition: transform 0.25s ease, opacity 0.25s ease; pointer-events: none; }
@@ -916,7 +916,7 @@ body.pz2 #sselTitle .gtxt::after { right: auto; left: calc(-9px * var(--s)); bot
 #pzFs { color: #fff; background: rgba(98,68,190,.92); font-size: calc(15px * var(--s)); padding: calc(4px * var(--s)) calc(10px * var(--s)); align-self: flex-start; }
 #pzPrivacy { color: #fff; background: rgba(255,255,255,.14); font-size: calc(13px * var(--s)); padding: calc(4px * var(--s)) calc(10px * var(--s)); align-self: flex-start; }
 #pzMenuClose { align-self: center; font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(22px * var(--s)); }
-/* 12-07 ☰ 주인공 = 얼굴 그림 칸 두 묶음(js/plaza.js hgBuild — 같은 data-hero 단추를 옮겨 씀). 폰 가로 한 화면에 13명 + 함께·던전 줄 */
+
 #pzMenu #pzHeroGrid { display: flex; flex-direction: column; gap: calc(2px * var(--s)); width: 100%; }
 #pzHeroGrid .pzHgL { display: flex; align-items: baseline; justify-content: space-between; gap: calc(10px * var(--s)); font-size: calc(12.5px * var(--s)); color: #fff; letter-spacing: 0.3px; }
 #pzHeroGrid .pzHgNow { font-size: calc(12.5px * var(--s)); color: #ffd23f; font-weight: 900; }
@@ -929,9 +929,9 @@ body.pz2 #sselTitle .gtxt::after { right: auto; left: calc(-9px * var(--s)); bot
 #pzHeroGrid .pzHg.on::after { content: '지금'; position: absolute; top: calc(-6px * var(--s)); right: calc(-4px * var(--s)); font-size: calc(10px * var(--s)); line-height: 1; padding: 2px 4px; border-radius: 8px; background: #ffd23f; color: #1b1424; border: 2px solid #1b1424; font-weight: 900; }
 #pzHeroGrid .pzHg.busy .pzHgF { opacity: 0.6; }
 #charPick .atkSeg.pzHgOld { display: none; }
-#charPick #pzHeroGrid .atkB.pzHg { font: inherit; color: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer; } /* 검토 B ④: .atkSeg 밖으로 옮겨져 잃은 공통 단추 모양(테두리·그림자) 그대로 */
+#charPick #pzHeroGrid .atkB.pzHg { font: inherit; color: #fff; border: 2.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer; } 
 #charPick #pzHeroGrid .atkB.pzHg:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-/* 검토 B ⑤: 낮은 화면(작은 폰 가로 320px 등)은 ☰ 안이 스크롤 없이 들어가게 칸을 줄임(누르는 칸 44px 은 지킴) */
+
 @media (max-height: 360px) {
   #pzHeroGrid .pzHgL { font-size: calc(11px * var(--s)); }
   #pzHeroGrid .pzHgG { gap: calc(4px * var(--s)); margin-bottom: 0; }
@@ -940,14 +940,14 @@ body.pz2 #sselTitle .gtxt::after { right: auto; left: calc(-9px * var(--s)); bot
   #pzHeroGrid .pzHg .ol { font-size: calc(11px * var(--s)); }
   #pzMenu { gap: calc(4px * var(--s)); padding-top: calc(6px * var(--s)); padding-bottom: calc(6px * var(--s)); }
 }
-/* 확대: 접기 */
+
 body.pzZoom #title .logo { transform: translateY(-140%); opacity: 0; }
 body.pzZoom #pzMenuBtn { transform: translateY(-160%); opacity: 0; pointer-events: none; }
 body.pzZoom #startBtn { transform: translateY(160%); opacity: 0; pointer-events: none; }
 body.pzZoom #sselTitle { transform: translateY(140%); opacity: 0; }
 body.pzZoom #pzHint { opacity: 0; }
 body.pzZoom #title { background: linear-gradient(270deg, rgba(27,20,40,0.42), rgba(27,20,40,0) 60%); }
-/* 확대 칸: 화면 오른쪽(왼쪽 40% 는 캐릭터) */
+
 #pzPanel { position: absolute; right: max(env(safe-area-inset-right, 0px), 2.5vw); top: calc(max(env(safe-area-inset-top, 0px), 8px) + 46px * var(--s)); bottom: max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.03)); width: min(54vw, calc(440px * var(--s))); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: calc(7px * var(--s)); animation: pzIn 0.3s cubic-bezier(.2,1.3,.4,1); --pc: #e5352b; }
 @keyframes pzIn { 0% { transform: translateX(30%); opacity: 0; } 100% { transform: none; opacity: 1; } }
 #pzPanel .pzName { font-size: calc(34px * var(--s)); line-height: 1; color: var(--pc); letter-spacing: 1px; }
@@ -972,19 +972,19 @@ body.heroWait #pzGo { opacity: 0.55; pointer-events: none; }
 body.pzRes #pzDun { font-size: calc(19px * var(--s)); padding: calc(6px * var(--s)) calc(18px * var(--s)); background: linear-gradient(#ffe778, var(--yel) 55%, #f0b400); color: var(--ink); text-shadow: none; border-color: var(--ink); }
 #pzBack { font-size: calc(16px * var(--s)); padding: calc(4px * var(--s)) calc(16px * var(--s)); min-height: 44px; }
 #pzPanel .pzRow2 { display: flex; flex-wrap: wrap; gap: calc(8px * var(--s)); align-items: center; }
-/* 낮은 화면(폰 가로 390 등): 칸 사이 좁게 */
+
 @media (max-height: 420px) {
   #pzPanel { gap: calc(5px * var(--s)); }
   #pzPanel .pzName { font-size: calc(29px * var(--s)); }
   #pzPanel .pzBub { font-size: calc(14.5px * var(--s)); padding: calc(5px * var(--s)) calc(10px * var(--s)); }
 }
-/* 세로·좁은 화면(PC 좁은 창 — 폰 세로는 「가로로 돌려 주세요」): 캐릭터 위, 확대 칸 아래 */
+
 @media (max-aspect-ratio: 5/4) {
   #pzPanel { left: 4vw; right: 4vw; width: auto; top: auto; bottom: max(env(safe-area-inset-bottom, 0px), 2vh); align-items: center; }
   #pzPanel .pzBub::before { display: none; }
 }
 
-/* ── 11-30 능력 별 화면 · 보스 톱니 줍기 (능력별_20261130) ── */
+
 #starPick { z-index: 23; }
 #starPick .starPanel { width: min(96vw, calc(760px * var(--s))); max-height: 94vh; max-height: 94dvh; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 30%) minmax(0, 1fr); grid-template-areas: "t t" "side grid" "btn btn"; column-gap: calc(10px * var(--s)); padding: calc(6px * var(--s)) calc(14px * var(--s)) calc(10px * var(--s)); }
 #starPick .ptitle { grid-area: t; margin: calc(6px * var(--s)) auto calc(2px * var(--s)); }
@@ -1011,7 +1011,7 @@ body.pzRes #pzDun { font-size: calc(19px * var(--s)); padding: calc(6px * var(--
 .stCell .stTx i { font-style: normal; font-size: calc(12px * var(--s)); color: #b8241b; opacity: 0.9; }
 .stCell .stMinus { grid-area: minus; width: calc(34px * var(--s)); height: calc(34px * var(--s)); min-width: 40px; min-height: 40px; border: 3px solid var(--ink); border-radius: 50%; background: #e9e2d2; font-size: calc(20px * var(--s)); line-height: 1; color: var(--ink); font-weight: 900; padding: 0; cursor: pointer; }
 .stCell .stMinus.off { opacity: 0.35; }
-.stCell .stDots { grid-area: dots; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); align-items: center; justify-items: center; row-gap: calc(2px * var(--s)); min-width: 0; } /* 두 줄: 위 = 큰 10개, 아래 = 중간 10 + 작은 5 — 작은 폰에서도 칸 안에 크게 */
+.stCell .stDots { grid-area: dots; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); align-items: center; justify-items: center; row-gap: calc(2px * var(--s)); min-width: 0; } 
 .stCell .stDots i.b { grid-column: span 3; }
 .stCell .stDots i.m, .stCell .stDots i.s { grid-column: span 2; }
 .stCell .stDots i { display: block; border-radius: 50%; border: 2px solid var(--ink); background: #e7dfcd; box-sizing: border-box; max-width: 100%; aspect-ratio: 1; height: auto !important; }
@@ -1032,7 +1032,7 @@ body.pzRes #pzDun { font-size: calc(19px * var(--s)); padding: calc(6px * var(--
 #starPick .stBtns .bub { min-height: 44px; padding: calc(6px * var(--s)) calc(14px * var(--s)); font-size: calc(15px * var(--s)); }
 #starPick .stBtns #stClear { background: linear-gradient(#ffffff, #efe6d2); }
 #walStarBtn { min-height: 40px; padding: calc(4px * var(--s)) calc(12px * var(--s)); font-size: calc(15px * var(--s)); }
-#walStarBtn.bounce .ol, #walBtn.starNew span { display: inline-block; animation: stBob 0.9s ease-in-out infinite; } /* 단추 자리는 그대로(누르기 쉽게), 글만 통통 */
+#walStarBtn.bounce .ol, #walBtn.starNew span { display: inline-block; animation: stBob 0.9s ease-in-out infinite; } 
 #walAb .wab .wv i.wst { opacity: 0.6; font-size: calc(10px * var(--s)); margin-left: calc(3px * var(--s)); color: #7a5a10; }
 @keyframes stBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes stHit { 0% { transform: scale(1); } 40% { transform: scale(1.05); background: #fff3b0; } 100% { transform: scale(1); } }
@@ -1040,7 +1040,7 @@ body.pzRes #pzDun { font-size: calc(19px * var(--s)); padding: calc(6px * var(--
 @keyframes stDot { 0% { transform: scale(2.2); } 100% { transform: scale(1); } }
 @keyframes stFly { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -34px); } }
 @keyframes stTap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-/* 톱니 줍기: 위 가운데 숫자 + 「다 모으기」, 소리·큰 소리 단추는 숨김(스틱만) */
+
 #lootBar { position: absolute; left: 50%; top: max(calc(56px * var(--s)), calc(env(safe-area-inset-top) + 48px)); transform: translateX(-50%); z-index: 12; display: flex; flex-direction: column; align-items: center; gap: calc(6px * var(--s)); pointer-events: none; }
 #lootBar .lbBox { display: flex; align-items: center; gap: calc(6px * var(--s)); background: rgba(255,246,224,0.95); border: 3px solid var(--ink); border-radius: 999px; padding: calc(2px * var(--s)) calc(14px * var(--s)) calc(2px * var(--s)) calc(6px * var(--s)); box-shadow: 0 3px 0 var(--ink); }
 #lootBar .lbIco svg { display: block; }
@@ -1049,7 +1049,7 @@ body.pzRes #pzDun { font-size: calc(19px * var(--s)); padding: calc(6px * var(--
 #lootBar #lootAll { pointer-events: auto; min-height: 44px; padding: calc(4px * var(--s)) calc(16px * var(--s)); font-size: calc(16px * var(--s)); }
 body.loot #btnBig, body.loot #btnSnd, body.loot #btnStar, body.loot #combo, body.loot #overPips, body.loot #hint { display: none !important; }
 
-/* ── 11-30 펫(쎌·꼬마 쎌) — js/pet.js (펫구독_20261130) ── */
+
 #petBub { position: absolute; left: 0; top: 0; z-index: 11; transform: translate(-50%, -100%); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: calc(14px * var(--s)); padding: calc(4px * var(--s)) calc(11px * var(--s)); font-size: calc(15px * var(--s)); font-weight: 700; white-space: nowrap; box-shadow: 0 3px 0 var(--ink); pointer-events: none; }
 #petBub.pet_ssel { background: #e9fff8; border-color: #1b6b56; box-shadow: 0 3px 0 #1b6b56; }
 #petBub.pet_kkoma { background: #fff0f7; border-color: #a33a6c; box-shadow: 0 3px 0 #a33a6c; }
@@ -1061,7 +1061,7 @@ body.panelOpen #petBub, body.cardsOpen #petBub, body.cine #petBub { display: non
 #petPick { z-index: 23; }
 #petPick .petPanel { width: min(96vw, calc(720px * var(--s))); max-height: 94vh; max-height: 94dvh; overflow-y: auto; padding: calc(6px * var(--s)) calc(12px * var(--s)) calc(10px * var(--s)); }
 #petPick .ptitle { margin: calc(2px * var(--s)) auto calc(4px * var(--s)); text-align: center; }
-#petPick .petPanel { padding-top: calc(18px * var(--s)); } /* 11-30 손질: 위 금색 띠(.panel::before 16px)에 제목이 가리던 것 — 띠 아래로 내림 */
+#petPick .petPanel { padding-top: calc(18px * var(--s)); } 
 #petPick .petPanel::before { z-index: 0; } #petPick .ptitle { position: relative; z-index: 1; }
 #petPick .petRow { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10px * var(--s)); }
 #petPick .petCard { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "img tx" "st st" "go go"; align-items: center; gap: calc(2px * var(--s)) calc(8px * var(--s)); background: #fff; border: 3px solid var(--ink); border-radius: calc(16px * var(--s)); padding: calc(6px * var(--s)) calc(8px * var(--s)); box-shadow: 0 3px 0 var(--ink); }
@@ -1093,28 +1093,28 @@ body.panelOpen #petBub, body.cardsOpen #petBub, body.cine #petBub { display: non
   #petPick .petTx ul { font-size: calc(11.5px * var(--s)); }
 }
 #rGear .gl.petGl { padding-top: 1px; padding-bottom: 1px; }
-.rcTx.rcDup { flex-basis: 100%; align-items: center; text-align: center; } .rcTx.rcDup b { color: #b3317a; } .rcTx.rcDup svg { vertical-align: -2px; } /* 11-30 꼬마 쎌: 80칸 다 채운 뒤 같은 카드 → 1등급 톱니 2개 한 줄 */
+.rcTx.rcDup { flex-basis: 100%; align-items: center; text-align: center; } .rcTx.rcDup b { color: #b3317a; } .rcTx.rcDup svg { vertical-align: -2px; } 
 
-/* ── 12-01 대표: 광장 아이콘 줄(☰ 아래 오른쪽 세로 — js/plaza.js, body.pz2 일 때만) + 판 안 소리 방울 자동/수동 단추(js/game.js) ── */
+
 #pzIcons { position: absolute; top: calc(max(8px, env(safe-area-inset-top, 0px)) + 52px); right: max(8px, env(safe-area-inset-right, 0px)); width: 44px; display: flex; flex-direction: column; align-items: center; gap: max(5px, calc(8px * var(--s))); z-index: 3; transition: transform 0.25s ease, opacity 0.25s ease; --ic: clamp(42px, calc(48px * var(--s)), 54px); }
 :is(#pzIcons, #pzIconsL) .pzIc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; font-family: inherit; }
 :is(#pzIcons, #pzIconsL) .pzIcG { width: var(--ic); height: var(--ic); box-sizing: border-box; border: 2.5px solid #fff; border-radius: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(30,20,60,.35), inset 0 -4px 0 rgba(0,0,0,.18); background: linear-gradient(#8f6ff0, #6244be); }
 :is(#pzIcons, #pzIconsL) .pzIcG svg { width: 74%; height: 74%; display: block; }
 #pzIcons .icWal .pzIcG { background: linear-gradient(#ffcf6a, #e39a12); }
-/* 12-10 대표: 지갑 왼쪽 「캐릭터」 칸 — 지갑과 같은 줄, 왼쪽에 붙음(소리 방울의 자동|수동 처럼) */
+
 #pzIcons .pzWalWrap { position: relative; display: flex; flex-direction: column; align-items: center; }
 #pzIcons .icHero { position: absolute; top: 0; right: calc(100% + max(6px, calc(8px * var(--s)))); }
 #pzIcons .icHero .pzIcG { background: linear-gradient(#ff8fb8, #e0457e); }
-/* 12-10 「캐릭터」 칸 위 「공성전」(시험판 pvp.html) */
+
 #pzIcons .icPvp { position: absolute; bottom: calc(100% + max(5px, calc(8px * var(--s)))); right: calc(100% + max(6px, calc(8px * var(--s)))); }
 #pzIcons .icPvp .pzIcG { background: linear-gradient(#b48cff, #6a3fd6); }
 body.pzHeroOnly #pzIcons .icPvp { visibility: hidden; }
-#pzIcons .icPvp { display: none; } /* 12-22 대표: 공성전 버튼 숨김(pvp.html 은 그대로 둠 — 다시 보이려면 이 줄과 아래 icCoop 자리 줄만 지움) */
-#pzIcons .icCoop { position: absolute; bottom: calc(100% + max(5px, calc(8px * var(--s)))); right: calc(200% + 2 * max(6px, calc(8px * var(--s)))); } /* 12-15 같이 깨기(보스전 시험판): 공성전 왼쪽 */
+#pzIcons .icPvp { display: none; } 
+#pzIcons .icCoop { position: absolute; bottom: calc(100% + max(5px, calc(8px * var(--s)))); right: calc(200% + 2 * max(6px, calc(8px * var(--s)))); } 
 #pzIcons .icCoop .pzIcG { background: linear-gradient(#7fe0c0, #2f9f86); }
 body.pzHeroOnly #pzIcons .icCoop { visibility: hidden; }
-#pzIcons .icCoop { right: calc(100% + max(6px, calc(8px * var(--s)))); } /* 12-22 공성전 버튼이 숨은 동안 그 자리로 */
-/* 캐릭터 칸으로 열면 ☰ 안에서 주인공 얼굴 칸만 */
+#pzIcons .icCoop { right: calc(100% + max(6px, calc(8px * var(--s)))); } 
+
 body.pzHeroOnly #pzMenu > :not(#charPick):not(#pzMenuClose), body.pzHeroOnly #pzMenu #charPick > :not(#pzHeroGrid) { display: none !important; }
 #pzIcons .icAtk .pzIcG { background: linear-gradient(#5fdc8c, #23a35a); }
 #pzIcons .icAtk.man .pzIcG { background: linear-gradient(#9a8fb0, #625877); }
@@ -1122,12 +1122,12 @@ body.pzHeroOnly #pzMenu > :not(#charPick):not(#pzMenuClose), body.pzHeroOnly #pz
 :is(#pzIcons, #pzIconsL) .pzIcL { font-size: 11.5px; line-height: 1.1; white-space: nowrap; }
 :is(#pzIcons, #pzIconsL) .pzIcN { position: absolute; top: -5px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #e5352b; border: 2px solid #1b1424; color: #fff; font-size: 11px; line-height: 14px; text-align: center; font-weight: 800; pointer-events: none; }
 :is(#pzIcons, #pzIconsL) .pzIc:active .pzIcG { transform: scale(0.92); }
-#pzIcons .icCard .pzIcN { background: #fff; color: #1b1424; } /* 검토 A6: 모은 장수는 흰 숫자(빨강 = 할 일 있음 — 지갑 ★ 만) */
+#pzIcons .icCard .pzIcN { background: #fff; color: #1b1424; } 
 :is(#pzIcons, #pzIconsL) .pzIc.pulse .pzIcG { animation: pzIcPulse 0.4s ease-out; }
 @keyframes pzIcPulse { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
 body.pzZoom #pzIcons { transform: translateX(160%); opacity: 0; pointer-events: none; }
 body.pzMenuOn #pzIcons { visibility: hidden; }
-body.pzIcOn #pzMenu #colRow, body.pzIcOn #pzMenu #walRow, body.pzIcOn #pzMenu #atkPick { display: none !important; } /* 아이콘으로 나온 것은 ☰ 안에서 뺌(중복 X) */
+body.pzIcOn #pzMenu #colRow, body.pzIcOn #pzMenu #walRow, body.pzIcOn #pzMenu #atkPick { display: none !important; } 
 body:not(.pz2) #pzIcons { display: none !important; }
 
 #atkQuick { position: absolute; left: 0; top: 0; z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 1px; pointer-events: none; transition: opacity 0.25s; }
@@ -1147,7 +1147,7 @@ body:not(.pz2) #pzIcons { display: none !important; }
 body.cine #atkQuick, body.closeup #atkQuick, body.loot #atkQuick, body.ended #atkQuick, body.panelOpen #atkQuick, body.cardsOpen #atkQuick { opacity: 0 !important; pointer-events: none; }
 body.cine #atkQuick .aqSeg, body.closeup #atkQuick .aqSeg, body.loot #atkQuick .aqSeg, body.ended #atkQuick .aqSeg, body.panelOpen #atkQuick .aqSeg, body.cardsOpen #atkQuick .aqSeg { pointer-events: none; }
 
-/* 12-01 대표: 왼쪽 「펫」 아이콘 — 쎌 안내 캐릭터(#sselTitle .sselImg) 바로 위, 오른쪽 줄과 같은 모양·크기 */
+
 #pzIconsL { position: absolute; left: calc(max(env(safe-area-inset-left, 0px), 2vw) + min(calc(70px * var(--s)), 18vh) * 0.45 - 22px); bottom: calc(max(env(safe-area-inset-bottom, 0px), calc(var(--vh, 100dvh) * 0.02)) + min(calc(70px * var(--s)), 18vh) + max(6px, calc(10px * var(--s)))); width: 44px; display: flex; flex-direction: column; align-items: center; z-index: 3; transition: transform 0.25s ease, opacity 0.25s ease; --ic: clamp(42px, calc(48px * var(--s)), 54px); }
 #pzIconsL .icPet .pzIcG { background: linear-gradient(#7ff5d6, #2fb894); position: relative; overflow: hidden; }
 #pzIconsL .icPet.kkoma .pzIcG { background: linear-gradient(#ffb3d8, #e5609f); }
@@ -1158,7 +1158,7 @@ body.cine #atkQuick .aqSeg, body.closeup #atkQuick .aqSeg, body.loot #atkQuick .
 body.pzZoom #pzIconsL { transform: translateX(-180%); opacity: 0; pointer-events: none; }
 body:not(.pz2) #pzIconsL { display: none !important; }
 
-/* 12-01 대표 2번: 광장 소리 방울 = 그림 + 왼쪽 「자동|수동」 두 칸(고른 쪽 밝게) */
+
 #pzIcons .pzAtkWrap { position: relative; display: flex; flex-direction: column; align-items: center; }
 #pzIcons .bubIco { width: 86%; height: 86%; display: block; }
 #pzIcons .icAtk .pzIcG, #pzIcons .icAtk.man .pzIcG { background: linear-gradient(#4d7fe0, #2f4fa8); }
@@ -1168,7 +1168,7 @@ body:not(.pz2) #pzIconsL { display: none !important; }
 #pzAtkSeg .aSB[data-aseg="manual"].on { background: linear-gradient(#b6a3ff, #7a5fd6); }
 #pzAtkSeg .aSB:active { transform: scale(0.93); }
 
-/* 12-08 던전 고르기: 색 점 → 던전 그림 카드(assets/img/dungeon/s) · 5칸(세로 좁으면 4칸) */
+
 #dunPick .dunPanel { width: min(96vw, calc(900px * var(--s))); }
 #dunList { grid-template-columns: repeat(5, 1fr); gap: calc(6px * var(--s)); }
 #dunList .dunB { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
@@ -1180,7 +1180,7 @@ body:not(.pz2) #pzIconsL { display: none !important; }
 @media (max-aspect-ratio: 4/3) { #dunList { grid-template-columns: repeat(4, 1fr); } }
 #dunList .dunB b { font-size: calc(14px * var(--s)); } #dunList .dunB small { font-size: calc(10.5px * var(--s)); }
 
-/* 12-08 던전 입장 카드: 그림 + 이름 리본 + 단계 + 한 줄 → 위로 날아감 */
+
 #dunCard { position: absolute; inset: 0; z-index: 25; pointer-events: none; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(27,20,36,0.35), rgba(27,20,36,0.7)); }
 #dunCard.hide { display: none; }
 #dunCard .dcBox { width: min(64vw, calc(620px * var(--s)), 100vh); text-align: center; }
@@ -1199,13 +1199,13 @@ body:not(.pz2) #pzIconsL { display: none !important; }
 @keyframes dcIn { 0% { transform: scale(0.3) rotate(-6deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
 @keyframes dcName { 0%, 35% { transform: scale(0); } 100% { transform: scale(1); } }
 @keyframes dcOut { 0% { transform: none; opacity: 1; } 100% { transform: translateY(-70vh) scale(0.5) rotate(4deg); opacity: 0; } }
-@media (max-height: 480px) { #dunList .dunB { flex-direction: row; } #dunList .dunB .dimg { flex: none; width: 18%; height: auto; border-bottom: 0; border-right: 2px solid var(--ink); box-shadow: inset calc(-4px * var(--s)) 0 0 var(--dc); } #dunList { gap: calc(4px * var(--s)); } #dunList .dunB .tx { padding: calc(3px * var(--s)) calc(5px * var(--s)); } #dunList .dunB b { font-size: calc(13px * var(--s)); letter-spacing: -0.3px; } #dunList .dunB small { font-size: calc(9.5px * var(--s)); letter-spacing: -0.3px; } } /* 휴대폰 가로: 그림을 왼쪽 작은 칸으로(예전 버튼 높이 그대로) */
-/* 12-10 검토 B: 캐릭터 칸으로 열면 창이 「캐릭터」 단추를 덮어 두 번 누르면 얼굴(데타)이 눌렸음 → 창을 아이콘 줄 왼쪽으로 비키고, 「캐릭터」 단추만 보이게(다시 누르면 닫힘) */
+@media (max-height: 480px) { #dunList .dunB { flex-direction: row; } #dunList .dunB .dimg { flex: none; width: 18%; height: auto; border-bottom: 0; border-right: 2px solid var(--ink); box-shadow: inset calc(-4px * var(--s)) 0 0 var(--dc); } #dunList { gap: calc(4px * var(--s)); } #dunList .dunB .tx { padding: calc(3px * var(--s)) calc(5px * var(--s)); } #dunList .dunB b { font-size: calc(13px * var(--s)); letter-spacing: -0.3px; } #dunList .dunB small { font-size: calc(9.5px * var(--s)); letter-spacing: -0.3px; } } 
+
 body.pzHeroOnly #pzMenu { right: calc(max(8px, env(safe-area-inset-right, 0px)) + 44px + max(6px, calc(8px * var(--s))) + clamp(42px, calc(48px * var(--s)), 54px) + 6px); max-width: calc(100vw - 150px); }
 body.pzHeroOnly #pzIcons { visibility: visible; }
 body.pzHeroOnly #pzIcons .pzIc:not(.icHero), body.pzHeroOnly #pzIcons .pzAtkWrap { visibility: hidden; }
 
-/* 12-11 대표: 「캐릭터」 칸 = 공성전 고르기 화면처럼 — 왼쪽 큰 카드(움직이는 3D) + 오른쪽 온몸 카드 칸. ☰ 로 열 때는 예전 얼굴 칸 그대로 */
+
 #pzHgPrev, #pzHeroGrid .pzHgC { display: none; }
 body.pzHeroOnly #pzMenu #pzHeroGrid { display: grid; grid-template-columns: auto 1fr; column-gap: calc(12px * var(--s)); align-items: start; }
 body.pzHeroOnly #pzHeroGrid > :not(#pzHgPrev) { grid-column: 2; }
@@ -1225,7 +1225,7 @@ body.pzHeroOnly #pzHeroGrid .pzHg.busy .pzHgC { opacity: 0.6; }
 @keyframes pzHgBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5%; } }
 @media (prefers-reduced-motion: reduce) { #pzHeroGrid .pzHg .pzHgC { animation: none !important; } }
 @media (max-height: 480px) { body.pzHeroOnly #pzHgPrev { width: calc(96px * var(--s)); height: calc(128px * var(--s)); } body.pzHeroOnly #charPick #pzHeroGrid .atkB.pzHg { width: calc(50px * var(--s)); height: calc(58px * var(--s)); min-height: 48px; } }
-body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: calc(7 * (58px * var(--s) + 5px * var(--s)) + 6px); } /* 12-11 한 줄 7칸(7+6) — 공성전과 같게 */
+body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: calc(7 * (58px * var(--s) + 5px * var(--s)) + 6px); } 
 @media (max-height: 480px) { body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: calc(7 * (50px * var(--s) + 4px * var(--s)) + 6px); } }
-#pzHeroGrid .pzHgG { max-width: max(calc(7 * (54px * var(--s) + 5px * var(--s)) + 6px), 348px); } body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: max(calc(7 * (58px * var(--s) + 5px * var(--s)) + 6px), 348px); } /* 12-11 작은 폰에서도 한 줄 7칸(7+6), ☰ 창도 같게 */
+#pzHeroGrid .pzHgG { max-width: max(calc(7 * (54px * var(--s) + 5px * var(--s)) + 6px), 348px); } body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: max(calc(7 * (58px * var(--s) + 5px * var(--s)) + 6px), 348px); } 
 @media (max-height: 480px) { #pzHeroGrid .pzHgG, body.pzHeroOnly #pzHeroGrid .pzHgG { max-width: max(calc(7 * (50px * var(--s) + 4px * var(--s)) + 6px), 348px); } body.pzHeroOnly #pzHgPrev { min-width: 76px; min-height: 102px; } }

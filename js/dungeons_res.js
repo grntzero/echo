@@ -1,12 +1,12 @@
-/* 에코 제로 — 주민 던전 3개 (2026-11-28 주민던전, 설계 `주민3명_20261128/던전설계.md` 대표 OK 그대로)
-   · js/dungeons.js 바로 뒤에서 읽음. 표에 줄만 더함(dungeons.js 주석 「주민 8명 던전은 이 표에 줄만 더하면 됨」) → 지금 6던전 규칙·기록 영향 0, REC_V 8 그대로
-   · 주민은 플레이 캐릭터가 아니라 던전 주인: 입구·끝에 주민 3D 가 나와 반김(js/resident.js) + 카드 주인(js/collect.js K.ARTISTS dun)
-   · rule = 던전 고유 규칙(game.js·fogs.js 가 읽음, 기록 dun 으로 재생 때 같음). 장치 세기 숫자는 [추정] — measure 로 1층 28~36초·보스전 45~85초 띠에 맞춤
-     dial  = POY 다이얼 발판(분출구 자리 3곳, 1.5초 서 있으면 「딸깍!」 둘레 반지름 4 안개 2초 느려짐 ×0.6, 발판마다 쿨 6초) — 시간·자리만, 난수 0
-     bubble = LOKI 말풍선 안개(3번째 A마다, 차례 셈). 퐁 하면 둘레 3.5 안개가 0.8초 「점프(멈춤)」, 그동안 맞으면 피해 ×1.2 — 차례 셈만, 난수 0
-     drum  = KILLATON 정글 북(스피커 자리 6곳): 소리 파동이 북에 닿으면 「둥!」 둘레 반지름 3 링 — 링 안 안개에 기본 소리의 30% 피해, 북마다 쿨 4초 — 자리만, 난수 0
-   · 보스 행동 새 키(fogs.js): sweep(squeeze 난수 수) · rush/rush3(roll/rolls) · rail_rain(rain) · drum4(slam, 추가 난수 0). order9 = 9단계 이상 「보스 두 단계」 순서(game.js scaleBoss)
-   · 음악: 임시 합성 루프(js/audio.js A.TEMP_LOOPS). 본인 음원 오면 assets/audio/<키>.mp3 만(권리 확인 뒤) */
+
+
+
+
+
+
+
+
+
 (function () {
   'use strict';
   const TG = window.TG;
@@ -51,13 +51,13 @@
       bossSay: '헉, 큰 북 꽃이 잠꼬대해! 북소리 조심!', words: { roll: '덩굴 데굴!', rolls: '덩굴 세 번!', rain: '꽃가루 비!', slam: '북 쿵!', drum4: '둥·둥·둥·둥 떼창!' } } },
     npc: '정글 톱니 로봇·반딧불' };
   ['poy_dial', 'loki_train', 'killaton_jungle'].forEach((id) => { if (TG.DUNGEON_ORDER.indexOf(id) < 0) TG.DUNGEON_ORDER.push(id); });
-  // 단계별 장치 세기(던전설계 각 10단계 표, [추정]) — game.js 가 LV 로 읽음
+
   TG.RES_LV = function (id, lv) {
     if (id === 'poy_dial') return { cd: lv >= 4 ? 7 : 6, dur: lv >= 7 ? 1.6 : 2.0 };
     if (id === 'loki_train') return { jump: lv >= 7 ? 0.6 : lv >= 4 ? 0.7 : 0.8 };
     if (id === 'killaton_jungle') return { cd: lv >= 4 ? 5 : 4, k: lv >= 7 ? 0.25 : 0.3 };
     return {};
   };
-  // DN.load 는 dungeons.js 끝에서 이미 돌았음(그땐 주민 던전이 표에 없어 저장된 ez_dun·?dun= 이 파이프 굴로 바뀜) — 표에 넣은 뒤 다시(지금 6던전 결과는 같음)
+
   if (TG.DN && TG.DN.load) TG.DN.load();
 })();

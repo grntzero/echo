@@ -1,26 +1,26 @@
-/* 톱니골 던전 — 렌더러·툰 재질·외곽선·포스트(블룸)·동적 해상도 */
+ 
 (function () {
   'use strict';
   const TG = window.TG, T = THREE;
   const R = (TG.R = {});
-  // 보이는 화면 크기(2026-11-13 「화면 아래 잘림」): 폰 주소창이 숨거나 전체화면이 되면 innerHeight·100vh 가 실제 보이는 높이와 어긋남 →
-  // visualViewport(확대 안 했을 때)를 기준으로 재고, 캔버스·UI 칸을 그 px 로 맞춤
+
+
   TG.vp = function () {
     let w = innerWidth, h = innerHeight;
-    try { const v = window.visualViewport; if (v && v.width > 50 && v.height > 50 && Math.abs((v.scale || 1) - 1) < 0.01) { w = v.width; h = v.height; } } catch (e) { /* 무시 */ }
+    try { const v = window.visualViewport; if (v && v.width > 50 && v.height > 50 && Math.abs((v.scale || 1) - 1) < 0.01) { w = v.width; h = v.height; } } catch (e) {   }
     return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
   };
 
-  // 모든 툰 재질이 함께 쓰는 값 (매 프레임 한 번만 갱신)
+
   R.U = {
     uLightView: { value: new T.Vector3(0, 1, 0) },
     uThick: { value: 2.5 },
     uRes: { value: new T.Vector2(1280, 720) },
     uTime: { value: 0 },
     uCut: { value: new T.Vector4(0, 0, -1, 0) },
-    uCutB: { value: new T.Vector4(-1, 0, 6, 0.5) }, // 12-10 대표 2차 「철근 자체가 안 보이게 — 맵이 (주인공·몬스터를) 안 가리게」: 판 범위 x·z 반폭, 판 안 물체 높이 한계, 남길 턱 높이. x<0 이면 끔 // 12-10 대표 「물체에 가려지면 자동으로 투명」: 주인공 화면 자리 xy(NDC)·깊이·반지름 — z<0 이면 끔(arena.js AR.update 가 매 프레임)
+    uCutB: { value: new T.Vector4(-1, 0, 6, 0.5) },
   };
-  R.CUT_ON = false; // 맵 만드는 동안 true → 그때 만든 툰 재질은 주인공을 가리면 점점이 뚫림(체 무늬 — 반투명 정렬 없음)
+  R.CUT_ON = false;
   const CUT_GLSL = 'uniform vec4 uCut; uniform vec2 uRes;\n' +
       'float cutBayer(vec2 p){ vec2 q = mod(floor(p), 4.0); float b = mod(q.x * 2.0 + q.y * 3.0, 4.0) + mod(q.y, 2.0) * 4.0 + mod(q.x, 2.0) * 8.0; return (b + 0.5) / 16.0; }\n' +
       'uniform vec4 uCutB;\n' +
@@ -30,15 +30,15 @@
       '  if (uCut.z < 0.0) return; vec2 nd = gl_FragCoord.xy / uRes * 2.0 - 1.0; vec2 dd = (nd - uCut.xy) * vec2(uRes.x / uRes.y, 1.0);\n' +
       '  float k = (w.y > 0.25 ? smoothstep(0.45, 1.5, uCut.z - vz) : smoothstep(1.2, 2.6, uCut.z - vz)) * (1.0 - smoothstep(uCut.w * 0.7, uCut.w, length(dd))); if (k * 0.8 > cutBayer(gl_FragCoord.xy)) discard; }\n';
 
-  // 3단 툰 그라데이션 (그늘·중간·밝음)
+
   const g = new Uint8Array([105, 175, 255]);
   R.gradient = new T.DataTexture(g, 3, 1, T.RedFormat);
   R.gradient.minFilter = R.gradient.magFilter = T.NearestFilter;
   R.gradient.generateMipmaps = false;
   R.gradient.needsUpdate = true;
 
-  /* 툰 재질 만들기
-     o: {map,color,gain,gamma,sat,rim,spec,emissive,ei,teal,inst(인스턴스 번쩍),vHead,vMain,fHead,fColor,fFinal,key,side,transparent} */
+  
+
   R.toon = function (o) {
     o = o || {};
     const m = new T.MeshToonMaterial({
@@ -78,7 +78,7 @@
         'diffuseColor.rgb = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(' + P.gamma + ')) * ' + P.gain + ';\n' +
         '{ float lum = dot(diffuseColor.rgb, vec3(0.2126,0.7152,0.0722)); diffuseColor.rgb = max(mix(vec3(lum), diffuseColor.rgb, ' + P.sat + '), 0.0); }\n';
       if (P.teal) {
-        // 째깍이: 어두운 청록 → 밝은 청록(#2FB7A8)
+
         col += '{ vec3 c = diffuseColor.rgb; float lum = dot(c, vec3(0.2126,0.7152,0.0722));\n' +
           '  float tm = smoothstep(0.003, 0.03, (c.g + c.b) * 0.5 - c.r) * (1.0 - smoothstep(0.10, 0.22, lum));\n' +
           '  vec3 teal = vec3(0.028, 0.47, 0.39) * (0.75 + lum * 9.0);\n' +
@@ -103,7 +103,7 @@
     return m;
   };
 
-  // 외곽선용 부드러운 법선 (같은 위치 정점끼리 평균) — 각진 모델에서도 선이 끊기지 않게
+
   R.addOutlineNormals = function (geo) {
     if (geo.getAttribute('outlineNormal')) return geo;
     if (!geo.getAttribute('normal')) geo.computeVertexNormals();
@@ -126,9 +126,9 @@
     return geo;
   };
 
-  // 굵은 검정 외곽선 (뒤집은 껍데기 + 화면 공간 일정 두께). scale: 두께 배율
+
   const outlineCache = {};
-  // zp: 깊이 밀기(기본 0.0025). 큰 모델(박동탑)은 작게 줘야 선이 제 몸 뒤로 숨지 않음
+
   R.outlineMat = function (scale, zp, cut) {
     scale = scale || 1;
     zp = zp || 0.0025;
@@ -156,10 +156,10 @@
     return m;
   };
 
-  // 메시에 외곽선 껍데기 붙이기 (같은 부모, 같은 변환). InstancedMesh·SkinnedMesh 지원
+
   R.addOutline = function (mesh, scale) {
     R.addOutlineNormals(mesh.geometry);
-    let o; const cut = !!(mesh.material && mesh.material.userData && mesh.material.userData.cut); const om = (s) => R.outlineMat(s, undefined, cut); // 12-10 가림 투명: 몸이 뚫리면 외곽선도 같이
+    let o; const cut = !!(mesh.material && mesh.material.userData && mesh.material.userData.cut); const om = (s) => R.outlineMat(s, undefined, cut);
     if (mesh.isSkinnedMesh) {
       o = new T.SkinnedMesh(mesh.geometry, om(scale));
       o.bind(mesh.skeleton, mesh.bindMatrix);
@@ -188,21 +188,21 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
     renderer.setClearColor(0x9fd7f2);
-    renderer.info.autoReset = false; // 포스트 패스까지 한 프레임 합계
-    R.maxAniso = renderer.capabilities.getMaxAnisotropy() || 1; // 화질(갤럭시탭): 기기 최대(보통 16)까지 — 비스듬한 바닥·모델 무늬가 뭉개지지 않게
+    renderer.info.autoReset = false;
+    R.maxAniso = renderer.capabilities.getMaxAnisotropy() || 1;
 
     const scene = (R.scene = new T.Scene());
     scene.background = new T.Color(0x9fd7f2);
-    scene.fog = new T.Fog(0x9fd7f2, 60, 500); // 11-24 단계 분위기(맵 안개): game.js applyTheme 가 색·거리를 정함. 처음부터 켜 둬 셰이더가 USE_FOG 로 한 번에 컴파일(나중에 켜면 전부 다시 컴파일)
+    scene.fog = new T.Fog(0x9fd7f2, 60, 500);
     const cam = (R.camera = new T.PerspectiveCamera(38, 16 / 9, 0.5, 160));
     scene.add(cam);
 
-    // 반구광: 세기는 game.js 가 장면마다 정함(1.1~1.9) → 여기서는 색을 한 단계 어둡게 해 뿌연 느낌을 줄임 (V2f)
+
     const hemi = (R.hemi = new T.HemisphereLight(new T.Color(0xdcefff).multiplyScalar(0.84), new T.Color(0xd9a878).multiplyScalar(0.8), 1.35));
     scene.add(hemi);
     const sun = (R.sun = new T.DirectionalLight(0xfff1dc, 2.3));
     sun.castShadow = true;
-    const ss = TG.isTouch ? 768 : 2048;   // 화질: 터치 기기 「자동」 768(예전 그대로), 「높게」 2048 (아래 R.shadowQ). 2048 은 소프트웨어 렌더에서 한 프레임 2배 넘게 느려 자동엔 안 씀
+    const ss = TG.isTouch ? 768 : 2048;
     sun.shadow.mapSize.set(ss, ss);
     const sc = sun.shadow.camera;
     sc.left = -17; sc.right = 17; sc.top = 17; sc.bottom = -17; sc.near = 1; sc.far = 70;
@@ -211,37 +211,37 @@
     R.sunOffset = new T.Vector3(-11, 24, 13);
     scene.add(sun); scene.add(sun.target);
 
-    // 포스트: 렌더 → 블룸 → 출력(톤매핑·sRGB). MSAA 4x
+
     const { w, h } = TG.vp();
-    const rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: TG.isTouch ? 2 : 4 });   // MSAA: 터치 「자동」 2x(배율 2 에선 충분), 「높게」·PC 4x (아래 R.shadowQ)
+    const rt = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: TG.isTouch ? 2 : 4 });
     const composer = (R.composer = new T.EffectComposer(renderer, rt));
     composer.addPass(new T.RenderPass(scene, cam));
-    const bloom = (R.bloom = new T.UnrealBloomPass(new T.Vector2(w, h), 0.28, 0.4, 1.4)); // 평소 빛 번짐은 약하게 (번쩍일 때만 bloomPulse 로 세짐)
+    const bloom = (R.bloom = new T.UnrealBloomPass(new T.Vector2(w, h), 0.28, 0.4, 1.4));
     composer.addPass(bloom);
     composer.addPass(new T.OutputPass());
     R.bloomBase = 0.28;
     R.bloomPulse = 0;
 
-    // 화질(갤럭시탭 2026-11-13): 전엔 터치 기기 배율 상한 1.5 + 느리면 0.6 까지 내려 태블릿(dpr 2)에서 그림이 3배 넘게 늘어나 흐렸음.
-    //   이제 기기 배율(상한 2)로 시작, 「자동」은 오래 느릴 때만 0.1씩 내리고 바닥 1.25(아주 느릴 때만 1.0). 「높게」는 안 내림 (js/gzview.js)
+
+
     GZView.loadQuality('tg_slice');
     R.maxPR = GZView.maxPR;
     R.dyn = GZView.makeDyn({ maxPR: R.maxPR, enabled: () => TG.Q.dr });
     R.dyn.onChange = (pr) => { if (R.pr !== pr) { R.pr = pr; R.resize(); } };
     R.pr = R.dyn.pr;
-    // 그림자 지도 크기: 「높게」 또는 PC 는 2048, 터치 기기 「자동」은 768(예전 그대로)
+
     R.shadowQ = (m) => { const s = m === 'high' || !TG.isTouch ? 2048 : 768; if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } };
     GZView.onQuality(R.shadowQ);
     R.msaaQ = (m) => { const n = m === 'high' || !TG.isTouch ? 4 : 2; for (const t of [R.composer.renderTarget1, R.composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); } };
     GZView.onQuality(R.msaaQ);
     R.resize();
-    // 주소창·전체화면·회전 때마다 다시 맞춤 (아이폰은 회전 직후 크기가 늦게 바뀌어 0.3·0.7초 뒤 한 번 더). 그 밖엔 매 프레임 크기 비교(R.trackFrame)
+
     const again = () => { R.resize(); setTimeout(R.resize, 300); setTimeout(R.resize, 700); };
     window.addEventListener('resize', R.resize);
     window.addEventListener('orientationchange', again);
     document.addEventListener('fullscreenchange', again);
     document.addEventListener('webkitfullscreenchange', again);
-    try { if (window.visualViewport) window.visualViewport.addEventListener('resize', R.resize); } catch (e) { /* 무시 */ }
+    try { if (window.visualViewport) window.visualViewport.addEventListener('resize', R.resize); } catch (e) {   }
   };
 
   R.resize = function () {
@@ -260,11 +260,11 @@
     if (TG.onResize) TG.onResize(w, h);
   };
 
-  // 동적 해상도: 프레임이 떨어지면 낮추고, 여유 있으면 올림
+
   let acc = 0, frames = 0;
   R.fps = 60;
   R.trackFrame = function (dt) {
-    { const v = TG.vp(); if (v.w !== R.w || v.h !== R.h) R.resize(); } // 크기 바뀜 이벤트를 놓쳐도 다음 프레임에 맞춤
+    { const v = TG.vp(); if (v.w !== R.w || v.h !== R.h) R.resize(); }
     acc += dt; frames++;
     if (acc >= 1) {
       R.fps = frames / acc;
@@ -275,30 +275,30 @@
 
   const tmpV = new T.Vector3();
   R.render = function (dt) {
-    // 빛 방향(뷰 공간) 갱신 — 툰 하이라이트용
+
     tmpV.copy(R.sunOffset).normalize().transformDirection(R.camera.matrixWorldInverse);
     R.U.uLightView.value.copy(tmpV);
-    if (TG.AR && TG.AR.cull) TG.AR.cull(R.camera); // 화면 밖 소품 인스턴스 빼기
+    if (TG.AR && TG.AR.cull) TG.AR.cull(R.camera);
     R.bloomPulse = Math.max(0, R.bloomPulse - dt * 2.2);
     R.bloom.strength = R.bloomBase + R.bloomPulse;
     R.composer.render(dt);
   };
 
-  // 그림자 카메라를 보이는 곳 둘레로만
+
   R.followShadow = function (x, z) {
     R.sun.position.set(x + R.sunOffset.x, R.sunOffset.y, z + R.sunOffset.z);
     R.sun.target.position.set(x, 0, z);
   };
 
-  // 캔버스 텍스처 도우미
+
   R.canvasTex = function (w, h, draw, opts) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     draw(c.getContext('2d'), w, h);
     const t = new T.CanvasTexture(c);
     t.colorSpace = opts && opts.linear ? T.NoColorSpace : T.SRGBColorSpace;
-    t.anisotropy = R.maxAniso || 4; // 화질(갤럭시탭): 최대
-    t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; // 먼 바닥·작은 그림이 자글거리지 않게 (밉맵)
+    t.anisotropy = R.maxAniso || 4;
+    t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter;
     if (opts && opts.repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; }
     return t;
   };

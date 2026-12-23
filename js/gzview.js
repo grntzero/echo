@@ -1,14 +1,14 @@
-/* 그런트제로 게임 3종 공통 — 화질(동적 해상도)·전체화면(⛶ 버튼·첫 터치 자동)·확인용 표시(?hud=1)
-   같은 파일을 A 톱니골 던전·B GRUNT ZERO RE·SEFO KIDS ENERGY RUN 이 함께 씀 (2026-11-13 갤럭시탭 화질·전체화면)
-   - 화질 「자동」(기본): 기기 화소 배율(dpr, 상한 2)로 시작. 4초 넘게 느리면(45fps 아래) 0.1씩 천천히 내리되 바닥 1.25,
-     아주 느릴 때(32fps 아래 6초)만 1.0 까지. 내려도 빨라지지 않으면(화면 30Hz 고정·절전 등) 되돌리고 1분 동안 안 내림.
-   - 화질 「높게」: 늘 기기 배율(상한 2), 안 내림.
-   - 전체화면: 터치 기기에서 첫 손가락 떼기(pointerup) 때 전체화면 + 가로 고정 시도. ⛶ 버튼으로 켜기/끄기.
-     뒤로가기·알림 등으로 저절로 풀리면 「게임 화면」에서 다음 터치 때 다시 시도(메뉴에선 안 함). ⛶ 로 직접 끄면 다시 안 켬.
-     지원 안 되는 기기(아이폰 사파리 등)는 버튼을 숨기고 조용히 넘어감. PC 마우스는 자동 안 함(버튼은 있음).
-   - 2026-11-14 r8f(러너): ⛶ 버튼을 크고 또렷하게(44px·보라 바탕·흰 테). 지원 안 되는 기기(아이폰 사파리 등)도 버튼을 보이고,
-     누르면 「홈 화면에 추가」 안내 창(V.help). 홈 화면 앱으로 연 상태(standalone)면 이미 꽉 찬 화면이라 버튼 숨김. V.toggle() = 버튼과 같은 동작(메뉴 단추용).
-   - 2026-11-14: 세 게임(러너·에코 제로·그런트 스쿼드) 같은 판. 안내 창은 연 뒤 0.45초 동안 닫힘 click 무시(누르는 순간 여는 B 멈춤 창 단추). */
+
+
+
+
+
+
+
+
+
+
+
 (function () {
   'use strict';
   const V = (window.GZView = window.GZView || {});
@@ -18,13 +18,13 @@
   V.SOFT = 1.25; V.HARD = 1.0;
   V.key = 'gz';
 
-  // ---------------- 화질 ----------------
+
   V.quality = 'auto';
   V.loadQuality = function (key) {
     V.key = key || V.key;
     let m = 'auto';
-    try { const v = localStorage.getItem(V.key + '_quality'); if (v === 'high' || v === 'auto') m = v; } catch (e) { /* 저장 안 되는 곳 */ }
-    const qq = q.get('gq'); if (qq === 'high' || qq === 'auto') m = qq;   // 시험용 ?gq=high|auto (저장 안 함)
+    try { const v = localStorage.getItem(V.key + '_quality'); if (v === 'high' || v === 'auto') m = v; } catch (e) {   }
+    const qq = q.get('gq'); if (qq === 'high' || qq === 'auto') m = qq;
     V.quality = m;
     return m;
   };
@@ -33,14 +33,14 @@
   V.setQuality = function (m) {
     if (m !== 'auto' && m !== 'high') return V.quality;
     V.quality = m;
-    try { localStorage.setItem(V.key + '_quality', m); } catch (e) { /* 저장 안 되는 곳 */ }
+    try { localStorage.setItem(V.key + '_quality', m); } catch (e) {   }
     if (V.dyn) V.dyn.setMode(m);
-    qListeners.forEach((fn) => { try { fn(m); } catch (e) { /* 무시 */ } });
+    qListeners.forEach((fn) => { try { fn(m); } catch (e) {   } });
     return m;
   };
   V.toggleQuality = function () { return V.setQuality(V.quality === 'high' ? 'auto' : 'high'); };
 
-  // 동적 해상도: 1초마다 feed(fps) → 배율이 바뀌면 true. o: {maxPR, soft, hard, enabled()}
+
   V.makeDyn = function (o) {
     const maxPR = o.maxPR != null ? o.maxPR : V.maxPR;
     const d = {
@@ -50,13 +50,13 @@
     const now = () => performance.now() / 1000;
     const round = (v) => Math.round(v * 100) / 100;
     d.setMode = function (m) { d.mode = m; d.hold = 2; d.slow = d.vslow = d.good = 0; d.probe = null; if (m === 'high') d.pr = d.maxPR; if (d.onChange) d.onChange(d.pr); };
-    d.kick = function (s) { d.hold = Math.max(d.hold, s || 2); };   // 크기 바뀜·화면 전환 직후 몇 초는 판단 안 함
+    d.kick = function (s) { d.hold = Math.max(d.hold, s || 2); };
     d.feed = function (fps) {
       const old = d.pr;
       if (d.mode === 'high' || (o.enabled && !o.enabled())) { d.pr = d.mode === 'high' ? d.maxPR : d.pr; return d.pr !== old; }
       if (document.hidden) { d.hold = 2; return false; }
       if (d.hold > 0) { d.hold--; return false; }
-      // 내린 뒤 3초 재 보고, 빨라지지 않았으면(5% 미만) 되돌리고 1분 동안 안 내림 — 화면이 30Hz 로 묶인 기기에서 쓸데없이 흐려지지 않게
+
       if (d.probe) {
         d.probe.n++; d.probe.sum += fps;
         if (d.probe.n >= 3) {
@@ -84,11 +84,11 @@
     return d;
   };
 
-  // ---------------- 전체화면 ----------------
+
   const D = document, DE = D.documentElement;
   const ua = navigator.userAgent || '';
   const iPhone = /iPhone|iPod/.test(ua);
-  V.isApp = () => !!window.GZ_APP;   // 스토어 앱 껍데기 안: 이미 꽉 찬 화면 → 전체화면 단추·「홈 화면에 추가」 안내 없음
+  V.isApp = () => !!window.GZ_APP;
   V.fsSupported = function () {
     if (iPhone || V.isApp()) return false;
     const rq = DE.requestFullscreen || DE.webkitRequestFullscreen;
@@ -96,17 +96,17 @@
     return !!rq && en !== false;
   };
   V.isFs = () => !!(D.fullscreenElement || D.webkitFullscreenElement);
-  // 홈 화면 앱으로 연 상태(아이폰 「홈 화면에 추가」·안드로이드 앱 설치) — 이미 주소창 없이 꽉 찬 화면
+
   V.isStandalone = () => !!(V.isApp() || navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)));
   V.isIOS = () => iPhone || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || /iPad/.test(ua);
   V.isTouchDev = () => (window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0;
-  // 자동 시험 브라우저(navigator.webdriver)에서는 자동 전체화면(첫 터치·시작 버튼·다시 시도)을 끔 — 기존 시험의 화면 크기가 바뀌지 않게. ?fs=1 이면 켬(전체화면 시험용). ⛶ 버튼은 늘 됨
+
   V.autoOK = !navigator.webdriver || q.get('fs') === '1';
   V.fs = { tries: 0, ok: 0, err: 0, auto: 0, userOff: false, first: true, want: false, wasFs: false, pending: false, lock: 0 };
   V.cfg = { isPlay: () => false, anchor: '#pauseBtn' };
 
   function lockLand() {
-    try { const o = screen.orientation; if (o && o.lock) { const p = o.lock('landscape'); if (p && p.catch) p.catch(() => {}); V.fs.lock++; } } catch (e) { /* 지원 안 함 */ }
+    try { const o = screen.orientation; if (o && o.lock) { const p = o.lock('landscape'); if (p && p.catch) p.catch(() => {}); V.fs.lock++; } } catch (e) {   }
   }
   V.enter = function (why) {
     if (!V.fsSupported()) { lockLand(); return false; }
@@ -122,11 +122,11 @@
     return true;
   };
   V.exit = function () {
-    try { if (D.exitFullscreen) { const p = D.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } else if (D.webkitExitFullscreen) D.webkitExitFullscreen(); } catch (e) { /* 무시 */ }
+    try { if (D.exitFullscreen) { const p = D.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } else if (D.webkitExitFullscreen) D.webkitExitFullscreen(); } catch (e) {   }
   };
-  // 게임 쪽 「시작」 버튼 등에서 부름: 지금 사용자 동작 안이면 바로, 아니면(pointerdown 등) 이어지는 손가락 떼기 때 시도
+
   V.request = function (why) {
-    if (!V.autoOK) return;   // 자동 시험 브라우저: 기존 시험 화면 크기 보호 (?fs=1 이면 켬)
+    if (!V.autoOK) return;
     if (!V.isTouchDev() || !V.fsSupported() || V.isFs()) { if (V.isTouchDev()) lockLand(); return; }
     V.fs.userOff = false; V.fs.want = true;
     const ua2 = navigator.userActivation;
@@ -136,7 +136,7 @@
     if (e.pointerType === 'mouse' || !V.autoOK) return;
     if (e.target && e.target.closest && e.target.closest('#gzFsBtn')) return;
     if (!V.fsSupported() || V.isFs()) return;
-    if (V.fs.err >= 4 && V.fs.ok === 0) return;   // 계속 거절되는 곳은 더 안 조름
+    if (V.fs.err >= 4 && V.fs.ok === 0) return;
     const play = (() => { try { return !!V.cfg.isPlay(); } catch (x) { return false; } })();
     let why = null;
     if (V.fs.want) why = 'start';
@@ -153,17 +153,17 @@
     if (V.dyn) V.dyn.kick(2);
   }
 
-  // ⛶ 버튼: 멈춤 버튼 바로 아래(오른쪽 위 구석) — 조작 버튼(아래쪽)·글자와 떨어진 곳. 작고 옅게(아이 손가락 실수 줄임)
+
   let btn = null;
   function paintBtn() {
     if (!btn) return;
     const on = V.isFs();
     btn.classList.toggle('on', on);
-    try { if (V.cfg.onState) V.cfg.onState(on, V.fsSupported()); } catch (e) { /* 무시 */ }
+    try { if (V.cfg.onState) V.cfg.onState(on, V.fsSupported()); } catch (e) {   }
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.setAttribute('aria-label', on ? '전체 화면 끄기' : '전체 화면');
   }
-  // 버튼 자리에 겹치는 「보이는」 글자·버튼·그림 찾기 (글자는 실제 글자 상자만 — 가로로 긴 띠 칸 전체가 아니라)
+
   function textRects(e) {
     const out = [];
     for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const rg = D.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) out.push(r); }
@@ -189,13 +189,13 @@
   };
   V.place = function () {
     if (!btn || btn.classList.contains('hide')) return;
-    if (getComputedStyle(btn).display === 'none') return; // 12-07 에코 제로 광장 끊김: 버튼이 CSS 로 숨겨진 동안(광장 body.pz2 — 전체화면은 ☰ 안) 0.4초마다·글자 바뀔 때마다 화면 요소 전부 훑던 것 건너뜀. 다시 보이면 body class 바뀜 → 아래 MutationObserver 가 바로 자리 잡음
+    if (getComputedStyle(btn).display === 'none') return;
     const sz = btn.offsetWidth || 30, g = V.cfg.gap != null ? V.cfg.gap : 12;
     const a = V.cfg.anchor && D.querySelector(V.cfg.anchor);
     let r = a && a.getClientRects().length ? a.getBoundingClientRect() : null;
     if (r && (r.width < 2 || !shown(a))) r = null;
     const vw = innerWidth, vh = innerHeight;
-    // 자리 후보: 기준 버튼 바로 아래 → 기준 왼쪽 → 오른쪽 위 구석 → 왼쪽 위 구석 → 위 가운데 조금 오른쪽. 글자·버튼과 안 겹치는 첫 자리
+
     const cand = [];
     if (r) { cand.push([r.left + r.width / 2 - sz / 2, r.bottom + g]); cand.push([r.left - g - sz, r.top + r.height / 2 - sz / 2]); }
     cand.push([vw - sz - 8, 8], [8, 8], [vw - sz - 8, Math.round(vh * 0.28)], [vw * 0.62, 6]);
@@ -207,7 +207,7 @@
     if (!pick) pick = [Math.round(Math.max(4, Math.min(vw - sz - 4, cand[0][0]))), Math.round(Math.max(4, cand[0][1]))];
     btn.style.left = pick[0] + 'px'; btn.style.top = pick[1] + 'px';
   };
-  // r8f: ⛶ 버튼·메뉴 단추 공통. 전체화면이 안 되는 곳(아이폰 사파리 등)은 「홈 화면에 추가」 안내
+
   V.toggle = function (why) {
     V.fs.first = false;
     if (V.isApp()) return 'app';
@@ -219,12 +219,12 @@
   V.helpShown = () => !!(help && !help.classList.contains('hide'));
   V.help = function () {
     if (V.isApp()) return false;
-    try { if (V.cfg.onHelp) V.cfg.onHelp(); } catch (e) { /* 무시 */ }
+    try { if (V.cfg.onHelp) V.cfg.onHelp(); } catch (e) {   }
     if (!help) {
       help = D.createElement('div'); help.id = 'gzFsHelp'; help.setAttribute('role', 'dialog');
       const stop = (e) => { e.stopPropagation(); };
       ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'keydown'].forEach((t) => help.addEventListener(t, stop));
-      help.addEventListener('click', (e) => { if (performance.now() - (V.helpAt || 0) < 450) return;   // 11-14: 누르는 순간(pointerdown) 연 안내가 같은 손가락의 click 으로 바로 닫히지 않게(B 멈춤 창)
+      help.addEventListener('click', (e) => { if (performance.now() - (V.helpAt || 0) < 450) return;
         if (e.target === help || (e.target.closest && e.target.closest('[data-close]'))) help.classList.add('hide'); });
       D.body.appendChild(help);
     }
@@ -254,12 +254,12 @@
       '#gzHud{position:fixed;left:4px;bottom:4px;z-index:2147483001;pointer-events:none;font:600 10px/1.25 ui-monospace,Menlo,monospace;' +
       'color:#fff;background:rgba(0,0,0,.55);padding:3px 5px;border-radius:5px;white-space:pre}.gzStandalone [data-gz-fsrow]{display:none!important}';
     D.head.appendChild(st);
-    if (V.isStandalone() && !V.fsSupported()) D.documentElement.classList.add('gzStandalone');   // 11-14: 홈 화면 앱으로 연 아이폰 등 — 멈춤 창 「⛶ 전체화면」 줄([data-gz-fsrow])도 숨김
+    if (V.isStandalone() && !V.fsSupported()) D.documentElement.classList.add('gzStandalone');
     btn = D.createElement('button');
     btn.id = 'gzFsBtn'; btn.type = 'button';
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
-    if (V.isStandalone() && !V.fsSupported()) btn.classList.add('hide');   // r8f: 홈 화면 앱으로 연 아이폰 등은 이미 꽉 찬 화면 → 숨김. 그 밖엔 늘 보임(지원 안 되면 누를 때 안내)
+    if (V.isStandalone() && !V.fsSupported()) btn.classList.add('hide');
     const stop = (e) => { e.stopPropagation(); };
     ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach((t) => btn.addEventListener(t, stop));
     btn.addEventListener('click', (e) => {
@@ -269,13 +269,13 @@
     D.body.appendChild(btn);
     paintBtn(); V.place();
     window.addEventListener('resize', () => { V.place(); setTimeout(V.place, 300); });
-    setInterval(V.place, 400);   // HUD·안내 글자가 나타나고 사라질 때 따라감(겹치면 다른 자리로)
-    // 11-14: 화면이 바뀌는 순간(타이틀 → 게임 등 class 바뀜)에도 바로 자리 다시 잡기 — 400ms 간격만으론 무거운 기기에서 멈춤 버튼 자리에 잠깐 겹쳐 있었음(B 폰)
-    let mt = 0, ml = 0;   // 조용하다 바뀌면 30ms 뒤 바로, 계속 바뀌면 0.3초에 한 번까지만(V.hits 가 요소를 다 훑어 무거움)
-    try { new MutationObserver((ms) => { if (mt || ms.every((m) => m.target === btn || m.target === help)) return; mt = setTimeout(() => { mt = 0; ml = performance.now(); V.place(); }, Math.max(30, 300 - (performance.now() - ml))); }).observe(D.body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] }); } catch (e) { /* 무시 */ }
+    setInterval(V.place, 400);
+
+    let mt = 0, ml = 0;
+    try { new MutationObserver((ms) => { if (mt || ms.every((m) => m.target === btn || m.target === help)) return; mt = setTimeout(() => { mt = 0; ml = performance.now(); V.place(); }, Math.max(30, 300 - (performance.now() - ml))); }).observe(D.body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] }); } catch (e) {   }
   };
 
-  // ---------------- 확인용 표시 (?hud=1) ----------------
+
   V.hudOn = q.get('hud') === '1';
   V.initHud = function (get) {
     if (!V.hudOn) return;

@@ -1,7 +1,7 @@
-/* 에코 제로 공성전 PVP 시제품 — 화면·조작·HUD (2026-12-07, PVP시제품_20261207)
-   규칙은 js/pvp_sim.js(TG.PVPS). 여기는 그리기만: 규칙 값을 읽어 모양을 맞추고, 사건(S.ev)으로 연출.
-   그림: 기존 세포·오드 3D 모델(pack_models / pack_hero_woad) + 코드 도형(성·안개 친구·길).
-   전체이용가: 「피」 말·붉은 연출 없음. 쓰러짐 = 「퐁!」 별이 되어 성으로. */
+
+
+
+
 (function () {
   'use strict';
   const TG = window.TG, T = THREE, PS = TG.PVPS, R = () => TG.R;
@@ -14,12 +14,12 @@
 
   let S = null, scene = null, cam = null, running = false, pick = { me: q.get('me') || 'sefo', bot: q.get('bot') || 'woad', diff: q.has('diff') ? +q.get('diff') : 1, mode: q.get('mode') === '2' ? 2 : 1 };
   const AUTO_ME = q.get('auto') === '1';
-  const ents = new Map();          // eid → 그림
-  const heroV = [];                // 캐릭터 그림(1:1 은 2명, 2:2 는 4명 — 0 나·1 상대 대표·2 우리 편 봇·3 상대 둘째)
-  const CM = () => (S ? S.cmax : PS.CASTLE); // 무대 기운 최대
+  const ents = new Map();
+  const heroV = [];
+  const CM = () => (S ? S.cmax : PS.CASTLE);
   let castleV = [null, null];
 
-  // ───────── 소리(아주 짧은 합성음, 파일 0) ─────────
+
   let AC = null;
   function beep(f, d, type, v, slide) {
     if (!AC || TG.Q.mute) return;
@@ -29,15 +29,15 @@
     o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
   }
 
-  // ───────── 무대 노래 + 소리 구역 (대표 12-07: 무대마다 노래가 다르고, 이기는 쪽 노래가 들리는 구역이 상대 쪽으로 넓어짐) ─────────
-  // 두 노래는 같은 128bpm·같은 화음(Am–F–C–G)에 맞춰 같이 돎 → 경계에서 섞여도 안 깨짐. 리듬·소리·멜로디로 다른 노래.
-  // 그림·소리만(규칙 X). 경계 zoneX: 기운 차이 × 34, 천천히 따라감. 스피커가 떨어질수록 그 무대 노래가 먹먹·작아짐, 다 꺼지면 멈춤.
-  const BPM = 128, SIX = 60 / BPM / 4, CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // Am F C G
+
+
+
+  const BPM = 128, SIX = 60 / BPM / 4, CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
   const _ = null, SONG = {
-    sefo: { name: '콩콩 하우스', // 통통 튀는 하우스: 오프비트 베이스·열린 하이햇·밝은 사각파 멜로디·윗옥타브 아르페지오
+    sefo: { name: '콩콩 하우스',
       lead: [[76,_,76,79,_,76,_,72,_,74,_,76,_,_,72,_],[72,_,72,74,_,72,_,69,_,72,_,77,_,_,76,_],[76,_,76,79,_,81,_,79,_,76,_,72,_,_,74,_],[74,_,74,79,_,74,_,71,_,74,_,79,_,76,74,_]],
       leadW: 'square', leadV: 0.035, leadD: 0.13, bass: [_,_,1,_,_,_,1,_,_,_,1,_,_,_,1,_], bassW: 'triangle', bassO: -12, bassV: 0.16, hat: [_,_,1,_,_,_,1,_,_,_,1,_,_,_,1,_], hatLen: 0.09, shaker: true, arpW: 'sine' },
-    woad: { name: '노을 일렉트로', // 노을 스케이트 일렉트로: 굴러가는 16분 톱니 베이스·엇박 톱니 리드·16분 하이햇·화음 패드
+    woad: { name: '노을 일렉트로',
       lead: [[69,_,_,72,_,_,76,_,_,74,_,_,72,_,69,_],[65,_,_,69,_,_,72,_,_,74,_,_,72,_,69,_],[67,_,_,72,_,_,76,_,_,79,_,_,76,_,74,_],[71,_,_,74,_,_,79,_,_,74,_,_,71,_,67,_]],
       leadW: 'sawtooth', leadV: 0.028, leadD: 0.2, bass: [_,1,2,1,_,1,2,1,_,1,2,1,_,1,2,1], bassW: 'sawtooth', bassO: -24, bassV: 0.07, hat: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], hatLen: 0.03, shaker: false, arpW: 'sawtooth' },
   };
@@ -65,27 +65,27 @@
   }
   function playStep(t, step, team, song) {
     const dst = MU.bus[team].g, i = step % 16, bar = Math.floor(step / 16) % 4, ch = CH[bar], full = MU.full[team];
-    if (i % 4 === 0) tone(dst, t, 150, 0.28, 'sine', 0.55, 42);                       // 킥 4/4
-    if (i === 4 || i === 12) noise(dst, t, 0.16, 0.22, 0, 1600);                      // 박수
+    if (i % 4 === 0) tone(dst, t, 150, 0.28, 'sine', 0.55, 42);
+    if (i === 4 || i === 12) noise(dst, t, 0.16, 0.22, 0, 1600);
     if (song.hat[i]) noise(dst, t, song.hatLen, song.hat === SONG.woad.hat ? (i % 2 ? 0.05 : 0.025) : 0.09, 7000);
     if (song.shaker && i % 2) noise(dst, t, 0.03, 0.025, 9000);
     const b = song.bass[i]; if (b) tone(dst, t, mtof(ch[0] + song.bassO + (b === 2 ? 12 : 0)), SIX * 0.9, song.bassW, song.bassV, 0, song.bassW === 'sawtooth' ? 900 : 0);
-    if (full > 0.3) { const n = song.lead[bar][i]; if (n) tone(dst, t, mtof(n), song.leadD, song.leadW, song.leadV, 0, song.leadW === 'sawtooth' ? 3200 : 0); } // 지고 있으면 멜로디 빠짐
-    if (full > 0.62) { // 이기고 있으면 노래가 넓어짐: 윗옥타브 아르페지오
+    if (full > 0.3) { const n = song.lead[bar][i]; if (n) tone(dst, t, mtof(n), song.leadD, song.leadW, song.leadV, 0, song.leadW === 'sawtooth' ? 3200 : 0); }
+    if (full > 0.62) {
       if (song.arpW === 'sine') { if (i % 2 === 0) tone(dst, t, mtof(ch[(i / 2) % 3] + 24), 0.1, 'sine', 0.03); }
       else if (i === 0 || i === 8) ch.forEach((m) => tone(dst, t, mtof(m + 12), SIX * 7, 'sawtooth', 0.012, 0, 2400));
     }
-    if (full > 0.85 && i === 0 && bar === 0) noise(dst, t, 1.2, 0.05, 3000);         // 크게 이기면 4마디마다 쏴아(크래시)
+    if (full > 0.85 && i === 0 && bar === 0) noise(dst, t, 1.2, 0.05, 3000);
   }
   function musicPump() {
     if (!MU || !S) return;
-    if (MU.next < AC.currentTime) MU.next = AC.currentTime + 0.05; // 탭 숨김 뒤 밀린 건 건너뜀
+    if (MU.next < AC.currentTime) MU.next = AC.currentTime + 0.05;
     while (MU.next < AC.currentTime + 0.15) {
       for (let t = 0; t < 2; t++) if (!castleV[t] || !castleV[t].dead) playStep(MU.next, MU.step, t, SONG[S.heroes[t].id] || SONG.sefo);
       MU.next += SIX; MU.step++;
     }
   }
-  // 매 프레임: 소리 구역 경계 + 듣는 자리(카메라 = 내 캐릭터)로 두 노래 섞기
+
   function syncZone(dt) {
     if (!S) return;
     const lean = (S.castles[0].hp - S.castles[1].hp) / CM(), M = PS.MAP;
@@ -102,27 +102,27 @@
     const lx = camT.x, w = TG.clamp(0.5 + (zoneX - lx) / 9, 0, 1), ws = [w * w * (3 - 2 * w), 0]; ws[1] = 1 - ws[0];
     for (let t = 0; t < 2; t++) {
       const v = castleV[t], lit = v ? v.lit / LAYERS : 1, g = v && v.dead ? 0 : ws[t] * (0.35 + 0.65 * lit);
-      MU.bus[t].g.gain.setTargetAtTime(Math.max(0.06 * lit * (v && v.dead ? 0 : 1), g), AC.currentTime, 0.12); // 상대 구역에서도 아주 작게는 들림
-      MU.bus[t].f.frequency.setTargetAtTime(500 + 15500 * lit * lit, AC.currentTime, 0.2);                  // 스피커 떨어질수록 먹먹
+      MU.bus[t].g.gain.setTargetAtTime(Math.max(0.06 * lit * (v && v.dead ? 0 : 1), g), AC.currentTime, 0.12);
+      MU.bus[t].f.frequency.setTargetAtTime(500 + 15500 * lit * lit, AC.currentTime, 0.2);
     }
   }
   let zoneV = null;
 
-  // ───────── 장면 ─────────
+
   function toon(color, o) { return R().toon(Object.assign({ color, rim: 0.45, spec: 0.25, gain: 1.05 }, o || {})); }
   function mesh(geo, mat, ol) { const m = new T.Mesh(geo, mat); m.castShadow = true; m.userData.ol = ol === false ? 0 : (ol || 1.12); return m; }
   function outlineAll(root) { const L = []; root.traverse((o) => { if (o.isMesh && o.userData.ol) L.push(o); }); L.forEach((o) => { R().addOutline(o, o.userData.ol); o.userData.ol = 0; }); }
 
-  // ───────── 그림 (대표 12-07: 맵·관객 새 그림으로, 퀄리티 올려) ─────────
-  // 카메라는 옆으로만 따라가고 돌지 않음 → 카메라 쪽을 보는 그림판(2.5D).
+
+
   const FEST = {}, FA = { stage0: 1024 / 696, stage1: 1024 / 625, spk: 210 / 512, booth: 512 / 435, truss: 183 / 512, gate: 768 / 454, flag: 243 / 384, truck: 511 / 512, fan0: 177 / 256, fan1: 166 / 256, fan2: 145 / 256, fan3: 167 / 256, fan4: 193 / 256, fan5: 200 / 256 };
   const CAMQ = (() => { const c = new T.PerspectiveCamera(); c.position.set(0, 30, 25); c.lookAt(0, 0, -1.5); return c.quaternion.clone(); })();
   const CUP = new T.Vector3(0, 1, 0).applyQuaternion(CAMQ), CNR = new T.Vector3(0, 0, 1).applyQuaternion(CAMQ);
   function festLoad() {
-    const L = new T.TextureLoader(); $('ldp').textContent = '무대 꾸미는 중…'; // 12-10 검토 I: 100% 에서 멈춘 것처럼 보였음
+    const L = new T.TextureLoader(); $('ldp').textContent = '무대 꾸미는 중…';
     return Promise.all(Object.keys(FA).concat(['grass', 'tg_cobble', 'tg_checker', 'tg_emblem']).map((n) => new Promise((ok) => L.load('img/fest/' + n + (n === 'grass' ? '.jpg' : '.webp'), (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; FEST[n] = t; ok(); }, undefined, () => ok()))));
   }
-  // 진짜 입체 모델(GLB) — 관객 6종·조명 트러스·푸드트럭
+
   const MDL = {}, MDLF = { fan0: '10_fan1', fan1: '11_fan2', fan2: '12_fan3', fan3: '13_fan4', fan4: '14_fan5', fan5: '15_fan6', fan6: '16_fan7', fan7: '17_fan8', fan8: '18_fan9', arch: '19_arch', truss: '05_truss', truck: '08_truck', spk: '03_speaker', stage0: '01_stage_blue', stage1: '02_stage_purple', booth: '04_booth', gate: '06_gate', flag: '07_flag' };
   function mdlLoad() {
     const L = new T.GLTFLoader();
@@ -140,42 +140,42 @@
   }
   function mdlPut(n, h, x, z, yaw) { if (!MDL[n]) return null; const m = new T.Mesh(MDL[n].geo, MDL[n].mat); m.scale.setScalar(h); m.position.set(x, 0, z); m.rotation.y = yaw || 0; m.castShadow = true; scene.add(m); return m; }
   const festMat = (n, c) => new T.MeshBasicMaterial({ map: FEST[n] || null, alphaTest: 0.45, color: c === undefined ? 0xfff0f2 : c, toneMapped: false, side: T.DoubleSide });
-  function festBoard(n, h, x, z, par, y) { // 바닥 가운데가 기준점, 높이 h
+  function festBoard(n, h, x, z, par, y) {
     const g = new T.PlaneGeometry(h * FA[n], h); g.translate(0, h / 2, 0);
     const m = new T.Mesh(g, festMat(n)); m.quaternion.copy(CAMQ); m.position.set(x, y || 0, z); (par || scene).add(m); return m;
   }
   function blob(x, z, r, par) { const m = new T.Mesh(new T.CircleGeometry(r, 24), new T.MeshBasicMaterial({ color: 0x3a2850, transparent: true, opacity: 0.2, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.y = 0.55; m.position.set(x, 0.035, z); (par || scene).add(m); return m; }
-  const onArt = (x, z, v, n) => new T.Vector3(x, 0, z).addScaledVector(CUP, v).addScaledVector(CNR, n); // 그림판 위 높이 v, 카메라 쪽으로 n
+  const onArt = (x, z, v, n) => new T.Vector3(x, 0, z).addScaledVector(CUP, v).addScaledVector(CNR, n);
 
-  // ───────── 해 질 녘 뮤직 페스티벌 맵 (대표 12-07: 맵은 뮤직 페스티벌 느낌 · 성 대신 무대) ─────────
+
   let crowd = null;
   function buildGround() {
     const M = PS.MAP;
-    // 하늘: 노을 그라데이션
-    scene.background = R().canvasTex(16, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7f86d8'); gr.addColorStop(0.45, '#e7a2c4'); gr.addColorStop(0.8, '#ffc79a'); gr.addColorStop(1, '#ffe0b0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }); // 12-10 대표 「에코제로 스타일로」: 톱니골 노을
+
+    scene.background = R().canvasTex(16, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7f86d8'); gr.addColorStop(0.45, '#e7a2c4'); gr.addColorStop(0.8, '#ffc79a'); gr.addColorStop(1, '#ffe0b0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
     scene.fog.color.set(0xf0b7a8); R().renderer.setClearColor(0xf0b7a8);
     R().hemi.color.set(0xffe2f0).multiplyScalar(0.9); R().hemi.groundColor.set(0xb08cc8).multiplyScalar(0.8); R().sun.color.set(0xffd2a8);
     const CONF = ['#ff5fa2', '#ffd23f', '#46c8ff', '#7dffb0', '#a46bff', '#ff8a3d'];
     const tex = R().canvasTex(2048, 1024, (g, w, h) => {
       g.fillStyle = '#e39a6e'; g.fillRect(0, 0, w, h);
-      const gi = FEST.tg_cobble && FEST.tg_cobble.image; if (gi) { for (let x = 0; x < w; x += 150) for (let y = 0; y < h; y += 150) g.drawImage(gi, x, y, 150, 150); g.fillStyle = 'rgba(120,70,60,0.12)'; g.fillRect(0, 0, w, h); } // 12-10 톱니골 돌바닥(그림)
+      const gi = FEST.tg_cobble && FEST.tg_cobble.image; if (gi) { for (let x = 0; x < w; x += 150) for (let y = 0; y < h; y += 150) g.drawImage(gi, x, y, 150, 150); g.fillStyle = 'rgba(120,70,60,0.12)'; g.fillRect(0, 0, w, h); }
       const zy = (z) => h / 2 + (z / 45) * (h / 2);
-      // 바닥 매트(관객 구역 바닥판): 연보라 판 + 줄눈
+
       const y0 = zy(-M.ZW - 0.8), y1 = zy(M.ZW + 0.8);
       const ci = FEST.tg_checker && FEST.tg_checker.image, cs = 176;
-      if (ci) { g.save(); g.beginPath(); g.rect(0, y0, w, y1 - y0); g.clip(); for (let x = 0; x < w; x += cs) for (let y = y0; y < y1; y += cs) g.drawImage(ci, x, y, cs, cs); g.restore(); g.fillStyle = 'rgba(246,236,222,0.42)'; g.fillRect(0, y0, w, y1 - y0); } // 검토 K: 빨강 안개 친구·흰 고리가 묻혀 더 연하게 // 12-10 톱니골 체크 타일(연하게 — 안개 친구·캐릭터가 묻히지 않게)
+      if (ci) { g.save(); g.beginPath(); g.rect(0, y0, w, y1 - y0); g.clip(); for (let x = 0; x < w; x += cs) for (let y = y0; y < y1; y += cs) g.drawImage(ci, x, y, cs, cs); g.restore(); g.fillStyle = 'rgba(246,236,222,0.42)'; g.fillRect(0, y0, w, y1 - y0); }
       else { g.fillStyle = '#efe0cc'; g.fillRect(0, y0, w, y1 - y0); }
-      for (const yy of [y0, y1]) { const gr = g.createLinearGradient(0, yy - 9, 0, yy + 9); gr.addColorStop(0, '#8a5a1c'); gr.addColorStop(0.35, '#ffd977'); gr.addColorStop(0.65, '#d9a034'); gr.addColorStop(1, '#6e4614'); g.fillStyle = gr; g.fillRect(0, yy - 9, w, 18); g.fillStyle = '#fff1b8'; for (let x = 18; x < w; x += 64) { g.beginPath(); g.arc(x, yy, 3.2, 0, 6.29); g.fill(); } } // 황동 테두리 + 리벳
-      // 가운데 톱니 문장(그림) + 양쪽 작게
+      for (const yy of [y0, y1]) { const gr = g.createLinearGradient(0, yy - 9, 0, yy + 9); gr.addColorStop(0, '#8a5a1c'); gr.addColorStop(0.35, '#ffd977'); gr.addColorStop(0.65, '#d9a034'); gr.addColorStop(1, '#6e4614'); g.fillStyle = gr; g.fillRect(0, yy - 9, w, 18); g.fillStyle = '#fff1b8'; for (let x = 18; x < w; x += 64) { g.beginPath(); g.arc(x, yy, 3.2, 0, 6.29); g.fill(); } }
+
       const ei = FEST.tg_emblem && FEST.tg_emblem.image; if (ei) { const es = (y1 - y0) * 0.6; g.globalAlpha = 0.5; g.drawImage(ei, w / 2 - es / 2, h / 2 - es / 2, es, es); g.globalAlpha = 0.3; for (const ex of [0.27, 0.73]) g.drawImage(ei, w * ex - es * 0.22, h / 2 - es * 0.22, es * 0.44, es * 0.44); g.globalAlpha = 1; }
       else { g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillText('ECHO ZERO', w / 2, h / 2); }
-      // 꽃가루
+
       for (let i = 0; i < 260; i++) { g.fillStyle = CONF[i % CONF.length]; g.globalAlpha = 0.5; g.fillRect(TG.fr() * w, TG.fr() * h, 6, 4); } g.globalAlpha = 1;
     });
     const ground = new T.Mesh(new T.PlaneGeometry(170, 90), new T.MeshLambertMaterial({ map: tex }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-    // 관객 펜스(쇠 울타리 + 팀 색 천)
-    const metal = toon(0xe0ad48, { spec: 0.7, gain: 1.08 }), fence = new T.Group(); // 12-10 황동
+
+    const metal = toon(0xe0ad48, { spec: 0.7, gain: 1.08 }), fence = new T.Group();
     const pm = [toon(0x46c8ff, { spec: 0.2, gain: 1.0 }), toon(0xa46bff, { spec: 0.2, gain: 1.0 })], panes = [];
     for (const side of [-1, 1]) {
       const z = side * (M.ZW + 1.6);
@@ -186,8 +186,8 @@
       const rail = mesh(new T.CylinderGeometry(0.06, 0.06, 2 * M.L - 12, 6), metal, false); rail.rotation.z = Math.PI / 2; rail.position.set(0, 1.35, z); fence.add(rail);
     }
     scene.add(fence);
-    // 소리 구역: 바닥에 팀 색 판 두 장이 경계(zoneX)에서 만남 + 경계에 박자 맞춰 일렁이는 소리 벽
-    const zm = (c) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.16, depthWrite: false }); // 12-10 체크 타일 색이 보이게 0.26→0.16
+
+    const zm = (c) => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.16, depthWrite: false });
     const za = new T.Mesh(new T.PlaneGeometry(1, 2 * M.ZW + 1.6), zm(0x46c8ff)), zb = new T.Mesh(new T.PlaneGeometry(1, 2 * M.ZW + 1.6), zm(0xa46bff));
     [za, zb].forEach((o) => { o.rotation.x = -Math.PI / 2; o.position.y = 0.03; o.renderOrder = 1; scene.add(o); });
     const wt = R().canvasTex(64, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(70,200,255,0)'); gr.addColorStop(0.45, 'rgba(70,200,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(164,107,255,0.9)'); gr.addColorStop(1, 'rgba(164,107,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -195,7 +195,7 @@
     const wall = new T.Mesh(new T.PlaneGeometry(2 * M.ZW + 1.6, 3.2), new T.MeshBasicMaterial({ map: wt, transparent: true, opacity: 0.3, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
     wall.geometry.translate(0, 1.6, 0); wall.rotation.y = Math.PI / 2; scene.add(wall);
     zoneV = { a: za, b: zb, wall, panes, pm };
-    // 관객(팬): 몸·머리 인스턴스 — 박자에 맞춰 통통(그림만)
+
     const N = 150, KN = MDL.fan8 ? 9 : 6, kinds = [];
     for (let k = 0; k < KN; k++) { const n = 'fan' + k, hh = 2.4, d3 = MDL[n]; let g; if (d3) { g = d3.geo.clone(); g.scale(hh, hh, hh); } else { g = new T.PlaneGeometry(hh * FA[n], hh); g.translate(0, hh / 2, 0); } const im = new T.InstancedMesh(g, d3 ? d3.mat : festMat(n, 0xfff4f4), Math.ceil(N / KN) + 2); im.userData.d3 = !!d3; im.userData.yMax = d3 && d3.fl ? 0.2 : 0.9; im.castShadow = !!d3; im.frustumCulled = false; scene.add(im); kinds.push(im); }
     const fans = [], kc = new Array(KN).fill(0);
@@ -205,18 +205,18 @@
     }
     kinds.forEach((im, k) => { im.count = kc[k]; });
     crowd = { fans, kinds, mt: new T.Matrix4(), q: new T.Quaternion(), qz: new T.Quaternion(), qy: new T.Quaternion(), yx: new T.Vector3(0, 1, 0), pv: new T.Vector3(), sv: new T.Vector3(), zx: new T.Vector3(0, 0, 1) };
-    // 조명 타워 + 풍선 + 깃발
-    const zr = -(M.ZW + 12.5); // 화면 위쪽(먼 쪽)만 — 앞쪽은 카메라를 가림
+
+    const zr = -(M.ZW + 12.5);
     [['truss', 11, -31], ['flag', 7, -25], ['truck', 5.6, -18.5], ['spk', 7, -10], ['spk', 7, 10], ['truck', 5.6, 18.5], ['flag', 7, 25], ['truss', 11, 31]].forEach(([n, hh, x], i) => { const z = zr + (i % 2) * 1.4; if (MDL[n]) { mdlPut(n, n === 'flag' ? hh * 1.1 : hh, x, z, n === 'truck' ? -Math.sign(x) * 0.5 : n === 'flag' ? 0 : 0.3); blob(x, z, hh * (n === 'truck' ? 0.8 : 0.3)); } else { festBoard(n, hh, x, z); blob(x, z + 0.4, hh * FA[n] * 0.55); } });
     if (MDL.arch) { for (const ax of [-14.2, 14.2]) { mdlPut('arch', 7.5 / MDL.arch.w, ax, zr + 2.2, -Math.sign(ax) * 0.25); blob(ax, zr + 2.2, 3.8); } }
     if (MDL.gate) { mdlPut('gate', 15 / MDL.gate.w, 0, zr - 3, 0); blob(0, zr - 3, 7.5); } else { festBoard('gate', 9.5, 0, zr - 3); blob(0, zr - 2.6, 7); }
-    // 12-10 톱니골 마을(광장과 같은 3D): 위쪽 먼 줄에 집·가게, 가운데 문 뒤 시계탑, 위 울타리 따라 가로등, 관객 사이 상자·스피커. 앞쪽(카메라 쪽)엔 높은 것 X
+
     const TM = TG.M || {}, put3 = (P, x, z, yaw, k) => { if (!P || !P.geo) return null; const m = new T.Mesh(P.geo, P.mat); m.position.set(x, 0, z); m.rotation.y = yaw || 0; if (k) m.scale.setScalar(k); m.castShadow = true; m.userData.ol = 1.0; scene.add(m); return m; };
-    for (let i = 0, x = -64; x <= 64; x += 12.5, i++) { if (Math.abs(x) < 9) continue; put3(i % 2 ? TM.shop : TM.house, x + (i % 3) * 0.8, -(M.ZW + 11.8) - (i % 2) * 1.2, (i % 2 ? -0.25 : 0.25) * Math.sign(x), 0.6); } // 관객 뒤 가게 줄(카메라가 위에서 봐서 멀리 두면 안 보임)
+    for (let i = 0, x = -64; x <= 64; x += 12.5, i++) { if (Math.abs(x) < 9) continue; put3(i % 2 ? TM.shop : TM.house, x + (i % 3) * 0.8, -(M.ZW + 11.8) - (i % 2) * 1.2, (i % 2 ? -0.25 : 0.25) * Math.sign(x), 0.6); }
     if (TM.lamp) for (let x = -M.L + 10; x <= M.L - 10; x += 11) put3(TM.lamp, x, -(M.ZW + 2.3), 0, 0.62);
     if (TM.crate) for (const [x, sd] of [[-34, -1], [-20, 1], [-6, -1], [8, 1], [22, -1], [36, 1]]) put3(TM.crate, x, sd * (M.ZW + 10.8), 0.4 * sd, 0.75);
     if (TM.speaker) for (const x of [-40, -24, 24, 40]) put3(TM.speaker, x, -(M.ZW + 9.6), 0, 0.85);
-    // 하늘 빔(관객석 뒤 서치라이트) — 그림만
+
     sweep = [];
     for (const x of [-30, -10, 10, 30]) {
       const beam = new T.Mesh(new T.CylinderGeometry(0.4, 3.2, 40, 16, 1, true), new T.MeshBasicMaterial({ color: x < 0 ? 0x9fe6ff : 0xd2b6ff, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
@@ -225,30 +225,30 @@
   }
   let sweep = [];
 
-  // 무대: 데크 + 트러스 + LED 화면 + DJ 부스 + 양쪽 매달린 스피커 레이어(라인 어레이) + 무빙 빔. 앞은 길 쪽(+x 로 만들고 팀 1 은 돌림)
+
   const LAYERS = 6;
   function buildCastle(team) {
     const M = PS.MAP, x = PS.castleX(team), root = new T.Group(), g = new T.Group(); root.position.set(x, 0, 0); root.add(g);
-    g.rotation.y = team === 1 ? Math.PI + 0.55 : -0.55; // 앞(길 쪽)을 카메라 쪽으로 조금 틀어 LED 화면이 보이게
+    g.rotation.y = team === 1 ? Math.PI + 0.55 : -0.55;
     const tc = TEAM[team].c, deckM = toon(0x2e2a44, { spec: 0.2 }), trussM = toon(0xd8dbe6, { spec: 0.7 }), boxM = toon(0x24222f, { spec: 0.35 });
     const deck = mesh(new T.BoxGeometry(7.5, 1.3, 11), deckM); deck.position.set(-1.6, 0.65, 0); g.add(deck);
     const skirt = new T.Mesh(new T.BoxGeometry(0.12, 0.5, 11), new T.MeshBasicMaterial({ color: tc })); skirt.position.set(2.18, 0.75, 0); g.add(skirt);
     const step = mesh(new T.BoxGeometry(1.2, 0.6, 3), deckM); step.position.set(2.7, 0.3, 0); g.add(step);
-    // 트러스(기둥 4 + 위 빔 3)
+
     for (const [tx, tz] of [[-5, -5.2], [-5, 5.2], [1.8, -5.2], [1.8, 5.2]]) { const c = mesh(new T.BoxGeometry(0.45, 10, 0.45), trussM); c.position.set(tx, 5, tz); g.add(c); }
     const b1 = mesh(new T.BoxGeometry(0.5, 0.5, 10.9), trussM); b1.position.set(1.8, 10, 0); g.add(b1);
     const b2 = mesh(new T.BoxGeometry(0.5, 0.5, 10.9), trussM); b2.position.set(-5, 10, 0); g.add(b2);
     for (const tz of [-5.2, 5.2]) { const b = mesh(new T.BoxGeometry(7.3, 0.5, 0.5), trussM); b.position.set(-1.6, 10, tz); g.add(b); }
-    // LED 화면(팀 색 + 캐릭터 이름) — 화면 글은 판 시작 때 setScreen
+
     const scrC = document.createElement('canvas'); scrC.width = 512; scrC.height = 288;
     const scrT = new T.CanvasTexture(scrC); scrT.colorSpace = T.SRGBColorSpace;
     const screen = new T.Mesh(new T.PlaneGeometry(8.6, 4.8), new T.MeshBasicMaterial({ map: scrT, toneMapped: false })); screen.rotation.y = Math.PI / 2; screen.position.set(-4.9, 5.6, 0); g.add(screen);
     const frame = mesh(new T.BoxGeometry(0.3, 5.2, 9.0), boxM); frame.position.set(-5.1, 5.6, 0); g.add(frame);
-    // DJ 부스
+
     const booth = mesh(new T.BoxGeometry(1.5, 1.2, 3.4), boxM); booth.position.set(-0.6, 1.9, 0); g.add(booth);
     const bf = new T.Mesh(new T.PlaneGeometry(3.2, 0.9), new T.MeshBasicMaterial({ color: tc, toneMapped: false })); bf.rotation.y = Math.PI / 2; bf.position.set(0.16, 1.9, 0); g.add(bf);
     const deckTop = mesh(new T.BoxGeometry(1.1, 0.12, 3.0), toon(0x111018)); deckTop.position.set(-0.6, 2.56, 0); g.add(deckTop);
-    // DJ 장비: 플레이어 2대(돌아가는 판) + 가운데 믹서(노브·페이더) + 노트북
+
     const cdjM = toon(0x1a1924, { spec: 0.5 }), plats = [];
     for (const tz of [-0.95, 0.95]) {
       const cdj = mesh(new T.BoxGeometry(0.9, 0.16, 0.85), cdjM); cdj.position.set(-0.6, 2.7, tz); g.add(cdj);
@@ -262,12 +262,12 @@
     const knobs = [];
     for (let k = 0; k < 6; k++) { const kn = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.08, 8), new T.MeshBasicMaterial({ color: k % 2 ? 0xffd23f : TEAM[team].light, toneMapped: false })); kn.position.set(-0.85 + (k % 3) * 0.2, 2.86, -0.18 + Math.floor(k / 3) * 0.36); g.add(kn); knobs.push(kn); }
     const lap = mesh(new T.BoxGeometry(0.05, 0.5, 0.7), toon(0xc9ccd8, { spec: 0.6 })); lap.position.set(-1.05, 3.05, 0); lap.rotation.z = 0.35; g.add(lap);
-    // 바닥 서브 우퍼
+
     for (const tz of [-3.6, 3.6]) {
       const s = mesh(new T.BoxGeometry(1.5, 1.5, 1.7), boxM); s.position.set(3.4, 0.75, tz); g.add(s);
       const cone = new T.Mesh(new T.CircleGeometry(0.55, 20), new T.MeshBasicMaterial({ color: 0x55507a })); cone.rotation.y = Math.PI / 2; cone.position.set(4.16, 0.75, tz); g.add(cone);
     }
-    // 매달린 스피커 레이어(양쪽 6칸씩) — 무대 기운에 따라 아래 칸부터 「쿵」 떨어지며 꺼짐
+
     const spk = [];
     for (const tz of [-6.4, 6.4]) {
       for (let i = 0; i < LAYERS; i++) {
@@ -279,7 +279,7 @@
       }
       const chain = mesh(new T.CylinderGeometry(0.05, 0.05, 0.8, 5), trussM, false); chain.position.set(1.6, 9.8, tz); g.add(chain);
     }
-    // 무빙 라이트 빔 4개
+
     const beams = [];
     for (const tz of [-3.6, -1.2, 1.2, 3.6]) {
       const bm = new T.Mesh(new T.CylinderGeometry(0.12, 1.0, 14, 14, 1, true), new T.MeshBasicMaterial({ color: tz < 0 ? tc : TEAM[team].light, transparent: true, opacity: 0.12, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
@@ -287,17 +287,17 @@
       const head = mesh(new T.BoxGeometry(0.5, 0.45, 0.5), boxM); head.position.set(1.8, 9.55, tz); g.add(head);
       beams.push(hold);
     }
-    // 무대 둘레 회복 원(내 무대 앞에서 기운 회복)
+
     const home = new T.Mesh(new T.RingGeometry(M.HOME - 0.35, M.HOME, 64), new T.MeshBasicMaterial({ color: tc, transparent: true, opacity: 0.75, depthWrite: false }));
-    { const hb = new T.Mesh(new T.RingGeometry(M.HOME - 0.5, M.HOME + 0.15, 64), new T.MeshBasicMaterial({ color: 0x1b1424, transparent: true, opacity: 0.35, depthWrite: false })); hb.rotation.x = -Math.PI / 2; hb.position.y = 0.025; hb.userData.homeBack = 1; home.userData.back = hb; } // 검토 K: 체크 타일 위 구역 원 테두리
+    { const hb = new T.Mesh(new T.RingGeometry(M.HOME - 0.5, M.HOME + 0.15, 64), new T.MeshBasicMaterial({ color: 0x1b1424, transparent: true, opacity: 0.35, depthWrite: false })); hb.rotation.x = -Math.PI / 2; hb.position.y = 0.025; hb.userData.homeBack = 1; home.userData.back = hb; }
     home.rotation.x = -Math.PI / 2; home.position.y = 0.04; root.add(home); root.add(home.userData.back);
     scene.add(root); outlineAll(g);
-    // 무대 그림으로 바꿈 — 코드 무대는 숨기고 무빙 빔만 남김
+
     g.children.forEach((o) => { if (!beams.includes(o)) o.visible = false; });
     const sz = -3.2, sh = 12.5, sw = sh * FA['stage' + team];
     const S3 = MDL['stage' + team]; let bossP = onArt(0, sz, sh * 0.2, 1.2);
     screen.removeFromParent(); screen.rotation.set(0, 0, 0); screen.visible = true; root.add(screen);
-    if (S3) { // 진짜 3D 무대
+    if (S3) {
       const H3 = sw * 0.92 / S3.w, D3 = H3 * S3.d, cz = sz - 1.6, st = new T.Mesh(S3.geo, S3.mat); st.scale.setScalar(H3); st.position.set(0, 0, cz); st.castShadow = st.receiveShadow = true; root.add(st);
       blob(0, cz, sw * 0.55, root);
       screen.scale.set(sw * 0.36 / 8.6, sh * 0.27 / 4.8, 1); screen.position.set(0, H3 * 0.47, cz - D3 * 0.3); screen.rotation.x = -0.2;
@@ -310,10 +310,10 @@
     }
     const SH0 = 1.25, sg = new T.PlaneGeometry(SH0 * 2.0, SH0); sg.translate(0, SH0 / 2, 0);
     const K3 = MDL.spk, st3 = MDL['stage' + team];
-    if (K3 && st3) { // 3D 스피커 탑을 가로로 6조각 — 칸마다 따로 떨어짐
+    if (K3 && st3) {
       const Ht = 7.2, band = Ht / LAYERS, H3 = sw * 0.92 / st3.w, cz = sz - 1.6;
       if (!K3.bands) { const ng = K3.geo.toNonIndexed(), P0 = ng.attributes.position, keys = Object.keys(ng.attributes), parts = []; for (let b = 0; b < LAYERS; b++) parts.push(keys.reduce((o, k) => (o[k] = [], o), {}));
-        // 칸 경계를 넘는 큰 삼각형은 잘게 나눠서(가는 조각 선이 안 남게) 칸에 넣음
+
         const thr = 0.12 / LAYERS, rd = (t, q) => keys.map((k) => { const A = ng.attributes[k], o = (t + q) * A.itemSize; return Array.from(A.array.slice(o, o + A.itemSize)); });
         const mid = (u, w) => u.map((arr, i) => arr.map((x, c) => (x + w[i][c]) / 2)), Y = (v) => v[keys.indexOf('position')][1];
         const put = (V, dep) => { const ys = V.map(Y), ext = Math.max(...ys) - Math.min(...ys);
@@ -348,7 +348,7 @@
     g.font = 'bold 96px sans-serif'; g.fillText(name, w / 2, 190); g.font = 'bold 30px sans-serif'; g.fillText(team === 0 ? '내 무대' : '상대 무대', w / 2, 250);
     v.scrT.needsUpdate = true; v.name = name;
   }
-  // 무대 위 DJ = 그 캐릭터 던전의 보스(js/looks*.js 보스 모양 그대로) — 대표 12-07 아이디어
+
   const BOSS_TINT = { sefo_dome: 0x77729a, woad_skate: 0xff8a6a };
   function makeBossDJ(v, team, heroId) {
     if (v.boss) { v.boss.root.removeFromParent(); v.boss = null; }
@@ -361,27 +361,27 @@
     const boss = mesh(bg, bm, 1.06); body.add(boss);
     let parts = null;
     try { const pg = TG.LOOKS.build(did, 'parts'); const pm = R().toon({ color: 0xffffff, rim: 0.45, spec: 0.4, gain: 1.1 }); pm.vertexColors = true; parts = mesh(pg, pm, 1.06); body.add(parts); } catch (e) { parts = null; }
-    // 눈(던전에서는 셰이더 얼굴 — 여기선 공 두 개)
-    const stood = did === 'woad_skate'; // 오드 보드: 던전에선 45° 누운 데크(밑판 = 얼굴) → +45° 돌려 세로로 세움(얼굴이 길 쪽)
-    const S2 = Math.SQRT1_2; // 데크 축 BD=(0,.71,-.71), 밑판 법선 BN=(0,.71,.71) (looks_res5.js)
+
+    const stood = did === 'woad_skate';
+    const S2 = Math.SQRT1_2;
     const c = stood ? [0, 2.6 + 0.1 * S2, -0.07 + 0.1 * S2] : (L.bossC || [0, bb.max.y * 0.7, bb.max.z]);
-    const fz = stood ? 0 : bb.max.z, nz = stood ? [0, S2 * 0.25, S2 * 0.25] : [0, 0, 0.25]; // 눈알 → 동자 방향
+    const fz = stood ? 0 : bb.max.z, nz = stood ? [0, S2 * 0.25, S2 * 0.25] : [0, 0, 0.25];
     if (!minGeo.eye) { minGeo.eye = new T.SphereGeometry(0.2, 12, 10); minGeo.pup = new T.SphereGeometry(0.11, 10, 8); minMat.eye = toon(0xffffff, { spec: 0.6 }); minMat.pup = new T.MeshBasicMaterial({ color: 0x20183a }); }
     for (const sd of [-1, 1]) {
       const ez = stood ? c[2] : fz + 0.05, ey = c[1];
       const e = new T.Mesh(minGeo.eye, minMat.eye); e.position.set(c[0] + sd * 0.45, ey, ez); e.scale.setScalar(1.6); body.add(e);
       const p = new T.Mesh(minGeo.pup, minMat.pup); p.position.set(c[0] + sd * 0.45, ey + nz[1], ez + nz[2]); p.scale.setScalar(1.6); body.add(p);
     }
-    // 헤드폰(세운 보드는 코 쪽 끝 = 머리)
+
     const hr = stood ? 1.0 : sz.x * 0.42, hy = stood ? [0, 2.25 + 2.6 * S2, -2.6 * S2] : [0, bb.max.y + 0.05, 0];
     const hp = new T.Mesh(new T.TorusGeometry(hr, 0.12, 8, 24, Math.PI), toon(0x22202e)); hp.position.set(hy[0], hy[1], hy[2]); if (stood) hp.rotation.x = -Math.PI / 4; body.add(hp);
     for (const sd of [-1, 1]) { const cup = mesh(new T.CylinderGeometry(0.35, 0.35, 0.3, 14), toon(TEAM[team].c)); cup.rotation.z = Math.PI / 2; cup.position.set(sd * hr, hy[1] - 0.3 * (stood ? S2 : 1), hy[2] + (stood ? 0.3 * S2 : 0)); body.add(cup); }
-    const flat = !stood && sz.y < Math.max(sz.x, sz.z) * 0.6; // 납작한 보스는 뒤로 세워 DJ 자세
+    const flat = !stood && sz.y < Math.max(sz.x, sz.z) * 0.6;
     if (flat) { body.rotation.x = -1.15; root.scale.setScalar(3.4 / Math.max(sz.x, sz.z)); }
     else if (stood) { body.rotation.x = Math.PI / 4; root.scale.setScalar(5.0 / 6.4); }
     else root.scale.setScalar(k);
     let by = -bb.min.y; if (stood) { body.updateMatrixWorld(true); const b2 = new T.Box3().setFromObject(body); by = -b2.min.y; }
-    body.position.y = flat ? sz.z * 0.45 : by; root.rotation.y = 0; // 앞(+z) → 카메라 쪽(무대 그림 위)
+    body.position.y = flat ? sz.z * 0.45 : by; root.rotation.y = 0;
     root.position.copy(v.bossP); v.g.add(root); outlineAll(body);
     v.boss = { root, body, parts, spin: L.spin !== false, k, flat, y0: body.position.y, rx0: body.rotation.x, name: (L.names && L.name) || '' };
   }
@@ -396,7 +396,7 @@
     const hpk = S.castles[t].hp / CM();
     v.shake = Math.max(0, v.shake - dt); v.flick = Math.max(0, v.flick - dt);
     v.g.position.x = PS.castleX(t) + (v.shake > 0 ? Math.sin(now * 90) * 0.15 : 0);
-    // 스피커 레이어: 남은 기운만큼 켜짐 — 줄면 아래 칸부터 떨어짐(양쪽 같이)
+
     const want = Math.ceil(hpk * LAYERS - 1e-6);
     while (v.lit > want) {
       v.lit--;
@@ -409,12 +409,12 @@
       if (s.lg.position.y <= 0.45) { s.lg.position.y = 0.45; if (s.vy < -6) { s.vy = -s.vy * 0.25; } else { s.vy = 0; s.fall = -2; s.gone = 0; } }
     }
     for (const s of v.spk) if (s.fall === -2 && s.lg.visible) { s.gone += dt; if (s.gone > 1.1) { s.lg.visible = false; const wp = s.lg.getWorldPosition(tv2); ring(wp.x, wp.z, 0xffffff, 0.3, 2.2, 0.35, 0.4); popText(wp.x, 1.5, wp.z, '퐁!', '#ffffff', 16); } }
-    // 화면 깜빡임·빔
+
     const beat = Math.abs(Math.sin(now * Math.PI * 2.13));
     if (!v.dead && hpk <= 0) { v.dead = true; setScreen(v, t, '', true); v.beams.forEach((b) => { b.visible = false; }); confetti(PS.castleX(t)); hype(6); }
     v.screen.material.color.setScalar(v.dead ? 1 : v.flick > 0 ? 0.55 + 0.45 * Math.abs(Math.sin(now * 60)) : 0.85 + 0.15 * beat);
     v.beams.forEach((b, i) => { b.rotation.z = Math.sin(now * 1.3 + i * 1.7) * 0.5 - 0.25; b.rotation.x = Math.cos(now * 1.1 + i) * 0.35; });
-    // 박자(128): 켜진 스피커·우퍼 쿵쿵 + 무대 앞 소리 물결(이펙트) — 꺼진 무대는 멈춤
+
     const bt = now * 128 / 60, bn = Math.floor(bt), ph = bt - bn, pump = v.dead ? 0 : Math.max(0, 1 - ph * 4);
     for (const s of v.spk) if (s.on) s.lg.scale.set(1 + pump * 0.07, 1 + pump * 0.05, 1 + pump * 0.04);
     v.subs.forEach((o) => o.scale.setScalar(1 + pump * 0.08 * (v.lit / LAYERS)));
@@ -426,7 +426,7 @@
     }
     v.plats.forEach((p, i) => { p.rotation.y += dt * (v.dead ? 0 : 3.5 + i); });
     v.knobs.forEach((kn, i) => { kn.scale.y = v.dead ? 0.3 : 0.6 + Math.abs(Math.sin(now * 3 + i)) * 0.8; });
-    // 보스 DJ: 박자에 고개 까딱·몸 들썩, 부품 돌기 / 무대가 꺼지면 시무룩
+
     if (v.boss) {
       const B = v.boss, win = (S.castles[t].hp - S.castles[1 - t].hp) / CM();
       if (v.dead) { B.body.rotation.x += (B.rx0 + 0.35 - B.body.rotation.x) * Math.min(1, dt * 3); B.body.scale.y += (0.8 - B.body.scale.y) * Math.min(1, dt * 3); B.body.position.x = 0; }
@@ -447,7 +447,7 @@
     }
     beep(660, 0.2, 'triangle', 0.06); setTimeout(() => beep(880, 0.3, 'triangle', 0.06), 160);
   }
-  // 관객: 무대가 멀쩡한(더 신나는) 쪽으로 몰려감 + 사건 때 점프점프 (대표 12-07)
+
   let hypeT = 0, leanSaid = 0, lastT = 0;
   function hype(t) { hypeT = Math.max(hypeT, t || 2.5); }
   function syncCrowd(now) {
@@ -455,7 +455,7 @@
     const dt = Math.min(0.1, lastT ? now - lastT : 0.016); lastT = now;
     const { fans, kinds, mt } = crowd, beat = now * 2.13 * Math.PI * 2;
     hypeT = Math.max(0, hypeT - dt);
-    const lean = S ? (S.castles[0].hp - S.castles[1].hp) / CM() : 0; // + 면 내 무대가 더 멀쩡 → 왼쪽으로
+    const lean = S ? (S.castles[0].hp - S.castles[1].hp) / CM() : 0;
     if (S && running) { const side = lean > 0.12 ? 1 : lean < -0.12 ? -1 : 0; if (side && side !== leanSaid) { banner('♪ ' + NAMES[S.heroes[side > 0 ? 0 : 1].id] + ' 노래가 넓어져요! 관객들이 몰려가요', side > 0 ? '#9fe6ff' : '#d2b6ff'); hype(2); } leanSaid = side; }
     const M = PS.MAP, amp = hypeT > 0 ? 2.4 : 1;
     for (let i = 0; i < fans.length; i++) {
@@ -463,7 +463,7 @@
       const tx = TG.clamp(f.hx - lean * 30 * f.loyal, -M.L + 7, M.L - 7);
       const d = tx - f.x, step = Math.sign(d) * Math.min(Math.abs(d), f.sp * dt); f.x += step;
       const run = Math.abs(d) > 0.5;
-      // 점프: 평소 박자에 통통, 사건 때 크게 점프점프
+
       if (f.y <= 0 && f.vy <= 0) { f.y = 0; const want = hypeT > 0 ? 1 : (Math.sin(beat * 0.5 + f.ph) > 0.92 ? 1 : 0); if (want && !run) f.vy = (hypeT > 0 ? 6.5 + f.hop * 3 : 2.2 + f.hop * 1.5); }
       f.vy -= 22 * dt; f.y = Math.max(0, f.y + f.vy * dt);
       const y = f.y + (run ? Math.abs(Math.sin(now * 14 + f.ph)) * 0.25 : 0);
@@ -477,7 +477,7 @@
   }
 
 
-  // 안개 친구(웨이브): 그 편 캐릭터의 던전 몬스터(js/looks*.js 모양 그대로 — 작은 = 1층 A, 큰 = 2층 B) + 눈 + 팀 색 발밑 원
+
   const DUN = { sefo: 'sefo_dome', woad: 'woad_skate' };
   const LBASE = { bubble: 0x9c98b8, clump: 0x8c88ac, echo: 0x6f94e4 };
   const minGeo = {}, minMat = {};
@@ -487,7 +487,7 @@
     if (!minGeo[key]) {
       const g = TG.LOOKS.build(did, slot); g.computeBoundingBox();
       const bb = g.boundingBox, sz = bb.getSize(new T.Vector3()), c = bb.getCenter(new T.Vector3());
-      const k = 2 / Math.max(sz.x, sz.z, sz.y * 0.8); // 폭 2(반지름 1) 기준으로 맞춤
+      const k = 2 / Math.max(sz.x, sz.z, sz.y * 0.8);
       g.translate(-c.x, -bb.min.y, -c.z); g.scale(k, k, k); g.computeBoundingBox(); g.computeBoundingSphere();
       TG.R.addOutlineNormals(g);
       minGeo[key] = g;
@@ -506,14 +506,14 @@
       const e = new T.Mesh(minGeo.eye, minMat.eye); e.position.set(sd * r * 0.3, ey, fz); e.scale.setScalar(Math.max(0.8, r)); face.add(e);
       const p = new T.Mesh(minGeo.pup, minMat.pup); p.position.set(sd * r * 0.3, ey, fz + 0.12 * Math.max(0.8, r)); p.scale.setScalar(Math.max(0.8, r)); face.add(p);
     }
-    face.rotation.y = PS.sgn(m.team) > 0 ? Math.PI / 2 : -Math.PI / 2; // 앞(+z)이 가는 쪽을 봄
+    face.rotation.y = PS.sgn(m.team) > 0 ? Math.PI / 2 : -Math.PI / 2;
     body.add(face); root.add(body); outlineAll(body);
     const ring = new T.Mesh(minGeo.ring, new T.MeshBasicMaterial({ color: TEAM[m.team].c, transparent: true, opacity: 0.85, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; ring.scale.setScalar(r * 1.25); root.add(ring);
     root.position.set(m.x, 0, m.z); scene.add(root);
     return { root, body, ph: TG.fr() * 6, flash: 0, gauge: null };
   }
 
-  // 캐릭터: 진짜 3D 모델(같은 캐릭터가 양쪽이어도 따로 풂)
+
   function heroView(h) {
     const v = { root: new T.Group(), body: new T.Group(), model: null, mixer: null, act: {}, w: 0, flash: 0, label: null, yaw: PS.sgn(h.team) > 0 ? Math.PI / 2 : -Math.PI / 2, spin: 0 };
     v.root.add(v.body); scene.add(v.root);
@@ -541,7 +541,7 @@
     return v;
   }
 
-  // ───────── 연출 ─────────
+
   const fx = [];
   function ring(x, z, color, r0, r1, dur, y, op) {
     const m = new T.Mesh(new T.RingGeometry(0.86, 1, 56), new T.MeshBasicMaterial({ color, transparent: true, opacity: op || 0.85, depthWrite: false, side: T.DoubleSide }));
@@ -609,7 +609,7 @@
     }
   }
 
-  // ───────── 조작 ─────────
+
   const keys = {}; let atkAuto = true, ultReq = false, joy = { on: false, x: 0, y: 0 };
   addEventListener('keydown', (e) => {
     keys[e.code] = true;
@@ -628,7 +628,7 @@
     const end = (e) => { if (e.pointerId !== pid) return; joy.on = false; joy.x = joy.y = 0; K.style.display = 'none'; pid = null; };
     J.addEventListener('pointerup', end); J.addEventListener('pointercancel', end);
   }
-  const qz = (v) => Math.round(v * 100) / 100; // 입력은 0.01 단위(나중에 주고받을 때 같은 값)
+  const qz = (v) => Math.round(v * 100) / 100;
   function myInput() {
     let mx = 0, mz = 0;
     if (keys.ArrowLeft || keys.KeyA) mx -= 1; if (keys.ArrowRight || keys.KeyD) mx += 1;
@@ -640,7 +640,7 @@
     return inp;
   }
 
-  // ───────── 판 ─────────
+
   const rec = [];
   function start() {
     $('start').style.display = 'none'; $('end').style.display = 'none';
@@ -648,7 +648,7 @@
     for (const v of ents.values()) { scene.remove(v.root); if (v.gauge) v.gauge.remove(); } ents.clear();
     for (let i = 0; i < heroV.length; i++) if (heroV[i]) { scene.remove(heroV[i].root); heroV[i].label.remove(); } heroV.length = 0;
     const seed = TG.Q.seed || ((Date.now() % 1000000) + 1);
-    const other = (id) => (id === 'sefo' ? 'woad' : 'sefo'); // 2:2: 우리 편·상대 둘째는 남은 캐릭터
+    const other = (id) => (id === 'sefo' ? 'woad' : 'sefo');
     const hs = pick.mode === 2 ? [pick.me, pick.bot, other(pick.me), other(pick.bot)] : [pick.me, pick.bot];
     S = PS.create({ seed, heroes: hs, k: hs.map((_, i) => (i === 0 ? 1 : i % 2 ? PS.botK(pick.diff) : 1)) });
     rec.length = 0; rec.seed = seed; sync.lateSaid = false;
@@ -667,12 +667,12 @@
     $('endT').textContent = w === 0 ? '승리! 🎉' : w === 1 ? '아쉬워요! 다시 해 볼까요?' : '비겼어요!';
     $('endD').innerHTML = (S.why === 'castle' ? (w === 0 ? '상대 무대의 스피커가 다 꺼졌어요!' : '내 무대의 스피커가 다 꺼졌어요.') : '시간 끝! 무대 기운이 많은 쪽이 이겨요.') +
       '<br>무대 기운 ' + Math.round(S.castles[0].hp / CM() * 100) + '% : ' + Math.round(S.castles[1].hp / CM() * 100) + '% · 퐁 ' + S.score[0] + ' : ' + S.score[1] + ' · ' + TG.fmtTime(S.t) +
-      (q.has('dev') ? '<br><small style="color:#aaa">시제품 v' + PS.V + ' · 판 지문 ' + PS.hash(S) + ' · ' + NAMES[me.id] + (S.heroes.length > 2 ? '·' + NAMES[S.heroes[2].id] : '') + ' vs ' + NAMES[S.heroes[1].id] + (S.heroes.length > 2 ? '·' + NAMES[S.heroes[3].id] : '') + '(봇 ' + ['쉬움', '보통', '어려움'][pick.diff] + ')</small>' : ''); // 개발용 글은 ?dev 일 때만
+      (q.has('dev') ? '<br><small style="color:#aaa">시제품 v' + PS.V + ' · 판 지문 ' + PS.hash(S) + ' · ' + NAMES[me.id] + (S.heroes.length > 2 ? '·' + NAMES[S.heroes[2].id] : '') + ' vs ' + NAMES[S.heroes[1].id] + (S.heroes.length > 2 ? '·' + NAMES[S.heroes[3].id] : '') + '(봇 ' + ['쉬움', '보통', '어려움'][pick.diff] + ')</small>' : '');
     $('end').style.display = 'flex';
     const v = heroV[0]; if (v && (w === 0 ? v.act.victory || v.act.cheer : null)) (v.act.victory || v.act.cheer).reset().play();
   }
 
-  // ───────── 그리기 맞추기 ─────────
+
   const camT = new T.Vector3(), tv = new T.Vector3(), tv2 = new T.Vector3();
   function place(el, x, y, z) {
     tv.set(x, y, z).project(cam);
@@ -681,7 +681,7 @@
   }
   function sync(dt, alpha) {
     const now = performance.now() / 1000;
-    // 안개 친구
+
     const seen = new Set();
     for (const m of S.minions) {
       seen.add(m.eid);
@@ -697,7 +697,7 @@
       }
     }
     for (const [eid, v] of ents) if (!seen.has(eid)) { scene.remove(v.root); if (v.gauge) v.gauge.remove(); ents.delete(eid); }
-    // 소리 방울
+
     if (!sync.shots) sync.shots = new Map();
     const ss = new Set();
     for (const s of S.shots) {
@@ -713,7 +713,7 @@
       m.position.set(s.x, 1.5, s.z); m.children[0].rotation.z += dt * 10;
     }
     for (const [eid, m] of sync.shots) if (!ss.has(eid)) { scene.remove(m); sync.shots.delete(eid); }
-    // 캐릭터
+
     for (let i = 0; i < S.heroes.length; i++) {
       const h = S.heroes[i], v = heroV[i]; if (!v) continue;
       v.root.visible = h.alive;
@@ -735,12 +735,12 @@
       v.label.style.display = h.alive ? '' : 'none';
       if (h.alive) place(v.label, v.root.position.x, (TG.HEROES[h.id].height || 2.8) * 1.2 + 0.6, v.root.position.z);
     }
-    // 무대·관객
+
     for (let t = 0; t < 2; t++) { syncStage(castleV[t], t, dt, now); $('c' + t).firstElementChild.style.width = (S.castles[t].hp / CM()) * 100 + '%'; }
     syncCrowd(now);
-    // 연출
+
     for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t += dt; const k = Math.min(1, f.t / f.dur); f.up(k); if (k >= 1) { scene.remove(f.m); f.m.geometry.dispose(); f.m.material.dispose(); fx.splice(i, 1); } }
-    // HUD
+
     const me = S.heroes[0];
     $('time').textContent = TG.fmtTime(PS.TIME - S.t); $('score').textContent = '퐁 ' + S.score[0] + ' : ' + S.score[1];
     const hs = $('hearts').children; for (let i = 0; i < 10; i++) { const f = TG.clamp((me.hp - i * 10) / 10, 0, 1); hs[i].firstChild.style.width = f * 100 + '%'; }
@@ -748,14 +748,14 @@
     $('mewave').textContent = '다음 웨이브 ' + Math.ceil(S.waveT) + '초';
     const W = $('wait'); if (!me.alive && !S.over) { W.style.display = 'flex'; W.innerHTML = '별이 되어 무대로 돌아가는 중…<br>' + Math.ceil(me.respawnT) + '초 뒤 다시 출발!'; } else W.style.display = 'none';
     bannerT -= dt; if (bannerT <= 0) $('banner').style.opacity = 0;
-    // 카메라: 내 캐릭터(쓰러지면 내 성 앞) — 상대 쪽을 조금 더 보여 줌
+
     const fxp = me.alive ? me.x + 5 : PS.castleX(0) + 8, fzp = me.alive ? me.z * 0.6 : 0;
     camT.x += (TG.clamp(fxp, -32, 32) - camT.x) * Math.min(1, dt * 4); camT.z += (fzp - camT.z) * Math.min(1, dt * 4);
     cam.position.set(camT.x, 30, camT.z + 25); cam.lookAt(camT.x, 0, camT.z - 1.5);
     R().followShadow(camT.x, camT.z);
   }
 
-  // ───────── 돌리기 ─────────
+
   let last = performance.now(), acc = 0;
   function frame(now) {
     requestAnimationFrame(frame);
@@ -766,7 +766,7 @@
       let n = 0;
       while (acc >= PS.DT && n < 6) {
         const a = AUTO_ME ? PS.bot(S, S.heroes[0], 1) : myInput();
-        const ins = [a]; for (let i = 1; i < S.heroes.length; i++) ins.push(PS.bot(S, S.heroes[i], i % 2 ? pick.diff : 1)); // 우리 편 봇은 보통
+        const ins = [a]; for (let i = 1; i < S.heroes.length; i++) ins.push(PS.bot(S, S.heroes[i], i % 2 ? pick.diff : 1));
         if (!AUTO_ME) { const l = rec.length ? rec[rec.length - 1] : null; if (!l || l[1] !== a.mx || l[2] !== a.mz || l[3] !== (a.atk ? 1 : 0) || a.ult) rec.push([S.step, a.mx, a.mz, a.atk ? 1 : 0, a.ult ? 1 : 0]); }
         PS.step(S, ins);
         for (const e of S.ev) onEvent(e); S.ev.length = 0;
@@ -778,7 +778,7 @@
     R().trackFrame(dt); R().render(dt);
   }
 
-  // ───────── 시작 화면 ─────────
+
   function bindPick(id, key, attr) {
     const row = $(id);
     row.querySelectorAll('.pick').forEach((p) => {
@@ -790,7 +790,7 @@
     for (let i = 0; i < 10; i++) { const d = document.createElement('div'); d.className = 'ht'; d.appendChild(document.createElement('i')); $('hearts').appendChild(d); }
     bindPick('pickMe', 'me', 'h'); bindPick('pickBot', 'bot', 'h'); bindPick('pickDiff', 'diff', 'd'); bindPick('pickMode', 'mode', 'm');
     $('goBtn').addEventListener('click', start); $('againBtn').addEventListener('click', () => { $('end').style.display = 'none'; $('start').style.display = 'flex'; });
-    TG.pickHero('woad', 'none', true); // 오드 모델도 처음에 같이 받음(저장 안 함)
+    TG.pickHero('woad', 'none', true);
     R().init($('c'));
     scene = R().scene; cam = R().camera; cam.fov = 40; cam.far = 220; cam.updateProjectionMatrix();
     scene.fog.near = 90; scene.fog.far = 260; R().hemi.intensity = 1.55;

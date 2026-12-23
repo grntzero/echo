@@ -1,19 +1,19 @@
-/* 에코 제로 공성전 PVP 시제품 — 규칙 계산(sim) 전용 (2026-12-07, PVP시제품_20261207)
-   그림과 따로: 같은 시드 + 같은 입력 = 같은 결과(나중에 방 서버 lockstep·검산에 그대로 씀).
-   규칙: + − × ÷ · sqrt 만(삼각함수 X), 난수는 TG.sr(시드 고정)만, 반복은 배열 순서(id 순) 그대로.
-   PVP 원칙(12-07 개편 회의 H5.PVP): 상대 캐릭터 한 방 X · 기절 ≤ 0.8초 · 편 바꾸기 X. 성은 상태이상 무시, 피해만.
-   수치는 전부 시제품 [추정] — PVP_V 1 */
+
+
+
+
+
 (function () {
   'use strict';
   const TG = (window.TG = window.TG || {});
   const PS = (TG.PVPS = {});
-  PS.V = 2; // 2: 2:2 팀전(캐릭터 4명, i%2 = 팀)
+  PS.V = 2;
   const DT = (PS.DT = 1 / 30);
 
-  // ── 맵: 왼쪽(팀 0) ↔ 오른쪽(팀 1) 1줄 길 ──
+
   const MAP = (PS.MAP = { L: 46, ZW: 8.5, CX: 38, CR: 4.4, FRONT: 32.5, HOME: 11 });
-  const HIT = MAP.CX - MAP.CR - 5.5; // 여기 서면 상대 성이 사거리 안
-  // ── 캐릭터 PVP 수치 ──
+  const HIT = MAP.CX - MAP.CR - 5.5;
+
   const HP = (PS.HP = {
     sefo: { hp: 100, spd: 7.0, range: 8.5, cd: 0.5, dM: 1, dH: 7, dC: 7, ult: 'dance' },
     woad: { hp: 100, spd: 7.0 * 1.08, range: 8.5, cd: 0.5, dM: 1, dH: 6.5, dC: 7, ult: 'ride', echo: 5 },
@@ -24,14 +24,14 @@
     big: { hp: 12, spd: 2.7, r: 1.05, dmg: 4, dmgC: 24, cd: 1.2, reach: 2.1 },
   };
   PS.WAVE = { first: 3, every: 18, n: 3, grow: 120, bigEvery: 3, bigEveryLate: 2, cap: 40 };
-  PS.LATE = { t: 240, spd: 1.3, dmgC: 1.5 }; // 4분부터 「막판 웨이브」: 안개 친구 빠르기·성 피해 ↑
+  PS.LATE = { t: 240, spd: 1.3, dmgC: 1.5 };
   PS.CASTLE = 600;
-  PS.TEAM2 = { castleK: 1.0, laneZ: 2.5 }; // 2:2: 무대 기운 그대로(×1.5는 너무 안 깎임 — 봇끼리 측정), 두 캐릭터가 길 위·아래로 갈라 시작
-  PS.ESCORT = { r: 11, k: 0.3 }; // 성 지키개: 내 편 안개 친구가 상대 성 r 안에 없으면 캐릭터가 성에 주는 피해 ×k(혼자 뛰어가 성만 치기 막기)
+  PS.TEAM2 = { castleK: 1.0, laneZ: 2.5 };
+  PS.ESCORT = { r: 11, k: 0.3 };
   PS.RESPAWN = 10;
-  PS.POPC = { amt: 45, t: 1.4 }; // 퐁 당한 쪽 성 기운 쏙(대표 12-07 「상대 퐁 성기운 빠지기 좋다」) — 별이 성에 닿는 1.4초 뒤. 성 지키개와 무관
-  PS.REGEN = 8;            // 내 성 둘레(HOME) 기운 회복 / 초
-  PS.TIME = 6 * 60;         // 시간 끝 → 성 기운 많은 쪽
+  PS.POPC = { amt: 45, t: 1.4 };
+  PS.REGEN = 8;
+  PS.TIME = 6 * 60;
   PS.ULT = { hitM: 1, hitH: 3, perSec: 0.8, full: 100 };
   PS.DANCE = { r: 10, t: 1.2, stun: 0.8, dH: 14, dBig: 8, dC: 30 };
   PS.RIDE = { r: 9, gap: 0.4, n: 3, dM: 3, dH: 6, dC: 15, kb: 1.5 };
@@ -39,7 +39,7 @@
   const S2 = Math.sqrt(0.5);
   const DIR8 = [[1, 0], [S2, S2], [0, 1], [-S2, S2], [-1, 0], [-S2, -S2], [0, -1], [S2, -S2]];
 
-  const sgn = (team) => (team === 0 ? 1 : -1);          // 팀 0 은 +x 로 밂
+  const sgn = (team) => (team === 0 ? 1 : -1);
   const castleX = (team) => -sgn(team) * MAP.CX;
   PS.castleX = castleX; PS.sgn = sgn;
   const len = (x, z) => Math.sqrt(x * x + z * z);
@@ -50,7 +50,7 @@
     const S = { v: PS.V, seed: o.seed, t: 0, step: 0, nid: 1, over: false, win: -1, why: '', waveT: PS.WAVE.first, waveN: 0,
       heroes: [], byTeam: [[], []], minions: [], shots: [], pend: [], castles: [], score: [0, 0], ev: [],
       stat: [{ dmgH: 0, dmgC: 0, pops: 0, ults: 0 }, { dmgH: 0, dmgC: 0, pops: 0, ults: 0 }] };
-    const n = o.heroes.length; // 2 = 1:1, 4 = 2:2 (0·2 = 팀 0, 1·3 = 팀 1 — 0·1 은 각 팀 대표: 무대 DJ·노래·웨이브 모양)
+    const n = o.heroes.length;
     S.cmax = PS.CASTLE * (n > 2 ? PS.TEAM2.castleK : 1); S.castles = [{ hp: S.cmax }, { hp: S.cmax }];
     for (let i = 0; i < n; i++) {
       const team = i % 2, id = o.heroes[i], P = HP[id], lz = n > 2 ? (i < 2 ? -PS.TEAM2.laneZ : PS.TEAM2.laneZ) : 0;
@@ -99,7 +99,7 @@
     if (src && src.P) chargeUlt(src, PS.ULT.hitM);
     S.ev.push({ k: 'hitM', eid: m.eid });
   }
-  function escorted(S, team) { // team 의 성 가까이에 상대(=공격하는 쪽) 안개 친구가 있나
+  function escorted(S, team) {
     const cx = castleX(team);
     for (const m of S.minions) if (m.team !== team && m.hp > 0 && len(m.x - cx, m.z) < PS.ESCORT.r + MAP.CR) return true;
     return false;
@@ -114,9 +114,9 @@
     if (src && src.P) chargeUlt(src, PS.ULT.hitM);
     S.ev.push({ k: 'hitC', team, amt });
   }
-  function knock(e, dx, dz, d) { const l = len(dx, dz) || 1; e.kbx += (dx / l) * d * 6; e.kbz += (dz / l) * d * 6; } // 0.17초쯤에 d 만큼 밀림
+  function knock(e, dx, dz, d) { const l = len(dx, dz) || 1; e.kbx += (dx / l) * d * 6; e.kbz += (dz / l) * d * 6; }
 
-  // 가까운 적 고르기(캐릭터는 2칸 가깝게 쳐 줌 — 상대가 옆에 있으면 상대를 먼저)
+
   function pickTarget(S, h) {
     const ot = 1 - h.team, R = h.P.range;
     let best = null, bd = 1e9;
@@ -135,7 +135,7 @@
     const tg = pickTarget(S, h);
     if (!tg) return false;
     let tx = tg.x, tz = tg.z;
-    if (tg.k === 'h') { // 앞질러 겨눔(움직이는 방향) — 방향을 바꾸면 피할 수 있음
+    if (tg.k === 'h') {
       const d = len(tx - h.x, tz - h.z), t = d / PS.SHOT.spd;
       tx += tg.e.vx * t; tz += tg.e.vz * t;
     }
@@ -172,7 +172,7 @@
 
   function bound(e, r) {
     e.x = clamp(e.x, -MAP.L, MAP.L); e.z = clamp(e.z, -MAP.ZW, MAP.ZW);
-    for (let t = 0; t < 2; t++) { // 성은 단단함
+    for (let t = 0; t < 2; t++) {
       const cx = castleX(t), dx = e.x - cx, dz = e.z, d = len(dx, dz), m = MAP.CR + r;
       if (d < m) { if (d < 1e-6) { e.x = cx + sgn(t) * m; } else { e.x = cx + (dx / d) * m; e.z = (dz / d) * m; } }
     }
@@ -199,13 +199,13 @@
     h.vx = (h.x - ox) / DT; h.vz = (h.z - oz) / DT;
     h.moving = len(mx, mz) > 0.1;
     if (h.moving && h.shotFlash <= 0) { const l = len(mx, mz); h.fx = mx / l; h.fz = mz / l; }
-    // 내 성 둘레에서 기운 회복
+
     if (len(h.x - castleX(h.team), h.z) < MAP.HOME && h.hp < h.P.hp) h.hp = Math.min(h.P.hp, h.hp + PS.REGEN * DT);
     chargeUlt(h, PS.ULT.perSec * DT);
-    // 필살기
+
     if (h.rideQ.length) { for (let i = 0; i < h.rideQ.length; i++) h.rideQ[i] -= DT; while (h.rideQ.length && h.rideQ[0] <= 0) { h.rideQ.shift(); rideBurst(S, h, PS.RIDE.n - h.rideQ.length - 1); } }
     if (h.stunT <= 0 && inp && inp.ult && h.ult >= PS.ULT.full) doUlt(S, h);
-    // 평타
+
     h.cd -= DT;
     if (h.stunT <= 0 && inp && inp.atk && h.cd <= 0) { if (fire(S, h)) h.cd = h.P.cd; }
   }
@@ -223,7 +223,7 @@
         if (m.team !== ot || m.hp <= 0) continue;
         if (len(m.x - s.x, m.z - s.z) <= PS.SHOT.r + m.M.r) {
           hurtMinion(S, m, h.P.dM * k, h); if (s.strong) knock(m, s.dx, s.dz, PS.ECHO.kb);
-          for (const m2 of S.minions) if (m2 !== m && m2.team === ot && m2.hp > 0 && len(m2.x - s.x, m2.z - s.z) <= PS.SHOT.splash + m2.M.r) hurtMinion(S, m2, h.P.dM * 0.5 * k, null); // 소리 방울 둘레 톡
+          for (const m2 of S.minions) if (m2 !== m && m2.team === ot && m2.hp > 0 && len(m2.x - s.x, m2.z - s.z) <= PS.SHOT.splash + m2.M.r) hurtMinion(S, m2, h.P.dM * 0.5 * k, null);
           hit = true; break;
         }
       }
@@ -241,7 +241,7 @@
       if (m.danceT > 0) { m.danceT -= DT; if (m.danceT <= 0) { m.danceT = 0; if (m.kind === 'big') hurtMinion(S, m, PS.DANCE.dBig, null); else m.hp = 0; S.ev.push({ k: 'dancePop', eid: m.eid, x: m.x, z: m.z }); } continue; }
       m.x += m.kbx * DT; m.z += m.kbz * DT; m.kbx *= 0.82; m.kbz *= 0.82;
       m.cd -= DT; m.atk = Math.max(0, m.atk - DT);
-      // 목표: 가까운 적 웨이브 → 적 캐릭터 → 적 성
+
       let tg = null, bd = 3.2;
       for (const o of S.minions) { if (o.team !== ot || o.hp <= 0) continue; const d = len(o.x - m.x, o.z - m.z); if (d < bd) { bd = d; tg = o; } }
       if (!tg) for (const e of S.byTeam[ot]) if (e.alive) { const d = len(e.x - m.x, e.z - m.z); if (d < 3.0 && d < bd) { tg = e; bd = d; } }
@@ -254,11 +254,11 @@
         if (m.cd <= 0) { m.cd = M.cd; m.atk = 0.3; hurtCastle(S, ot, late ? M.dmgC * PS.LATE.dmgC : M.dmgC, null); }
       } else {
         m.x += dir * spd * DT;
-        m.z += (0 - m.z) * 0.25 * DT; // 길 가운데로 천천히
+        m.z += (0 - m.z) * 0.25 * DT;
       }
       bound(m, M.r);
     }
-    // 같은 편끼리 겹치지 않게(id 순)
+
     const A = S.minions;
     for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
       const a = A[i], b = A[j]; if (a.hp <= 0 || b.hp <= 0) continue;
@@ -288,7 +288,7 @@
     if (S.over) S.ev.push({ k: 'over', win: S.win, why: S.why });
   };
 
-  // 결과 지문(두 기기 같은 결과 확인용)
+
   PS.hash = function (S) {
     let h = 2166136261 >>> 0;
     const add = (v) => { const n = Math.round(v * 1000) | 0; h ^= n & 0xff; h = Math.imul(h, 16777619); h ^= (n >>> 8) & 0xff; h = Math.imul(h, 16777619); h ^= (n >>> 16) & 0xffff; h = Math.imul(h, 16777619); };
@@ -298,7 +298,7 @@
     return (h >>> 0).toString(16);
   };
 
-  // ── 봇 (규칙 계산 안에서 돎 → 결정적. diff 0 쉬움 · 1 보통 · 2 어려움) ──
+
   PS.bot = function (S, h, diff) {
     const B = h.bt || (h.bt = { next: 0, inp: { mx: 0, mz: 0, atk: true, ult: false }, mode: 'lane', sz: 1, szT: 0, ultWait: 0 });
     if (S.t < B.next) return B.inp;
@@ -306,29 +306,29 @@
     const inp = B.inp; inp.atk = true; inp.ult = false;
     if (!h.alive) { inp.mx = inp.mz = 0; return inp; }
     const dir = sgn(h.team), ot = 1 - h.team, home = castleX(h.team), duo = S.heroes.length > 2;
-    let e = S.byTeam[ot][0], ed = 1e9; for (const o of S.byTeam[ot]) if (o.alive) { const d = len(o.x - h.x, o.z - h.z); if (d < ed) { ed = d; e = o; } } // 가장 가까운 살아 있는 상대(다 쓰러졌으면 !e.alive)
+    let e = S.byTeam[ot][0], ed = 1e9; for (const o of S.byTeam[ot]) if (o.alive) { const d = len(o.x - h.x, o.z - h.z); if (d < ed) { ed = d; e = o; } }
     const CK = S.cmax / PS.CASTLE;
     const lowAt = [0.12, 0.22, 0.28][diff], okAt = [0.6, 0.8, 0.85][diff];
     const danger = e.alive && len(e.x - h.x, e.z - h.z) < 18;
     if (h.hp < h.P.hp * lowAt && (danger || h.hp < h.P.hp * 0.1)) B.mode = 'home';
-    if (B.mode === 'home' && (h.hp >= h.P.hp * okAt || (diff > 0 && !e.alive && h.hp > h.P.hp * 0.25))) B.mode = 'lane'; // 상대가 쓰러지면 회복 멈추고 밀러 감
-    let gx, gz = h.lz; // 2:2 는 길 위·아래로 갈라 섬
+    if (B.mode === 'home' && (h.hp >= h.P.hp * okAt || (diff > 0 && !e.alive && h.hp > h.P.hp * 0.25))) B.mode = 'lane';
+    let gx, gz = h.lz;
     if (B.mode === 'home') { gx = home + dir * (MAP.CR + 3); gz = 0; }
     else {
-      // 내 웨이브 맨 앞 조금 뒤
+
       let front = -MAP.FRONT;
       for (const m of S.minions) if (m.team === h.team) front = Math.max(front, m.x * dir);
       let want = Math.min(front - 2.5, HIT - 1.5);
-      // 상대가 쓰러졌거나 내 웨이브가 성에 붙었으면 성 치러
-      const eFar = diff > 0 && e.alive && len(e.x - h.x, e.z - h.z) > 20; // 쉬움은 상대가 멀어도 밀러 가지 않음
+
+      const eFar = diff > 0 && e.alive && len(e.x - h.x, e.z - h.z) > 20;
       if (!e.alive || front > HIT + 1 || eFar) want = Math.min(Math.max(want, HIT - 2), HIT + 1);
       gx = want * dir;
-      // 내 성 지키기: 상대 캐릭터·안개 친구가 성 가까이 오면 돌아가 막음(쉬움은 더 가까이 와야 반응)
-      const guard = [11, 14, 17][diff] + (duo ? (h.slot ? 3 : -2) : 0); // 2:2: 둘째가 더 잘 지키고 대표가 더 밀음
+
+      const guard = [11, 14, 17][diff] + (duo ? (h.slot ? 3 : -2) : 0);
       let threat = null;
       if (e.alive && (e.x - home) * dir < guard) threat = e;
       if (!threat) { let bd = 1e9; for (const m of S.minions) if (m.team === ot) { const dd = (m.x - home) * dir; if (dd < guard - 4 && dd < bd) { bd = dd; threat = m; } } }
-      // 성 치기 경주: 내가 상대 성 앞이고 내 성이 더 튼튼하면 되돌아가지 않음(보통·어려움)
+
       const race = diff > 0 && h.x * dir > HIT - 8 && S.castles[h.team].hp >= S.castles[ot].hp * [9, 1.0, 0.85][diff] && (!threat || threat === e || S.castles[h.team].hp > 250 * CK);
       if (race) threat = null;
       if (threat && !(threat === e && h.hp < e.hp * 0.5 && diff > 0)) {
@@ -336,21 +336,21 @@
         gx = threat.x - (dx / l) * keep; gz = threat.z - (dz / l) * keep;
         if (threat === e && diff > 0) { B.szT -= 1; if (B.szT <= 0) { B.szT = 4 + ((TG.sr() * 6) | 0); B.sz = TG.sr() < 0.5 ? -1 : 1; } gz += B.sz * 3; }
       } else
-      // 상대 캐릭터와 싸울지
+
       if (e.alive) {
         const d = len(e.x - h.x, e.z - h.z);
         const brave = h.hp >= e.hp * [1.2, 0.8, 0.7][diff];
         if (d < 12 && brave) {
           const keep = 6.5, l = d || 1;
           gx = e.x - ((e.x - h.x) / l) * keep; gz = e.z - ((e.z - h.z) / l) * keep;
-          if (diff > 0) { B.szT -= 1; if (B.szT <= 0) { B.szT = 4 + ((TG.sr() * 6) | 0); B.sz = TG.sr() < 0.5 ? -1 : 1; } gz += B.sz * 3; } // 옆걸음(피하기)
+          if (diff > 0) { B.szT -= 1; if (B.szT <= 0) { B.szT = 4 + ((TG.sr() * 6) | 0); B.sz = TG.sr() < 0.5 ? -1 : 1; } gz += B.sz * 3; }
         } else if (d < 9 && !brave) { gx = h.x - dir * 6; gz = h.z; }
       }
     }
     let mx = gx - h.x, mz = gz - h.z; const l = len(mx, mz);
     if (l < 0.6) { mx = mz = 0; } else { mx /= l; mz /= l; }
     inp.mx = mx; inp.mz = mz;
-    // 필살기
+
     if (h.ult >= PS.ULT.full) {
       const R = h.P.ult === 'dance' ? PS.DANCE.r - 1 : PS.RIDE.r - 1.5;
       let n = 0; for (const m of S.minions) if (m.team === ot && len(m.x - h.x, m.z - h.z) <= R) n++;
@@ -364,8 +364,8 @@
     return inp;
   };
 
-  PS.botK = (diff) => (diff === 0 ? 0.7 : 1); // 쉬움 봇은 세기 70%
-  // 화면 없이 한 판 끝까지(밸런스 측정용) — 둘 다 봇
+  PS.botK = (diff) => (diff === 0 ? 0.7 : 1);
+
   PS.simulate = function (o) {
     const d0 = o.diff || [1, 1], d = o.heroes.map((_, i) => d0.length === o.heroes.length ? d0[i] : d0[i % 2]);
     const S = PS.create({ seed: o.seed, heroes: o.heroes, k: d.map(PS.botK) });

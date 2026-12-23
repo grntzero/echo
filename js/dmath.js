@@ -1,16 +1,16 @@
-/* 기기마다 같은 값이 나오는 수학 함수 (2026-12-05 hash 수정)
-   왜: Math.sin·cos·atan2·exp·hypot 는 「근사값」이라 엔진(V8 크롬·JavaScriptCore 사파리/아이폰·파이어폭스)과 크롬 버전·칩에 따라 끝자리가 다르게 나온다
-       (실측: 같은 입력 10만 개 중 sin 4.6% · cos 4.5% · atan2 17.7% · hypot 36.5% · exp 9.4% 가 크롬↔사파리 엔진에서 다름).
-       규칙 계산(sim)과 봇이 이 함수를 쓰면 기기마다 위치·판단 끝자리가 달라져 hash·걸음 수가 어긋난다.
-   어떻게: + − × ÷ · sqrt · floor · round · 타입드 배열 비트 읽기만 쓴다. 이것들은 IEEE 754 로 결과가 정확히 정해져 있어 모든 엔진이 같은 값을 낸다.
-       sin·cos·atan·exp 는 fdlibm(자바스크립트 엔진들이 원래 쓰는 알고리즘) 그대로 옮김 → 값은 보통 Math.* 와 같거나 끝자리 1칸 안쪽.
-   규칙: 규칙 계산·봇 코드(game·player·wave·fogs·maps·arena·cards·unique·flowers·resident·pet)는 Math.sin/cos/atan2/exp/hypot/pow 대신 TG.dm.* 을 쓴다. 그림만 그리는 코드는 Math.* 그대로 둬도 됨.
-   ※ 큰 값(|x| > 약 1e5)은 % 로 줄여 정확도는 떨어지지만 모든 기기에서 같은 값은 그대로(게임 각도는 작음). */
+
+
+
+
+
+
+
+
 (function () {
   const root = typeof window !== 'undefined' ? window : globalThis;
   const TG = (root.TG = root.TG || {});
   const F64 = new Float64Array(1), U32 = new Uint32Array(F64.buffer);
-  // 리틀 엔디언(맥·윈도·안드로이드·아이폰 전부). 한 번 확인해서 틀리면 높은/낮은 칸을 바꿈
+
   F64[0] = 1; const HI = U32[1] === 0x3ff00000 ? 1 : 0, LO = 1 - HI;
   function hiw(x) { F64[0] = x; return U32[HI] | 0; }
   function setHi(x, hi) { F64[0] = x; U32[HI] = hi >>> 0; return F64[0]; }
@@ -34,13 +34,13 @@
     const qx = ix > 0x3fe90000 ? 0.28125 : setHi(0, ix - 0x00200000);
     return (1 - qx) - ((0.5 * z - qx) - (z * r - x * y));
   }
-  // x 를 [−π/4, π/4] 로 줄여 [n, y0, y1] (결과는 모듈 안 임시 칸에)
+
   let RN = 0, RY0 = 0, RY1 = 0;
   function reduce(x) {
     const ax = x < 0 ? -x : x;
     if (ax <= 0.7853981633974483) { RN = 0; RY0 = x; RY1 = 0; return; }
     let xx = x;
-    if (ax > 1.0e5) { xx = x % TWO_PI; } // 큰 값: % 는 모든 엔진에서 정확히 같음(정확도는 떨어져도 같은 값)
+    if (ax > 1.0e5) { xx = x % TWO_PI; }
     const n = Math.round(xx * invpio2);
     let r = xx - n * pio2_1, w = n * pio2_1t, t = r;
     w = n * pio2_2; r = t - w; w = n * pio2_2t - ((t - r) - w); t = r;
@@ -66,7 +66,7 @@
     if (x !== x) return NaN;
     const neg = x < 0, ax = neg ? -x : x;
     let id, v = ax;
-    if (ax >= 7.378697629483821e19) { /* 2^66 */ const r = atanhi[3] + atanlo[3]; return neg ? -r : r; }
+    if (ax >= 7.378697629483821e19) {   const r = atanhi[3] + atanlo[3]; return neg ? -r : r; }
     if (ax < 0.4375) { if (ax < 7.450580596923828e-9) return x; id = -1; v = x; }
     else if (ax < 1.1875) {
       if (ax < 0.6875) { id = 0; v = (2.0 * ax - 1.0) / (2.0 + ax); } else { id = 1; v = (ax - 1.0) / (ax + 1.0); }
@@ -80,23 +80,23 @@
   }
   function atan2(y, x) {
     if (x !== x || y !== y) return NaN;
-    if (!isFinite(x) || !isFinite(y)) return Math.atan2(y, x); // 무한대는 게임에 안 나옴(예비)
+    if (!isFinite(x) || !isFinite(y)) return Math.atan2(y, x);
     const negY = y < 0 || (y === 0 && 1 / y < 0), negX = x < 0 || (x === 0 && 1 / x < 0);
     if (y === 0) return negX ? (negY ? -PI : PI) : y;
     if (x === 0) return negY ? -PIO2 : PIO2;
     const ay = negY ? -y : y, ax = negX ? -x : x, q = ay / ax;
     let z;
-    if (q > 1.152921504606847e18) z = PIO2 + 0.5 * PI_LO; // 2^60 보다 크면 ±π/2
+    if (q > 1.152921504606847e18) z = PIO2 + 0.5 * PI_LO;
     else if (negX && q < 8.673617379884035e-19) z = 0;
     else z = atan(q);
     if (!negX) return negY ? -z : z;
     return negY ? (z - PI_LO) - PI : PI - (z - PI_LO);
   }
 
-  function pow2k(k) { // 2^k (k 정수)
+  function pow2k(k) {
     if (k > 1023) return Infinity;
     if (k >= -1022) return setHi(0, (k + 1023) << 20);
-    return setHi(0, (k + 1023 + 1000) << 20) * 9.332636185032189e-302; // 2^k = 2^(k+1000) · 2^-1000
+    return setHi(0, (k + 1023 + 1000) << 20) * 9.332636185032189e-302;
   }
   function exp(x) {
     if (x !== x) return NaN;
@@ -104,8 +104,8 @@
     if (x < -7.45133219101941108420e+02) return 0;
     const ax = x < 0 ? -x : x;
     let hi = 0, lo = 0, k = 0;
-    if (ax > 0.34657359027997264) { // 0.5 ln2
-      if (ax < 1.0397207708399179) { // 1.5 ln2
+    if (ax > 0.34657359027997264) {
+      if (ax < 1.0397207708399179) {
         if (x > 0) { hi = x - 6.93147180369123816490e-01; lo = 1.90821492927058770002e-10; k = 1; } else { hi = x + 6.93147180369123816490e-01; lo = -1.90821492927058770002e-10; k = -1; }
       } else {
         k = Math.trunc(1.44269504088896338700e+00 * x + (x < 0 ? -0.5 : 0.5));
@@ -118,13 +118,13 @@
     const y = 1 - ((lo - (x * c) / (2.0 - c)) - hi);
     return y * pow2k(k);
   }
-  // 거리: sqrt 는 정확히 반올림되는 연산이라 모든 엔진이 같음 (Math.hypot 은 엔진마다 다름 — 실측 36%)
+
   function hypot(a, b) {
     if (arguments.length === 2) return Math.sqrt(a * a + b * b);
     let s = 0; for (let i = 0; i < arguments.length; i++) s += arguments[i] * arguments[i];
     return Math.sqrt(s);
   }
-  // 정수 거듭제곱 (왼쪽부터 곱함 — 곱셈은 정확히 같음). n 은 0 이상 정수
+
   function ipow(x, n) { let r = 1; for (let i = 0; i < n; i++) r *= x; return r; }
 
   TG.dm = { sin, cos, atan, atan2, exp, hypot, ipow, pow2k };

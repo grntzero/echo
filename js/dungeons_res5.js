@@ -1,13 +1,13 @@
-/* 에코 제로 — 주민 던전 5개 (2026-12-06 주민5던전, 설계 `주민5명_20261202/던전설계_5명.md` — 그런트 위임, WOAD 는 본인 희망 그대로)
-   · js/dungeons_res.js 바로 뒤에서 읽음. 표에 줄만 더함 → 지금 9던전 규칙·기록 영향 0, REC_V 그대로
-   · 주민은 플레이 캐릭터가 아니라 던전 주인: 입구·끝에 주민 3D(js/resident.js) + 카드 주인(js/collect.js K.ARTISTS dun)
-   · rule = 던전 고유 규칙(game.js·fogs.js 가 읽음, 기록 dun 으로 재생 때 같음). 전부 난수 0(시간·자리·차례 셈만). 장치 세기 숫자는 [추정] → measure 로 맞춤
-     tempo  = ROGUN 템포 구령: 판 시간 8초 주기 — 0~5초 보통 · 5~6.5초 「빠르게!」 모든 안개 ×fast · 6.5~8초 「천천히~」 ×slow
-     coil   = ANNACONDA 콘다 고리: n번째 A마다 고리 안개, 퐁 → 둘레 r 안개를 그 자리 쪽으로 0.5초 끌어 모음
-     sun    = HAENA 햇살 부채꼴: 가운데에서 90° 햇살이 per 초에 한 바퀴, 햇살 안 안개는 소리 피해 ×k
-     splash = DETA 분수: 분수 4곳(AR.vents) 차례로 gap 초 간격 「촤악!」 — 둘레 r 안개를 바깥으로 밀어냄(세기 push)
-     echo5  = WOAD 잔향 5박: 주인공 소리 n번째마다 「잔향!」 그 소리 피해 ×k + 맞은 안개 밀쳐냄(push) — 본인 희망 평타(모든 단계 고정)
-   · 보스 행동 새 키(fogs.js): tick12(slam 바탕) · whip(sweep 바탕) · sunrise(rain 바탕) · ripple(squeeze 바탕) · echo8(slam 바탕, 「사방 잔향」 — 「드롭 더 라이드!」는 끝 연출 글) — 난수 호출 수 = 바탕 행동 */
+
+
+
+
+
+
+
+
+
+
 (function () {
   'use strict';
   const TG = window.TG;
@@ -79,15 +79,15 @@
     npc: '스케이트장 톱니 로봇' };
   TG.RES5 = ['rogun_track', 'annaconda_stage', 'haena_sunrise', 'deta_pool', 'woad_skate'];
   TG.RES5.forEach((id) => { if (TG.DUNGEON_ORDER.indexOf(id) < 0) TG.DUNGEON_ORDER.push(id); });
-  // 단계별 장치 세기(설계 각 10단계 표, [추정]) — 기존 TG.RES_LV(3던전)를 감싸 5던전만 더함(3던전 값 그대로)
+
   const prevLv = TG.RES_LV;
   TG.RES_LV = function (id, lv) {
-    if (id === 'rogun_track') return { fast: 1.3, slow: lv >= 7 ? 0.7 : 0.6 }; // 12-06 측정 뒤: 빠르게는 단계 상관없이 ×1.3(4단계~ ×1.35 는 공통 배율과 곱해져 과함)
+    if (id === 'rogun_track') return { fast: 1.3, slow: lv >= 7 ? 0.7 : 0.6 };
     if (id === 'annaconda_stage') return { n: lv >= 7 ? 5 : 4, r: lv >= 4 ? 4.0 : 4.5 };
     if (id === 'haena_sunrise') return { per: lv >= 4 ? 14 : 12, k: lv >= 7 ? 1.15 : 1.25 };
     if (id === 'deta_pool') return { gap: lv >= 4 ? 2.0 : 1.75, push: lv >= 7 ? 1.8 : 2.5 };
-    if (id === 'woad_skate') return {}; // 본인 희망 「5번째·120%·밀쳐내기」는 모든 단계 고정(난이도는 공통 단계 배율로)
+    if (id === 'woad_skate') return {};
     return prevLv ? prevLv(id, lv) : {};
   };
-  if (TG.DN && TG.DN.load) TG.DN.load(); // 저장된 ez_dun·?dun= 이 새 던전이면 다시 고름(dungeons_res.js 와 같은 이유)
+  if (TG.DN && TG.DN.load) TG.DN.load();
 })();

@@ -60,15 +60,15 @@
 #zoomBtn small{font-size:9.5px;font-weight:900;margin-top:2px}
 @media (max-height:520px){#zoomBtn{top:auto;bottom:112px;right:10px;width:44px;height:44px;font-size:16px}}
 </style>
-<style>/* 12-10 지금 게임에 시험으로: 광장 「공성전」 칸 → 여기, 돌아가기 */
+<style>
 .toPlaza{display:table;padding:4px 12px;margin:10px auto 0;font-size:14px;color:#6b5f80;text-decoration:none;font-weight:700}
 #exitPlaza{pointer-events:auto;position:absolute;top:44px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(27,20,36,.75);color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:900;z-index:5}
-/* 폰 가로(키 낮음): 시작 창이 위아래로 잘렸음 → 작게·스크롤 */
+
 @media (max-height:520px){.panel{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}.card{margin:8px 0;padding:10px 16px;border-radius:16px}.card h1{font-size:18px}.card p{font-size:11.5px;margin:3px 0}.row{margin:5px 0!important;gap:8px!important}.pick{padding:6px 12px!important;font-size:14px!important}.pick small{font-size:10px!important}.go{margin-top:6px;padding:9px 30px;font-size:17px}#start .keys{display:none}.toPlaza{margin-top:6px}}
 @media (max-width:640px){#proto{display:none}#exitPlaza{top:auto;bottom:auto;top:54px;right:8px;width:30px;height:30px}}
 @media (max-height:340px){.card{padding:6px 12px;margin:4px 0}.card h1{font-size:16px}.card>p:first-of-type{display:none}.row{margin:3px 0!important}.pick{padding:4px 10px!important;font-size:13px!important}.go{padding:7px 26px;font-size:16px;margin-top:4px}.toPlaza{margin-top:2px}}
 </style>
-<style>/* 12-10 에코제로 스타일 시작·끝 창 (게임 거품 UI 와 같은 말투: 굵은 글씨 + 검은 외곽선, 거품 버튼, 황동·보라 판) */
+<style>
 :root{--ink:#1b1424;--yel:#ffd23f;--sky:#4fc3f7;--brass:#c9a23a}
 body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
 .ol{color:#fff;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink);letter-spacing:.5px}
@@ -83,7 +83,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun 
 .tgT1{font-size:clamp(28px,7.5vh,60px);line-height:1;color:#ffd23f}
 .tgT2{margin-top:4px;font-size:clamp(11px,2.4vh,17px);background:linear-gradient(#e5352b,#b8231b);border:2.5px solid var(--ink);border-radius:999px;padding:2px 12px;box-shadow:0 3px 0 var(--ink)}
 .tgBody{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,26px);flex:1;min-height:0}
-.tgSsel{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;max-width:26%;align-self:flex-end;flex:none} /* 검토 K: 말풍선을 쎌 위로(카드 안 덮게) */
+.tgSsel{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;max-width:26%;align-self:flex-end;flex:none} 
 .tgSsel img{height:clamp(70px,24vh,190px);filter:drop-shadow(0 4px 0 rgba(27,20,36,.5))}
 .tgBub{position:relative;background:#fff;color:#2b1f3a;border:3px solid var(--ink);border-radius:16px;padding:7px 10px;font-size:clamp(11px,2.3vh,15px);line-height:1.35;box-shadow:0 4px 0 var(--ink);margin:0}
 .tgBub b{display:block;color:#e5352b;font-size:.85em} .tgBub em{font-style:normal;color:#e5352b}
@@ -104,7 +104,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun 
 #goBtn.go{margin:0;font-size:clamp(20px,5vh,32px);padding:clamp(6px,1.4vh,12px) clamp(34px,7vw,64px);border-radius:24px;background:linear-gradient(#ffe778,#ffd23f 55%,#f0b400)}
 #start .toPlaza{display:inline-block;margin:0;font-size:clamp(12px,2.4vh,16px);padding:5px 14px}
 #start .keys{font-size:11px;color:rgba(255,255,255,.75);text-align:center;margin:0}
-/* 끝·불러오기 창도 게임 말투로 */
+
 #end .card,#loading .card{background:rgba(27,20,36,.92);color:#fff;border:3px solid #fff;box-shadow:0 0 0 3px var(--ink),0 8px 0 var(--ink)}
 #end .card h1,#loading .card h1{color:#ffd23f;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)} #end .card p,#loading .card p{color:#e9e2ff}
 #againBtn.go{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink),inset 0 4px 0 rgba(255,255,255,.55);background:linear-gradient(#ffe778,#ffd23f 55%,#f0b400);color:#1b1424}
@@ -117,9 +117,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun 
 @media (max-height:520px){#start.panel{overflow:hidden}.tgMore{display:none}.tgSsel{max-width:22%}.tgBub{margin-bottom:20px}}
 @media (max-height:340px){.tgHead .tgT2{display:none}.tgLogo{height:32px}.tgT1{font-size:26px}#start .keys{display:none}.tgSsel img{height:64px}}
 @media (max-width:640px){.tgSsel{display:none}}
-@media (max-height:340px){.tgSsel{display:none}} /* 검토 J: 아주 낮은 화면에선 쎌 말풍선이 카드 이름을 가림 */
+@media (max-height:340px){.tgSsel{display:none}} 
 </style>
-<style>/* 12-10 공성전 v2 음표 쟁탈전 HUD (에코제로 거품 말투) */
+<style>
 #top{gap:10px;background:rgba(27,20,36,.78);border:2.5px solid #fff;box-shadow:0 0 0 2.5px #1b1424,0 4px 0 #1b1424;padding:5px 12px;border-radius:18px}
 .tm{display:flex;align-items:center;gap:6px;font-weight:900;padding:2px 10px;border-radius:12px;border:2.5px solid #1b1424}
 .tm b{font-size:26px;line-height:1;text-shadow:0 2px 0 #1b1424} .tm img{width:24px;height:24px} .tn{font-size:12px}
@@ -132,7 +132,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun 
 #btns{gap:12px}
 .btn{border:4px solid #1b1424;box-shadow:0 4px 0 #1b1424,inset 0 4px 0 rgba(255,255,255,.45);font-size:15px;touch-action:none}
 #bAtk{width:104px;height:104px;background:radial-gradient(circle at 50% 35%,#ff9ab8,#e5352b 70%);flex-direction:column;gap:6px}
-#ammo,.lab .am{display:none!important} /* 12-15 일반 모드 규칙: 방울 수 제한 없음 */ #ammo{gap:3px} #ammo i{width:20px;height:7px;border-radius:4px;background:rgba(0,0,0,.35);border:1.5px solid #1b1424} #ammo i.on{background:#ffd23f}
+#ammo,.lab .am{display:none!important}  #ammo{gap:3px} #ammo i{width:20px;height:7px;border-radius:4px;background:rgba(0,0,0,.35);border:1.5px solid #1b1424} #ammo i.on{background:#ffd23f}
 #bUlt{width:84px;height:84px;background:rgba(27,20,36,.75)}
 .lab .nt{display:block;color:#ffd23f;font-size:15px;text-shadow:0 2px 0 #1b1424,1px 0 0 #1b1424,-1px 0 0 #1b1424}
 .lab .am{display:flex;gap:2px;justify-content:center;margin-top:2px} .lab .am i{width:19px;height:5px;border-radius:3px;background:rgba(0,0,0,.4)} .lab .am i.on{background:#ffd23f} .lab .am i.part{background:rgba(255,210,63,.45)}
@@ -141,12 +141,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun 
 #banner{text-shadow:0 3px 0 #1b1424,2px 0 0 #1b1424,-2px 0 0 #1b1424,0 -2px 0 #1b1424;top:22%}
 @media (max-height:520px){#top{top:6px;padding:3px 8px}.tm b{font-size:20px}.tm img{width:18px;height:18px}#goal{display:none}#time{font-size:18px}#hold{top:52px;font-size:18px}#me{padding:6px 10px;min-width:0}#bAtk{width:84px;height:84px}#bUlt{width:68px;height:68px;font-size:11px}#btns{right:10px;bottom:10px}#me{left:8px;bottom:8px}}
 @media (max-width:640px){.tn{display:none}}
-/* 손맛: 번쩍·통통 */
+
 #flash{position:absolute;inset:0;opacity:0;transition:opacity .25s;pointer-events:none}
 #flash.hurt{opacity:1;transition:none;box-shadow:inset 0 0 90px 30px rgba(164,107,255,.55)}
 #flash.good{opacity:1;transition:none;box-shadow:inset 0 0 90px 20px rgba(255,210,63,.5)}
 #flash.sun{opacity:1;transition:none;background:radial-gradient(circle at 50% 0,rgba(255,224,102,.45),transparent 70%)}
-#flash.ult{opacity:1;transition:none;background:radial-gradient(circle,transparent 42%,rgba(255,236,150,.5))} /* 12-14 어두운 테 → 밝은 테(낮 페스티벌) */
+#flash.ult{opacity:1;transition:none;background:radial-gradient(circle,transparent 42%,rgba(255,236,150,.5))} 
 #ultSay{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;z-index:7;white-space:nowrap;font-weight:900;font-size:clamp(34px,9vh,76px);color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:0 5px 0 var(--ink),0 0 0 var(--ink),4px 0 0 var(--uc,#e5352b),-4px 0 0 var(--uc,#e5352b),0 -4px 0 var(--uc,#e5352b),0 9px 0 var(--uc,#e5352b)}
 #ultSay.on{animation:ultSay 1.25s cubic-bezier(.2,1.5,.4,1) forwards}@keyframes ultSay{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-6deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-3deg)}24%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}78%{opacity:1;transform:translate(-50%,-50%) scale(1.04) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-62%) scale(1.1) rotate(-3deg)}}
 body.ulting #banner{opacity:0!important}
@@ -161,7 +161,7 @@ body.ulting #banner{opacity:0!important}
 .nc{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6b0,#ffd23f 60%,#e09a00);border:2.5px solid #1b1424;color:#fff;font-size:15px;font-weight:900;text-shadow:0 1px 0 #1b1424,1px 0 0 #1b1424,-1px 0 0 #1b1424}
 @media (max-height:520px){.nc{width:19px;height:19px;font-size:12px}}
 </style>
-<style>/* 12-10 v3: 캐릭터 13명 고르기 · 컷인 · 퐁 알림 · 으뜸 */
+<style>
 .tgHead{flex-wrap:nowrap} .tgRule{margin-left:auto;max-width:46%;background:#fff;color:#2b1f3a;border:3px solid var(--ink);border-radius:14px;padding:5px 10px;font-size:clamp(10.5px,2.2vh,14px);line-height:1.3;box-shadow:0 3px 0 var(--ink);font-weight:800} .tgRule em{font-style:normal;color:#e5352b}
 .tgBody{align-items:center}
 .prev{position:relative;flex:none;width:clamp(70px,24vh,170px);height:clamp(92px,31vh,220px);border:3.5px solid #ffd23f;border-radius:18px;background:linear-gradient(#5fd0ff,#2a7fd8);box-shadow:0 0 0 3px var(--ink),0 6px 0 var(--ink),0 0 18px rgba(255,210,63,.6);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
@@ -183,7 +183,7 @@ body.ulting #banner{opacity:0!important}
 @media (max-height:520px){.tgRule{font-size:10.5px;padding:3px 8px}.tgFoot{gap:8px}.tgPills .pick{padding:3px 9px!important;font-size:12px!important}.tgLab{font-size:12px}#goBtn.go{font-size:19px;padding:5px 30px}.info .bars{display:none}}
 @media (max-height:340px){.tgRule{display:none}.info{font-size:10px;padding:2px 8px}.tgLab{display:none}.tgFoot{row-gap:3px}}
 @media (max-width:640px){.tgRule{display:none}}
-/* 판 안 */
+
 #btns .btn span{pointer-events:none} #atkName{font-size:12px;line-height:1.1;max-width:88px} #ultName{font-size:11.5px;line-height:1.1;padding:0 4px}
 #time.hurry{color:#ff8fb8;animation:pul .4s infinite alternate}
 .lab.spk span{font-size:13px;color:#ffe9a0} .lab.spk .g{width:110px;height:11px;border:2px solid #1b1424;border-radius:7px;background:rgba(0,0,0,.5)}
@@ -202,7 +202,7 @@ body.ulting #banner{opacity:0!important}
 .mvp img{width:54px;height:54px;object-fit:cover;object-position:top;border-radius:50%;border:2.5px solid #1b1424;background:#6a3fd6} .mvp small{display:block;font-size:11px;font-weight:900} .mvp b{font-size:18px}
 .my{display:block;font-size:13px;color:#bfe9ff;font-weight:800;margin-top:4px}
 @media (max-height:520px){#feed{top:56px;right:52px}.fd img{width:18px;height:18px}.mvp{margin:5px auto 2px}.mvp img{width:38px;height:38px}.mvp b{font-size:15px}#atkName{font-size:11px}#ultName{font-size:10px}}
-/* 12-10 본 게임 화면 틀: 얼굴 동그라미 + 입체 둥근 버튼(그림 + 아래 이름) */
+
 #me{display:flex;align-items:center;gap:9px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 #meFace{width:68px;height:68px;border-radius:50%;border:3px solid #1b1424;box-shadow:0 4px 0 #1b1424;object-fit:cover;object-position:50% 14%;flex:none}
 #mename{font-size:19px!important;text-shadow:0 2px 0 #1b1424,1.5px 0 0 #1b1424,-1.5px 0 0 #1b1424,0 -1.5px 0 #1b1424,1.5px 1.5px 0 #1b1424,-1.5px 1.5px 0 #1b1424} #mynote{text-shadow:0 2px 0 #1b1424,1.5px 0 0 #1b1424,-1.5px 0 0 #1b1424,0 -1.5px 0 #1b1424,1.5px 1.5px 0 #1b1424,-1.5px 1.5px 0 #1b1424}
@@ -220,7 +220,7 @@ body.ulting #banner{opacity:0!important}
 #bUlt.ready #ultName{color:#ffe778}
 @media (max-height:520px){#meFace{width:48px;height:48px}#mename{font-size:15px!important}#atkName,#ultName{font-size:11.5px!important;bottom:-12px}}
 </style>
-<style>/* 12-11 끝나고 무대 잔치: 조작 버튼·체력줄 숨기고, 결과 카드는 무대를 가리지 않게 */
+<style>
 body.party #btns,body.party #zoomBtn,body.party #me,body.party #hold,body.party #wait,body.party #feed,body.party #joy,body.party #knob,body.party .lab .g,body.party .lab .am,body.party .lab .hid,body.party .lab .nt{display:none!important}
 #end.party.panel{background:none!important;align-items:center!important;justify-content:flex-end!important;pointer-events:none}
 #end.party .card{pointer-events:auto;margin:0 18px 0 0;max-width:min(40%,400px);padding:12px 18px;animation:partyUp .45s ease-out} #end.party .card h1{margin:2px 0;font-size:26px} #end.party .card p{margin:4px 0;font-size:13px} #end.party .go{margin-top:6px;padding:9px 34px}
@@ -252,7 +252,7 @@ body.party #banner{top:auto;bottom:6%;font-size:24px}
   <div id="wait"></div>
   <div id="zoomBtn" aria-label="화면 거리">🔍<small>가까이</small></div><div id="proto">같이 깨는 보스전</div><a id="exitPlaza" href="index.html" aria-label="광장으로">✕</a>
 </div>
-<div class="panel" id="start"><!-- 12-10 v3: 캐릭터 13명 · 모드 2 · 맵 3 -->
+<div class="panel" id="start">
   <div class="tgWrap">
     <div class="tgHead"><img class="tgLogo" src="assets/img/logo/logo.webp" alt="에코 제로"><div class="tgTitle"><b class="ol tgT1">같이 깨기</b><span class="tgT2">같이 깨는 보스전</span></div><div class="tgRule" id="rule"></div></div>
     <div class="tgBody">
