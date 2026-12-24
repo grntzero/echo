@@ -15,7 +15,11 @@
       'btnStar', 'starArc', 'starLbl',
       'rankRow', 'rankBtn', 'rankPick', 'rankLogin', 'rankLoginBtn', 'rankGsi', 'rankMig', 'rankMigGo', 'rankMigNo', 'rankNick', 'rankNickIn', 'rankNickBtn', 'rankToday', 'rankTabs', 'rankList', 'rankMine', 'rankClose', 'rankSsel', 'rankSselTxt', 'rankNote', 'rNet'].forEach((k) => (H[k] = $(k)));
     H.dunBtn.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); H.dunOpen(); });
-    H.dunGo.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.1); H.dunClose(); });
+    H.dunGo.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); H.dunClose(); if (H.onDunGo) H.onDunGo(); });
+    { const x = $('dunX'); if (x) x.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(0.9); H.dunClose(); }); }
+    { const c = $('pzDunCard'); if (c) c.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); H.dunOpen(); }); }
+    { const x = $('skX'); if (x) x.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); if (H.onSkillsClose) H.onSkillsClose(); }); }
+    setTimeout(() => ['sefo', 'gunner', 'moshee'].forEach((k) => { new Image().src = 'assets/img/run/run_' + k + '_front.webp'; }), 6000);
     H.dunPick.addEventListener('click', (e) => { if (e.target === H.dunPick) H.dunClose(); });
     H.walBtn.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1.1); H.walOpen(); });
     H.walClose.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.1); H.walClose_(); });
@@ -102,6 +106,7 @@
     hubNext = DN.hasLevels(d.id) ? d.name + ' · ' + DN.levelName(DN.sel.lv, d.id) : d.name;
     const t = $('hubTag'); if (t) t.textContent = tut ? '톱니골 광장 · 다음 던전: ' + hubNext : '톱니골 광장 · 첫 던전 「방송 파이프 굴」에서 연습해요!';
     if (H.dunRow) { H.show(H.dunRow, tut); H.dunBtn.querySelector('span').textContent = hubNext; H.dunBtn.style.setProperty('--dc', d.color || '#e5352b'); }
+    { const c = $('pzDunCard'); if (c) { c.classList.remove('hide'); c.style.setProperty('--dc', d.color || '#e5352b'); c.querySelector('.dcImg').style.backgroundImage = 'url(assets/img/dungeon/s/' + d.id + '.jpg)'; c.querySelector('b').textContent = d.name; c.querySelector('em').textContent = DN.hasLevels(d.id) ? DN.sel.lv + '단계 · ' + DN.levelName(DN.sel.lv, d.id) : '연습 던전'; } }
     if (H.walRow && TG.W) { H.show(H.walRow, tut); H.walBtn.querySelector('span').textContent = '지갑 · 레벨 ' + TG.W.data.lvl + ' · 톱니 ' + TG.W.total() + (TG.W.starsLeft() > 0 ? ' · ★' + TG.W.starsLeft() : ''); H.walBtn.classList.toggle('starNew', TG.W.starsLeft() > 0); }
     if (H.colRow && TG.K) { H.show(H.colRow, tut); H.colBtn.querySelector('span').textContent = '카드 ' + TG.K.total() + ' / ' + TG.K.TOTAL.toLocaleString('en-US'); }
     if (H.rankRow) { const n = TG.net; H.show(H.rankRow, tut && !!(n && n.on)); if (n && n.on) H.rankBtn.querySelector('span').textContent = n.active() ? '순위판' + (n.me && n.me.nick ? ' · ' + n.me.nick : '') : '순위판 · 로그인'; }
@@ -129,8 +134,8 @@
     shown.forEach((id) => {
       const d = TG.DUNGEONS[id], b = document.createElement('button'); b.type = 'button'; b.className = 'dunB' + (d.open ? '' : ' lock') + (id === cur ? ' on' : ''); b.dataset.dun = id; b.style.setProperty('--dc', d.color);
       const done = d.tut ? 0 : DN.cleared(id);
-      b.innerHTML = '<span class="dimg"></span><span class="tx"><b></b><small></small></span>';
-      b.querySelector('.dimg').style.backgroundImage = 'url(assets/img/dungeon/s/' + id + '.jpg)';
+      b.innerHTML = '<span class="dimg"></span>' + (d.open && (d.tut || !done) ? '<span class="dbad' + (d.tut ? ' first' : '') + '">' + (d.tut ? '처음이면 여기!' : '아직 안 가 봤어요') + '</span>' : '') + '<span class="tx"><b></b><small></small></span>';
+      b.querySelector('.dimg').style.backgroundImage = 'url(assets/img/dungeon/' + (H.s > 1.2 || (window.devicePixelRatio || 1) > 1.4 ? '' : 's/') + id + '.jpg)';
       b.querySelector('b').textContent = d.name; b.querySelector('small').textContent = !d.open ? d.ownerName + ' · 곧 열려요' : d.tut ? '연습 던전 · 모두' : d.ownerName + ' 던전 · 도장 ' + done + '/' + TG.LEVEL_MAX;
       if (d.open) b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.ui(1.0); DN.select(id, DN.sel.dun === id ? DN.sel.lv : Math.min(DN.cleared(id) + 1, DN.maxPick(id))); H.dunRender(); });
       H.dunList.appendChild(b);
@@ -592,7 +597,20 @@
     kx = on ? kx || 0 : 0; ky = on ? ky || 0 : 0;
     if (kx !== sndKx || ky !== sndKy) { sndKx = kx; sndKy = ky; const l = Math.hypot(kx, ky), k = (l > 1 ? 1 / l : 1) * 20 * H.s; b.style.setProperty('--kx', (kx * k).toFixed(1) + 'px'); b.style.setProperty('--ky', (ky * k).toFixed(1) + 'px'); }
   };
-  H.loadProg = function (k) { H.lfill.style.width = Math.round(5 + k * 95) + '%'; };
+
+  let ldK = 0, ldAt = 0;
+  H.loadProg = function (k) {
+    k = Math.max(0, Math.min(1, k)); H.lfill.style.width = Math.round(5 + k * 95) + '%'; H.loading.style.setProperty('--k', k.toFixed(3));
+    const now = performance.now(), v = ldAt && now > ldAt ? Math.max(0, k - ldK) / ((now - ldAt) / 1000) : 0; ldK = k; ldAt = now;
+    const rate = Math.max(0.8, Math.min(1.8, 0.8 + v * 1.6));
+    try { H.loading.querySelectorAll('.ldR b').forEach((b) => b.getAnimations && b.getAnimations().forEach((a) => a.updatePlaybackRate(rate))); } catch (e) {   }
+  };
+  const TIPS = ['왼쪽 위 얼굴을 누르면 모은 리믹스 카드를 볼 수 있어요', '리믹스 카드의 ? 를 누르면 설명이 나와요', '던전마다 다른 보스가 기다려요', '큰 소리는 가득 차면 꾹 눌러요', '음표를 주우면 소리 크기가 올라가요', '광장의 던전 그림을 누르면 다른 던전으로 갈 수 있어요', '「같이 깨기」에서는 셋이 힘을 모아 보스를 깨요'];
+  H.loadTip = function () { const t = $('ldTip'); if (t) t.textContent = TIPS[(Math.random() * TIPS.length) | 0]; };
+  H.loadScene = function (id) {
+    const d = TG.DUNGEONS[id] || {}, L = H.loading; L.classList.remove('ldSide'); L.classList.add('ldFront');
+    L.querySelector('.ldBg').style.backgroundImage = 'url(assets/img/dungeon/' + id + '.jpg)'; L.querySelector('.ltxt').textContent = (d.name || '던전') + ' 여는 중…'; ldK = 0; ldAt = 0; H.loadTip();
+  };
   H.show = function (el, on) { el.classList.toggle('hide', !on); };
 
 
@@ -965,6 +983,10 @@
       for (let k = 0; k < C.maxOf(id); k++) { const p = document.createElement('i'); if (k < lv) p.className = 'on'; else if (k === lv) p.className = 'new'; pp.appendChild(p); }
       b.appendChild(pp);
       const key = document.createElement('div'); key.className = 'k'; key.textContent = String(i + 1); b.appendChild(key);
+
+      const ds = document.createElement('div'); ds.className = 'cdesc'; { const n = document.createElement('b'), t = document.createElement('span'); n.textContent = d.name; t.textContent = C.desc(id, lv + 1); ds.append(n, t); } b.appendChild(ds);
+      const q = document.createElement('span'); q.className = 'cq'; q.setAttribute('role', 'button'); q.setAttribute('aria-label', d.name + ' 설명'); q.textContent = '?'; b.appendChild(q);
+      q.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); const on = !b.classList.contains('info'); H.cardRow.querySelectorAll('.card').forEach((x) => x.classList.remove('info')); b.classList.toggle('info', on); q.textContent = on ? '×' : '?'; H.cardRow.querySelectorAll('.cq').forEach((x) => { if (x !== q) x.textContent = '?'; }); TG.A.ui(1.0); });
       b.addEventListener('click', (e) => { e.stopPropagation(); onPick(i); });
       H.cardRow.appendChild(b);
     });
@@ -988,7 +1010,7 @@
       const ds = document.createElement('div'); ds.className = 'skDesc'; ds.textContent = c.desc;
       tx.appendChild(nm); tx.appendChild(ds); row.appendChild(tx); H.skList.appendChild(row);
     });
-    H.show(H.skills, true); H.skills.scrollTop = 0; document.body.classList.add('skillsOpen');
+    H.show(H.skills, true); H.skList.scrollTop = 0; document.body.classList.add('skillsOpen');
   };
   H.hideSkills = function () { H.show(H.skills, false); document.body.classList.remove('skillsOpen'); };
   H.markCard = function (i) { const b = H.cardRow.children[i]; if (b) b.classList.add('pick'); };

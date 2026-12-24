@@ -394,7 +394,7 @@
     const out = [], add = (el, m) => { if (!el) return; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return; const r = el.getBoundingClientRect(); if (r.width > 1 && r.height > 1) out.push({ x0: r.left - m, y0: r.top - m, x1: r.right + m, y1: r.bottom + m }); };
     const addBub = (el, m) => { if (!el) return; const cs = getComputedStyle(el); if (cs.display === 'none') return; const r = el.getBoundingClientRect(); if (r.width < 2) return; const s = (TG.H && TG.H.s) || 1;
       out.push({ x0: r.left - m, y0: Math.min(r.top, r.bottom - 60 * s) - m, x1: Math.max(r.right, r.left + Math.min(300 * s, innerWidth * 0.36) + 24 * s) + m, y1: r.bottom + m }); };
-    add(document.querySelector('#title .logoImg'), 6); add($('pzMenuBtn'), 6); add($('startBtn'), 8); add(document.querySelector('#sselTitle .sselImg'), 4); addBub(document.querySelector('#sselTitle .gtxt'), 6); add($('pzHint'), 4); add($('gzBeta'), 4);
+    add(document.querySelector('#title .logoImg'), 6); add($('pzMenuBtn'), 6); add($('startBtn'), 8); add($('pzDunCard'), 6); add(document.querySelector('#sselTitle .sselImg'), 4); addBub(document.querySelector('#sselTitle .gtxt'), 6); add($('pzHint'), 4); add($('gzBeta'), 4);
     if (IC.on) document.querySelectorAll('#pzIcons .pzIc, #pzIconsL .pzIc, #pzAtkSeg').forEach((b) => add(b, 6));
     if (document.body.classList.contains('pzZoom')) return uiCache || out;
     uiCache = out; uiAt = performance.now(); return out;
@@ -677,7 +677,7 @@
     if (window.GZView) GZView.request('start');
     G.setHeroNow(z.a.id, PZ.assist || TG.assistId);
     PZ.state = 'leave'; $('pzPanel').classList.add('hide');
-    PZ.goCb = () => { if (G.phase === 'title') G.startIntro(); };
+    PZ.goCb = () => { if (G.phase === 'title') (G.pickThenGo || G.startIntro)(); };
   }
   PZ.go = go;
 
@@ -722,9 +722,9 @@
     return [
       o.back ? ['cheer', '어서 와! 여기는 톱니골 광장이야!'] : ['front', '누구랑 갈래? 친구를 눌러 봐!'],
       ['front', '안녕! 난 쎌이야. 내가 안내할게!'],
-      ['ok', '다음 던전은 「' + o.next + '」! ☰에서 바꿀 수 있어~'],
-      ['wink', '「시작」 누르면 ' + h.name + '랑 바로 출발!'],
-      IC.on ? (o.tut ? ['ok', IC.pet ? '카드·지갑은 오른쪽, 펫은 왼쪽 그림을 톡!' : '카드·지갑은 오른쪽 그림을 톡! 눌러 봐~'] : ['ok', '「소리 방울」 그림을 톡 하면 자동·수동이 바뀌어!']) : ['ok', '카드·지갑·던전은 오른쪽 위 ☰ 안에 있어!'],
+      ['ok', '다음 던전은 「' + o.next + '」! 던전 그림을 톡 하면 바뀌어~'],
+      ['wink', '「시작」 누르고 가고 싶은 던전을 골라 봐!'],
+      IC.on ? (o.tut ? ['ok', IC.pet ? '카드·지갑은 오른쪽, 펫은 왼쪽 그림을 톡!' : '카드·지갑은 오른쪽 그림을 톡! 눌러 봐~'] : ['ok', '「소리 방울」 그림을 톡 하면 자동·수동이 바뀌어!']) : ['ok', '카드·지갑은 오른쪽 위 ☰ 안에 있어!'],
       ['cheer', '준비됐지? 「시작」 눌러 봐!'],
     ];
   };

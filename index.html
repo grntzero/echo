@@ -177,6 +177,8 @@
     <div id="pzIconsL" class="hide" role="group" aria-label="펫">
       <button id="pzIcPet" class="pzIc icPet" type="button" aria-label="같이 갈 펫 고르기"><span class="pzIcG"><img class="petF petA" alt="" draggable="false" src="assets/img/assistant/ssel/smile.webp"><img class="petF petB" alt="" draggable="false" src="assets/img/assistant/kkoma/smile.webp"></span><b class="pzIcN hide"></b><span class="pzIcL ol">펫</span></button>
     </div>
+    
+    <button id="pzDunCard" class="hide" type="button" aria-label="던전 고르기"><span class="dcImg"></span><span class="dcTx"><small>던전 고르기</small><b></b><em></em></span><span class="dcAr" aria-hidden="true"></span></button>
     <div id="pzHint" class="hide ol">친구를 눌러 봐!</div>
     <div id="pzPanel" class="hide">
       <div class="pzName ol"></div>
@@ -224,11 +226,11 @@
   
   <div id="dunPick" class="screen dim hide">
     <div class="panel dunPanel">
-      <div class="ptitle ol">던전 고르기</div>
+      <button id="dunX" class="pX" type="button" aria-label="닫기"></button>
+      <div class="ptitle ol">어느 던전으로 갈까?</div>
       <div id="dunList"></div>
       <div id="lvRow" class="hide"></div>
-      <div id="lvInfo" class="hide"></div>
-      <div class="btns"><button id="dunGo" class="bub yel" type="button"><span class="ol">가기</span></button></div>
+      <div class="btns"><div id="lvInfo" class="hide"></div><button id="dunGo" class="bub yel" type="button"><span class="ol">가기</span></button></div>
     </div>
   </div>
   
@@ -325,12 +327,13 @@
   <div id="cards" class="screen dim hide">
     <div class="ctitle ol">리믹스 카드!</div>
     <div id="cardRow"></div>
-    <div class="csub ol">하나 골라요</div>
+    <div class="csub ol">하나 골라요 · ? 를 누르면 설명이 나와요</div>
     <button id="rerollBtn" class="bub sky reroll" type="button"><span class="ol">다시 뽑기 (2)</span></button>
   </div>
   
   <div id="skills" class="screen dim hide">
     <div class="panel skPanel">
+      <button id="skX" class="pX" type="button" aria-label="닫기"></button>
       <div class="ptitle ol">내 리믹스 카드</div>
       <div id="skHero" class="ol"></div>
       <div id="skList"></div>
@@ -339,7 +342,8 @@
   </div>
 
   <div id="rotate" class="screen hide"><div class="phone"></div><div class="ol">폰을 가로로 돌려 주세요</div></div>
-  <div id="loading" class="screen"><img id="sselLoad" class="sselImg" alt="" draggable="false" src="assets/img/assistant/ssel/front.webp" onerror="this.style.display='none'"><div class="ltitle ol">에코 제로</div><div class="lbar"><div id="lfill"></div></div><div class="ltxt ol">불러오는 중…</div></div>
+  
+  <div id="loading" class="screen ldSide"><div class="ldBg"></div><img class="ldLogo" alt="에코 제로" draggable="false" src="assets/img/logo/logo.webp"><div class="ldRoad"><div class="ldTeam"><i class="ldR moshee"><b></b></i><i class="ldR gunner"><b></b></i><i class="ldR sefo"><b></b></i></div></div><div class="ldFoot"><div class="ltxt ol">톱니골로 달려가는 중…</div><div class="lbar"><div id="lfill"></div></div><div id="ldTip"></div></div></div>
 </div>
 
 <script src="lib/three.bundle.js"></script>

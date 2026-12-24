@@ -217,7 +217,7 @@
   function dunGate(id, cb) {
     if (G.dunWait) return;
     const H = TG.H, M = TG.M, hold = !!G.replay && !G.replayWait; if (hold) G.replayWait = 'map';
-    H.show(H.loading, true); H.loadProg(0.2);
+    if (H.loadScene) H.loadScene(id); H.show(H.loading, true); H.loadProg(0.2);
     const t0 = performance.now(), lock = [H.title, H.hud, H.result].filter((e) => e && !e.inert); lock.forEach((e) => { e.inert = true; });
     const tick = setInterval(() => { const t = (performance.now() - t0) / 1000; H.loadProg(0.2 + 0.55 * (1 - Math.exp(-t / 2.2))); }, 120);
     G.dunWait = (async () => {
@@ -249,9 +249,18 @@
     TG.H.show(TG.H.stick, TG.isTouch); TG.H.show(TG.H.keyHint, !TG.isTouch);
   }
 
+
+  function pickThenGo() { if (G.phase !== 'title' || G.dunWait || G.goWait) return; if (TG.netRun || !TG.H.dunOpen || !TG.H.dunOpen()) startIntro(); }
+  TG.H.onDunGo = () => { if (G.phase !== 'title' || G.dunWait || G.goWait) return;
+    if (window.GZView) GZView.request('start');
+    if (G.heroWait) { G.goWait = true; TG.H.title.inert = true; TG.H.loadScene(TG.DN.get(TG.DN.sel.dun).id); TG.H.show(TG.H.loading, true); TG.H.loadProg(0.15); setTimeout(() => { if (G.goWait) TG.H.loadProg(0.5); }, 300); return; }
+     if (pzOn() && TG.PZ2.zoomed()) { G.dunSure = true; pzCall('go'); if (TG.PZ2.state !== 'leave') G.dunSure = false; } else startIntro(); };
+  G.pickThenGo = () => { if (G.dunSure) { G.dunSure = false; startIntro(); } else pickThenGo(); };
+  function goFlush() { if (!G.goWait || G.heroWait) return; G.goWait = false; TG.H.title.inert = false; TG.H.show(TG.H.loading, false); TG.H.onDunGo(); }
   function startIntro() {
     if (G.heroWait || G.dunWait) return;
     { const id = TG.DN.get(TG.DN.sel.dun).id, ph = G.phase; if (!TG.netRun && !dunOk(id)) { dunGate(id, () => { if (G.phase === ph) startIntro(); }); return; } }
+    G.dunSure = false; TG.H.show(TG.H.dunPick, false);
     pickFromHub();
     resetRun();
     showHud();
@@ -1418,8 +1427,10 @@
       if (e.code === 'KeyF' && !e.repeat) G.pressStar();
       if (e.code === 'Enter' && G.uq && G.uq.act) G.skipStar();
       if ((e.code === 'Escape' || e.code === 'KeyP') && G.skillOpen) { closeSkills(); return; }
+      const dunUp = G.phase === 'title' && !TG.H.dunPick.classList.contains('hide');
+      if (dunUp && e.code === 'Escape') { TG.H.dunClose(); return; }
       if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
-      if (e.code === 'Enter' && G.phase === 'title') { if (pzOn() && TG.PZ2.zoomed()) pzCall('go'); else startIntro(); }
+      if (e.code === 'Enter' && G.phase === 'title' && !e.repeat && !G.dunWait && !G.goWait) { const fe = document.activeElement; if (dunUp && fe && fe.tagName === 'BUTTON' && TG.H.dunPick.contains(fe)) return;   if (dunUp) TG.H.dunGo.click(); else if (pzOn() && TG.PZ2.zoomed()) pzCall('go'); else pickThenGo(); }
       if ((e.code === 'Enter' || e.code === 'Space') && G.phase === 'bossEnd' && G.cu) G.skipCloseup();
       if ((e.code === 'Enter' || e.code === 'Space') && G.phase === 'loot') G.lootTap();
     });
@@ -1495,7 +1506,7 @@
 
 
     const click = (id, fn) => document.getElementById(id).addEventListener('click', (e) => { TG.A.unlock(); TG.A.ui(1); fn(e); });
-    click('startBtn', () => { GZView.request('start'); startIntro(); });
+    click('startBtn', () => { GZView.request('start'); pickThenGo(); });
 
     document.querySelectorAll('[data-gq]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); TG.A.unlock(); TG.A.ui(1); GZView.setQuality(b.dataset.gq); }));
     GZView.onQuality((m) => document.querySelectorAll('[data-gq]').forEach((b) => { const on = b.dataset.gq === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }));
@@ -1533,10 +1544,10 @@
     G.heroWait = need;
     applyHero();
     if (need) {
-      const done = (why) => { if (G.heroWait !== need) return; G.heroWait = null; if (why) console.warn(why); if (TG.hero.model === need) applyHero(true); else applyPickUI(); };
+      const done = (why) => { if (G.heroWait !== need) return; G.heroWait = null; if (why) console.warn(why); try { if (TG.hero.model === need) applyHero(true); else applyPickUI(); } finally { goFlush(); } };
       const to = setTimeout(() => done('주인공 모델 20초 안에 못 받음 — SEFO 모습으로 계속: ' + need), 20000);
       TG.M.hero(need).then(() => { clearTimeout(to); done(); }, (e) => { clearTimeout(to); done(e.message); });
-    }
+    } else goFlush();
     return r;
   }
   function applyHero(late) {
